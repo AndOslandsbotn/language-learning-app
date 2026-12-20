@@ -1,0 +1,44 @@
+{
+  "manifest_version": 3,
+  "name": "Reader: three-step hints",
+  "version": "0.1.0",
+  "description": "Select a word you don't know while reading Spanish and get hints in three steps.",
+  "permissions": [
+    "storage"
+  ],
+  "host_permissions": [
+    "https://api.anthropic.com/*"
+  ],
+  "background": {
+    "service_worker": "background.js",
+    "scripts": [
+      "background.js"
+    ]
+  },
+  "content_scripts": [
+    {
+      "matches": [
+        "http://*/*",
+        "https://*/*"
+      ],
+      "js": [
+        "content.js"
+      ],
+      "run_at": "document_idle"
+    }
+  ],
+  "action": {
+    "default_title": "Open the Reader home page"
+  },
+  "browser_specific_settings": {
+    "gecko": {
+      "id": "reader@language-learning-app",
+      "strict_min_version": "121.0",
+      "data_collection_permissions": {
+        "required": [
+          "websiteContent"
+        ]
+      }
+    }
+  }
+}

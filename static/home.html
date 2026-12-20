@@ -1,0 +1,62 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <title>Reader: home</title>
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <link rel="stylesheet" href="home.css">
+</head>
+<body>
+  <main>
+    <h1>Reader</h1>
+
+    <section id="spending">
+      <h2>Spending</h2>
+      <p><span id="spent">$0.00</span> of <span id="limit">$10.00</span> used</p>
+      <div class="bar"><div id="bar-fill"></div></div>
+      <p class="hint">The extension stops making lookups at the limit. Keep a hard cap on your
+        Anthropic account as well: prepaid credits with auto-reload off, or a workspace spend limit.</p>
+    </section>
+
+    <section id="week">
+      <h2>This week</h2>
+      <p><span id="week-lookups">0</span> lookups, <span id="week-hint1">0</span> needed only the first hint.</p>
+    </section>
+
+    <section id="words">
+      <h2>Words</h2>
+      <table>
+        <thead><tr><th>Word</th><th>Type</th><th>Lookups</th><th>Hints needed</th><th>Status</th></tr></thead>
+        <tbody id="word-rows"><tr><td colspan="5" class="hint">No lookups yet.</td></tr></tbody>
+      </table>
+    </section>
+
+    <section id="settings">
+      <h2>Settings</h2>
+      <form id="settings-form">
+        <label>Anthropic API key
+          <input type="password" name="apiKey" autocomplete="off" placeholder="sk-ant-...">
+        </label>
+        <label>Model
+          <select name="model">
+            <option value="claude-haiku-5-5">Claude Haiku 5.5</option>
+            <option value="claude-sonnet-5-5">Claude Sonnet 5.5</option>
+          </select>
+        </label>
+        <label>Your level
+          <select name="level">
+            <option>A1</option><option>A2</option><option>B1</option>
+            <option>B2</option><option>C1</option><option>C2</option>
+          </select>
+        </label>
+        <label>Spending limit (USD)
+          <input type="number" name="limitUsd" min="0" step="1">
+        </label>
+        <button type="submit">Save</button> <span id="saved" class="hint"></span>
+      </form>
+      <p class="hint">The key is stored only in this browser's extension storage.</p>
+    </section>
+  </main>
+  <script src="home.js"></script>
+</body>
+</html>
