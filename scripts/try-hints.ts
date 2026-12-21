@@ -19,6 +19,11 @@ interface Case {
   partOfSpeech: string;
   gender: string | null;
   verb: VerbDetails | null;
+  /** Context from a flagged lookup (see src/shared/flags.ts); else the sentence alone. */
+  paragraph?: string;
+  pageTitle?: string;
+  heading?: string;
+  level?: string;
 }
 
 const MODELS: Record<string, ClaudeModel[]> = {
@@ -80,11 +85,11 @@ for (const model of models) {
       const { result, usage } = await provider.getHints({
         word: c.word,
         sentence: c.sentence,
-        paragraph: c.sentence,
-        pageTitle: "",
-        heading: "",
+        paragraph: c.paragraph ?? c.sentence,
+        pageTitle: c.pageTitle ?? "",
+        heading: c.heading ?? "",
         language: c.language,
-        level: "B1",
+        level: c.level || "B1",
       });
       const ms = performance.now() - started;
       const usd = usage ? costUsd(model, usage) : 0;

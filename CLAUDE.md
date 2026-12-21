@@ -151,8 +151,10 @@ against fixed cases.
 
 ## Next steps
 
-1. Andreas tries the real hints while reading, and notes hints that are wrong or give
-   the answer away.
+1. Andreas reads real pages and flags hints that are wrong or give the answer away (⚑ in
+   the popup). Flags are kept in the browser (`FlagRecord`) and listed on the home page;
+   "Export as test cases" gives JSON in the format of `test/hints/cases.json`, with the
+   reply's grammar copied in: correct it by hand before adding a case.
 2. Grow `test/hints/cases.json` with real sentences from articles, and use it to check
    every prompt change on both models.
 3. Known weak spots (Haiku, low effort): Hint 1 sometimes uses a form of the word

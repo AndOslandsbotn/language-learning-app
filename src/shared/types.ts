@@ -75,3 +75,21 @@ export interface LookupRecord {
   /** Deepest hint shown; updated as the user presses "More". */
   hintsShown: HintDepth;
 }
+
+/** What the user says is wrong with a lookup's hints. */
+export type FlagReason = "gives_away" | "wrong_meaning" | "wrong_grammar" | "other";
+
+/** A lookup the user flagged as bad: kept with its full context, so it can be
+ *  turned into a test case (test/hints/cases.json). Stored only in the browser. */
+export interface FlagRecord {
+  id: string;
+  at: string; // ISO 8601 timestamp
+  lookupId: string | null;
+  url: string;
+  request: LookupRequest;
+  result: HintResult;
+  /** The model set when the flag was made (the hints may be from the cache). */
+  model: string;
+  reasons: FlagReason[];
+  note: string;
+}

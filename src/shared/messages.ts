@@ -1,5 +1,5 @@
 // Messages between the content script / home page and the background script.
-import type { HintDepth, HintResult, LookupRequest, VerbDetails } from "./types.ts";
+import type { FlagReason, HintDepth, HintResult, LookupRequest, VerbDetails } from "./types.ts";
 import type { VerbTable } from "./conjugate.ts";
 
 export type Request =
@@ -12,6 +12,15 @@ export type Request =
       /** The word selected and its verb details, to check a rule-built table. */
       word: string;
       seen: VerbDetails | null;
+      url: string;
+    }
+  | {
+      type: "flag";
+      lookupId: string | null;
+      request: LookupRequest;
+      result: HintResult;
+      reasons: FlagReason[];
+      note: string;
       url: string;
     }
   | { type: "openHome" };

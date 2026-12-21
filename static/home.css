@@ -33,3 +33,13 @@ legend { font-size: 14px; padding: 0 4px; }
 .lang-row label { display: flex; align-items: center; gap: 7px; margin: 0; min-width: 130px; }
 .lang-row input[type="checkbox"] { display: inline; width: auto; margin: 0; }
 .lang-row select { display: inline; width: auto; margin: 0; }
+#flag-list { list-style: none; padding: 0; margin: 0; }
+#flag-list > li { border: 1px solid #e3e3e3; border-radius: 6px; padding: 8px 10px; margin: 0 0 8px; }
+.flag-head { display: flex; gap: 8px; align-items: baseline; flex-wrap: wrap; }
+.flag-head strong { font-size: 15px; }
+.flag-head button { margin-left: auto; }
+.flag-reasons { color: #a33; font-size: 13px; }
+.flag-note { font-style: italic; margin: 4px 0; }
+.flag-sentence { margin: 4px 0; }
+.flag-hints { font-size: 13px; color: #555; margin: 0; padding-left: 18px; }
+.flag-actions button[disabled] { opacity: .5; }

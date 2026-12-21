@@ -1,6 +1,6 @@
 import { ext } from "./ext.ts";
 import { DEFAULT_LIMIT_USD } from "./budget.ts";
-import type { HintDepth, HintResult, LookupRecord } from "./types.ts";
+import type { FlagRecord, HintDepth, HintResult, LookupRecord } from "./types.ts";
 import type { LangCode } from "./languages.ts";
 import type { PackedTable } from "./conjugate.ts";
 
@@ -57,6 +57,8 @@ interface Stored {
   hintCache: Record<string, HintResult>;
   /** Conjugation tables made by Claude, by "language:lemma". Kept for good. */
   verbTables: Record<string, PackedTable>;
+  /** Hints the user flagged as bad, oldest first. */
+  flags: FlagRecord[];
 }
 
 export async function getSettings(): Promise<Settings> {
@@ -132,4 +134,21 @@ export async function saveVerb(language: string, lemma: string, table: PackedTab
   const { verbTables = {} } = (await ext.storage.local.get("verbTables")) as Partial<Stored>;
   verbTables[`${language}:${lemma}`] = table;
   await ext.storage.local.set({ verbTables });
+}
+
+export async function getFlags(): Promise<FlagRecord[]> {
+  const { flags } = (await ext.storage.local.get("flags")) as Partial<Stored>;
+  return flags ?? [];
+}
+
+export async function addFlag(flag: FlagRecord): Promise<void> {
+  const flags = await getFlags();
+  flags.push(flag);
+  await ext.storage.local.set({ flags });
+}
+
+/** Deletes the flags with these ids; none given deletes them all. */
+export async function deleteFlags(ids?: string[]): Promise<void> {
+  const flags = ids ? (await getFlags()).filter((f) => !ids.includes(f.id)) : [];
+  await ext.storage.local.set({ flags });
 }

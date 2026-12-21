@@ -2,7 +2,7 @@
 // speech and genders, the text of the popup and the home page, and the notes the
 // prompt needs. Claude answers with short codes from these tables; the app looks
 // up the names, so they are always written the same way.
-import type { Gender, HintResult, PartOfSpeech, VerbDetails } from "./types.ts";
+import type { FlagReason, Gender, HintResult, PartOfSpeech, VerbDetails } from "./types.ts";
 import type { WordStatus } from "./words.ts";
 
 export const LANGUAGE_CODES = ["es", "fr"] as const;
@@ -41,6 +41,15 @@ export interface UiText {
   conjugation: string;
   allTenses: string;
   loading: string;
+  /** The form for flagging a bad hint. */
+  flag: {
+    button: string;
+    reasons: Record<FlagReason, string>;
+    note: string;
+    save: string;
+    cancel: string;
+    saved: string;
+  };
   thisWeek: string;
   weekSummary: (lookups: number, firstHintOnly: number) => string;
   words: string;
@@ -150,6 +159,19 @@ const es: Language = {
     conjugation: "Conjugación",
     allTenses: "Todos los tiempos",
     loading: "Cargando la conjugación…",
+    flag: {
+      button: "Informar de un problema con estas pistas",
+      reasons: {
+        gives_away: "Revela la respuesta",
+        wrong_meaning: "Significado equivocado",
+        wrong_grammar: "Gramática equivocada",
+        other: "Otro",
+      },
+      note: "Nota (opcional)",
+      save: "Guardar",
+      cancel: "Cancelar",
+      saved: "Guardado. ¡Gracias!",
+    },
     thisWeek: "Esta semana",
     weekSummary: (n, k) =>
       `${n} ${n === 1 ? "consulta" : "consultas"}; ${k} solo ${k === 1 ? "necesitó" : "necesitaron"} la primera pista.`,
@@ -254,6 +276,19 @@ const fr: Language = {
     conjugation: "Conjugaison",
     allTenses: "Tous les temps",
     loading: "Chargement de la conjugaison…",
+    flag: {
+      button: "Signaler un problème avec ces indices",
+      reasons: {
+        gives_away: "Donne la réponse",
+        wrong_meaning: "Mauvais sens",
+        wrong_grammar: "Grammaire fausse",
+        other: "Autre",
+      },
+      note: "Note (facultatif)",
+      save: "Enregistrer",
+      cancel: "Annuler",
+      saved: "Enregistré. Merci !",
+    },
     thisWeek: "Cette semaine",
     weekSummary: (n, k) =>
       `${n} ${n === 1 ? "recherche" : "recherches"} ; ${k} ${k === 1 ? "n'a demandé" : "n'ont demandé"} que le premier indice.`,

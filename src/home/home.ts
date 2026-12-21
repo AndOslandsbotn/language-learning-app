@@ -3,10 +3,27 @@
 // sites, languages and levels, API key) are shared and in English.
 import { ext } from "../shared/ext.ts";
 import { WARN_FRACTION } from "../shared/budget.ts";
-import { getLookups, getSettings, getSpent, saveSettings, type Settings } from "../shared/storage.ts";
+import {
+  deleteFlags,
+  getFlags,
+  getLookups,
+  getSettings,
+  getSpent,
+  saveSettings,
+  type Settings,
+} from "../shared/storage.ts";
+import { FLAG_REASON_NAMES, toTestCases } from "../shared/flags.ts";
 import { wordList } from "../shared/words.ts";
 import { pageOrigins, siteOfPattern } from "../shared/sites.ts";
-import { isLangCode, LANGUAGE_CODES, LANGUAGES, LEVELS, typeName, type LangCode } from "../shared/languages.ts";
+import {
+  grammarLine,
+  isLangCode,
+  LANGUAGE_CODES,
+  LANGUAGES,
+  LEVELS,
+  typeName,
+  type LangCode,
+} from "../shared/languages.ts";
 
 const $ = <T extends HTMLElement>(id: string) => document.getElementById(id) as T;
 const usd = (n: number) => `$${n.toFixed(2)}`;
@@ -136,6 +153,56 @@ async function renderSites() {
   );
 }
 
+/** Hints flagged in the popup, newest first, each with a Delete button. */
+async function renderFlags() {
+  const flags = (await getFlags()).slice().reverse();
+  const list = $("flag-list");
+  ($("flags-export") as HTMLButtonElement).disabled = !flags.length;
+  ($("flags-clear") as HTMLButtonElement).disabled = !flags.length;
+  if (!flags.length) {
+    list.replaceChildren(make("li", "No flagged hints.", "hint"));
+    return;
+  }
+  list.replaceChildren(
+    ...flags.map((f) => {
+      const li = make("li");
+      const head = make("div", "", "flag-head");
+      const del = make("button", "Delete");
+      del.addEventListener("click", () => void deleteFlags([f.id]));
+      const lang = isLangCode(f.request.language) ? LANGUAGES[f.request.language] : null;
+      head.append(
+        make("strong", f.request.word),
+        make("span", f.reasons.map((r) => FLAG_REASON_NAMES[r]).join(", "), "flag-reasons"),
+        make("span", `${lang?.englishName ?? f.request.language} · ${new Date(f.at).toLocaleDateString()} · ${f.model.replace("claude-", "")}`, "hint"),
+        del,
+      );
+      li.append(head);
+      if (f.note) li.append(make("p", f.note, "flag-note"));
+      const sentence = make("p", f.request.sentence, "flag-sentence");
+      sentence.lang = f.request.language;
+      li.append(sentence);
+      const grammar = make("p", lang ? grammarLine(lang, f.result) : f.result.lemma, "hint");
+      const hints = make("ol", "", "flag-hints");
+      grammar.lang = hints.lang = f.request.language;
+      for (const h of [f.result.hint1, f.result.hint2.join(", "), f.result.hint3]) hints.append(make("li", h));
+      li.append(grammar, hints);
+      return li;
+    }),
+  );
+}
+
+$("flags-export").addEventListener("click", async () => {
+  const data = JSON.stringify(toTestCases(await getFlags()), null, 2);
+  const a = make("a");
+  a.href = URL.createObjectURL(new Blob([data + "\n"], { type: "application/json" }));
+  a.download = `flagged-hints-${new Date().toISOString().slice(0, 10)}.json`;
+  a.click();
+  setTimeout(() => URL.revokeObjectURL(a.href), 1000);
+});
+$("flags-clear").addEventListener("click", () => {
+  if (confirm("Delete all flagged hints? Export them first if you want to keep them.")) void deleteFlags();
+});
+
 async function renderSettings(settings: Settings) {
   document.title = "Reader: settings";
   const spent = await getSpent();
@@ -171,6 +238,7 @@ async function renderSettings(settings: Settings) {
   (form.elements.namedItem("model") as HTMLSelectElement).value = settings.model;
   (form.elements.namedItem("limitUsd") as HTMLInputElement).value = String(settings.limitUsd);
   await renderSites();
+  await renderFlags();
 }
 
 async function render() {
@@ -203,9 +271,12 @@ $("settings-form").addEventListener("submit", async (ev) => {
 window.addEventListener("hashchange", () => void render());
 // Re-draw when lookups or spending change, but not while the settings form is
 // being edited (that would undo unsaved changes).
-ext.storage.onChanged.addListener(() => {
+ext.storage.onChanged.addListener((changes) => {
   if ($("settings-view").hidden) void render();
-  else void getSpent().then((s) => ($("spent").textContent = usd(s)));
+  else {
+    void getSpent().then((s) => ($("spent").textContent = usd(s)));
+    if (changes.flags) void renderFlags();
+  }
 });
 ext.permissions.onAdded.addListener(() => void renderSites());
 ext.permissions.onRemoved.addListener(() => void renderSites());

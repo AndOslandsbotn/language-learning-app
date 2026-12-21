@@ -3,6 +3,7 @@
 import { ext } from "./shared/ext.ts";
 import { checkBudget, costUsd, estimateInputTokens, worstCaseUsd } from "./shared/budget.ts";
 import {
+  addFlag,
   addLookup,
   addSpent,
   getCachedHint,
@@ -256,6 +257,26 @@ ext.runtime.onMessage.addListener((msg: Request, sender, sendResponse) => {
           : ({ ok: false, error: "failed", message: "Reader is turned off for this site." } satisfies ConjugationReply),
       )
       .then(sendResponse);
+    return true;
+  }
+  if (msg.type === "flag") {
+    void (async () => {
+      const settings = await getSettings();
+      const language = msg.request.language;
+      const level = isLangCode(language) ? settings.languages[language]?.level ?? "" : "";
+      await addFlag({
+        id: crypto.randomUUID(),
+        at: new Date().toISOString(),
+        lookupId: msg.lookupId,
+        url: sender.tab?.url ?? msg.url,
+        request: { ...msg.request, level },
+        result: msg.result,
+        model: settings.model,
+        reasons: msg.reasons,
+        note: msg.note.slice(0, 1000),
+      });
+      sendResponse(true);
+    })().catch(() => sendResponse(false));
     return true;
   }
   if (msg.type === "hintDepth") {

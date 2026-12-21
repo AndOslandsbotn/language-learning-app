@@ -3,7 +3,7 @@
 // for hints and shows them one step at a time in a small popup.
 import { ext } from "./shared/ext.ts";
 import type { ConjugationReply, LookupReply, Request } from "./shared/messages.ts";
-import type { HintDepth, HintResult, LookupRequest } from "./shared/types.ts";
+import type { FlagReason, HintDepth, HintResult, LookupRequest } from "./shared/types.ts";
 import { cleanSelection, MAX_CONTEXT_LINE_CHARS, oneLine, sentenceAround } from "./shared/text.ts";
 import {
   chooseLanguage,
@@ -123,6 +123,14 @@ const STYLE = `
     border-radius: 5px; background: #f5f5f5; cursor: pointer; }
   button:hover { background: #eaeaea; }
   button[hidden] { display: none; }
+  .row .flag { margin-left: auto; border-color: transparent; background: none; color: #888; padding: 2px 6px; }
+  .row .flag:hover { color: #a33; background: #f5f5f5; }
+  .flagform { margin-top: 8px; padding: 8px; border: 1px solid #e3e3e3; border-radius: 6px; font-size: 13px; }
+  .flagform label { display: block; margin: 2px 0; }
+  .flagform input[type="checkbox"] { margin: 0 6px 0 0; vertical-align: -2px; }
+  .flagform textarea { display: block; box-sizing: border-box; width: 100%; margin-top: 6px; min-height: 46px;
+    font: inherit; font-size: 13px; padding: 4px 6px; border: 1px solid #ccc; border-radius: 5px; resize: vertical; }
+  .done { font-size: 12px; color: #2a7a2a; margin-top: 6px; }
   .ask { position: fixed; z-index: 2147483647; width: 26px; height: 26px; padding: 0;
     border-radius: 50%; border: 1px solid #1d5fa8; background: #2b6cb0; color: #fff;
     font: 600 14px/24px system-ui, sans-serif; text-align: center;
@@ -156,13 +164,16 @@ function renderHints(
   id: string | null,
   result: HintResult,
   notes: string[],
-  word: string,
+  req: LookupRequest,
 ) {
   const ui = lang.ui;
   const grammar = el("div", "", "");
   const hints = el("div", "", "");
   body.replaceChildren(grammar, hints);
-  renderGrammar(grammar, lang, result, word);
+  renderGrammar(grammar, lang, result, req.word);
+  const flagArea = el("div", "", "");
+  body.append(flagArea);
+  let flagged = false;
   let depth: HintDepth = 1;
   // The deepest hint shown is what gets recorded; stepping back does not undo it.
   let deepest: HintDepth = 1;
@@ -194,9 +205,94 @@ function renderHints(
       });
       row.append(less);
     }
+    if (!flagged) {
+      const flag = el("button", "flag", "⚑");
+      flag.title = ui.flag.button;
+      flag.setAttribute("aria-label", ui.flag.button);
+      flag.addEventListener("click", (ev) => {
+        ev.stopPropagation();
+        showFlagForm(flagArea, lang, () => {
+          flagged = true;
+          draw();
+        }, (reasons, note) =>
+          ext.runtime.sendMessage({
+            type: "flag",
+            lookupId: id,
+            request: req,
+            result,
+            reasons,
+            note,
+            url: location.href,
+          } satisfies Request),
+        );
+      });
+      row.append(flag);
+    }
     hints.append(row);
   };
   draw();
+}
+
+const FLAG_REASONS: FlagReason[] = ["gives_away", "wrong_meaning", "wrong_grammar", "other"];
+
+/** The short form for flagging bad hints: what is wrong, and a note. */
+function showFlagForm(
+  area: HTMLElement,
+  lang: Language,
+  onSaved: () => void,
+  send: (reasons: FlagReason[], note: string) => Promise<unknown>,
+) {
+  const t = lang.ui.flag;
+  if (area.firstChild) {
+    area.replaceChildren(); // a second click on the flag closes the form
+    return;
+  }
+  const form = el("div", "flagform", "");
+  const boxes = FLAG_REASONS.map((r) => {
+    const label = el("label", "", "");
+    const box = document.createElement("input");
+    box.type = "checkbox";
+    box.value = r;
+    label.append(box, t.reasons[r]);
+    form.append(label);
+    return box;
+  });
+  const note = document.createElement("textarea");
+  note.placeholder = t.note;
+  note.maxLength = 1000;
+  // Keep typing to ourselves: pages often have keyboard shortcuts.
+  for (const type of ["keydown", "keyup", "keypress"]) {
+    note.addEventListener(type, (ev) => {
+      ev.stopPropagation();
+      if (type === "keydown" && (ev as KeyboardEvent).key === "Escape") closePopup();
+    });
+  }
+  const save = el("button", "", t.save) as HTMLButtonElement;
+  const cancel = el("button", "", t.cancel);
+  const row = el("div", "row", "");
+  row.append(save, cancel);
+  form.append(note, row);
+  area.replaceChildren(form);
+  const box = area.closest(".box") as HTMLElement | null;
+  if (box) fit(box);
+
+  cancel.addEventListener("click", (ev) => {
+    ev.stopPropagation();
+    area.replaceChildren();
+  });
+  save.addEventListener("click", async (ev) => {
+    ev.stopPropagation();
+    const reasons = boxes.filter((b) => b.checked).map((b) => b.value as FlagReason);
+    save.disabled = true;
+    try {
+      await send(reasons.length ? reasons : ["other"], note.value.trim());
+      area.replaceChildren(el("div", "done", t.saved));
+      onSaved();
+    } catch (err) {
+      save.disabled = false;
+      area.append(el("div", "err", String(err)));
+    }
+  });
 }
 
 /** Keeps the popup inside the window after it grows. */
@@ -422,7 +518,7 @@ async function lookUp(found: Found, forced?: LangCode) {
   }
   const notes: string[] = [];
   if (reply.budgetWarning) notes.push("Over 80% of your spending limit is used.");
-  renderHints(body, lang, reply.id, reply.result, notes, found.req.word);
+  renderHints(body, lang, reply.id, reply.result, notes, { ...found.req, language: lang.code });
 }
 
 /** Hooks into the page. The background may start this script again in a page
