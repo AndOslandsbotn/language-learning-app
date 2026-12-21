@@ -1,6 +1,6 @@
 // The hints saved with each lookup, shown again on the home page and as
 // flashcards. Pure functions; the dialog is in src/home/cards.ts.
-import { itemKey, wordKey, type Item } from "./strength.ts";
+import { dayOf, itemKey, wordKey, type Item } from "./strength.ts";
 import type { HintDepth, HintResult, LookupRecord } from "./types.ts";
 import type { WordEntry } from "./words.ts";
 
@@ -31,17 +31,28 @@ export function latestWithHints(records: readonly LookupRecord[]): LookupRecord 
 export const savedFor = (word: WordEntry, records: readonly LookupRecord[]): LookupRecord | null =>
   latestWithHints(records.filter((r) => wordKey(r) === wordKey(word)));
 
+/** Most cards in one round. */
+export const DECK_MAX = 20;
+
 /** A flashcard per item of these words that is not known yet: a verb gives one card
- *  for each form being learned. Items without saved hints have nothing to show. */
+ *  for each form being learned. Items without saved hints have nothing to show. A long
+ *  list gives its weakest items, first those not yet met today: a second result on the
+ *  same day hardly counts. */
 export function makeDeck(
   words: readonly WordEntry[],
   records: readonly LookupRecord[],
+  now: Date,
   random: () => number = Math.random,
 ): LookupRecord[] {
-  const items: Item[] = words.flatMap((w) => w.items).filter((i) => !i.known);
+  const today = dayOf(now);
+  const items: Item[] = words
+    .flatMap((w) => w.items)
+    .filter((i) => !i.known)
+    .sort((a, b) => Number(a.day === today) - Number(b.day === today) || a.strength - b.strength);
   const deck = items
     .map((i) => latestWithHints(records.filter((r) => itemKey(r) === i.key)))
-    .filter((r) => r !== null);
+    .filter((r) => r !== null)
+    .slice(0, DECK_MAX);
   for (let i = deck.length - 1; i > 0; i--) {
     const j = Math.floor(random() * (i + 1));
     [deck[i], deck[j]] = [deck[j]!, deck[i]!];

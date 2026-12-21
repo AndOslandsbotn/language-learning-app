@@ -126,3 +126,6 @@ tr.form td:first-child { padding-left: 1.6em; }
 .conj .tname { font-size: 12px; font-weight: 600; color: #2b6cb0; }
 .conj .line.me { width: fit-content; font-weight: 600; background: rgba(255, 193, 61, .42); }
 .conj .line.me.known { background: #d5ecd9; }
+.words-head { display: flex; align-items: center; gap: 12px; margin-bottom: 8px; }
+.words-head h2 { margin: 0; }
+.words-head button { margin-left: auto; font-size: 14px; }

@@ -1,6 +1,6 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
-import { fillHints, hintKey, hintsOf, makeDeck, savedFor, withoutSentence } from "../src/shared/cards.ts";
+import { DECK_MAX, fillHints, hintKey, hintsOf, makeDeck, savedFor, withoutSentence } from "../src/shared/cards.ts";
 import { progress } from "../src/shared/strength.ts";
 import { wordList } from "../src/shared/words.ts";
 import type { HintResult, LookupRecord } from "../src/shared/types.ts";
@@ -45,7 +45,7 @@ test("a deck has one card per form being learned, and none for known forms", () 
     verb(1, "tienen"),
     rec(1, {}), // no saved hints
   ];
-  const deck = makeDeck(wordList(records), records, () => 0);
+  const deck = makeDeck(wordList(records), records, new Date("2026-12-20T12:00:00.000Z"), () => 0);
   assert.deepEqual(deck.map((r) => r.formSeen).sort(), ["tendremos", "tienen"]);
 });
 
@@ -72,4 +72,17 @@ test("no sentence is left in a lookup or in a cache key", async () => {
   assert.deepEqual(withoutSentence({ ...r, sentence: "La casa es grande." }), r);
   assert.match(await hintKey("es\u0000casa\u0000La casa es grande."), /^[0-9a-f]{64}$/);
   assert.notEqual(await hintKey("a"), await hintKey("b"));
+});
+
+test("a long list gives one round: words met today last, then the weakest first", () => {
+  const word = (i: number, day: number, hintsShown: 1 | 3) =>
+    rec(day, { lemma: `w${i}`, formSeen: `w${i}`, explanation: "x", hintsShown });
+  const strong = Array.from({ length: 5 }, (_, i) => word(i, 1, 1));
+  const weak = Array.from({ length: DECK_MAX - 2 }, (_, i) => word(100 + i, 1, 3));
+  const today = Array.from({ length: 5 }, (_, i) => word(200 + i, 20, 3));
+  const records = [...strong, ...today, ...weak];
+  const deck = makeDeck(wordList(records), records, new Date("2026-12-20T12:00:00.000Z"));
+  assert.equal(deck.length, DECK_MAX);
+  assert.equal(deck.filter((r) => weak.includes(r)).length, weak.length);
+  assert.equal(deck.filter((r) => strong.includes(r)).length, 2);
 });

@@ -44,7 +44,8 @@ The meaning must fit the sentence, not just be the most common meaning.
   `translation`), so the home page shows them again for free. The front page lists the words
   that don't stick per language; a word opens to its hints one at a time (not recorded).
 - **Flashcards** (`src/shared/cards.ts`, `src/home/cards.ts`): "Make flashcards" makes a deck
-  of one language's words on the front page, one card per item not known yet. A card shows the
+  of one language's words on the front page, or of all words being learned on its own page:
+  one card per item not known yet, at most 20 a round, the weakest first. A card shows the
   word alone; the hints needed are saved as a lookup record with `card: true`, so
   they move the strength by the same rules, but are not counted as lookups.
 - **Page text is not stored** with a lookup, not even the sentence (Andreas decided this, for

@@ -55,7 +55,7 @@ export interface UiText {
   /** Marking many words as known at once. */
   many: { these: (n: number) => string; rest: (n: number) => string; saved: (n: number) => string; undo: string; close: string };
   /** Flashcards; `clean` is the number known without a hint. */
-  cards: { title: string; next: string; done: (n: number, clean: number) => string };
+  cards: { title: string; make: (n: number) => string; none: string; next: string; done: (n: number, clean: number) => string };
   thisWeek: string;
   weekSummary: (lookups: number, firstHintOnly: number) => string;
   learnedThisWeek: (n: number) => string;
@@ -196,6 +196,8 @@ const es: Language = {
     },
     cards: {
       title: "Tarjetas",
+      make: (n) => (n ? `Crear tarjetas (${n})` : "Crear tarjetas"),
+      none: "Estas palabras todavía no tienen pistas guardadas. Vuelve a consultarlas en una página.",
       next: "Siguiente",
       done: (n, k) => `Has repasado ${n} ${n === 1 ? "tarjeta" : "tarjetas"}, ${k} sin pistas.`,
     },
@@ -341,6 +343,8 @@ const fr: Language = {
     },
     cards: {
       title: "Cartes",
+      make: (n) => (n ? `Créer des cartes (${n})` : "Créer des cartes"),
+      none: "Ces mots n'ont pas encore d'indices enregistrés. Recherchez-les de nouveau sur une page.",
       next: "Suivante",
       done: (n, k) => `Vous avez révisé ${n} ${n === 1 ? "carte" : "cartes"}, dont ${k} sans indice.`,
     },

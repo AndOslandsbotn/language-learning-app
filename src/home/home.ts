@@ -227,10 +227,10 @@ function stickyGroup(code: LangCode, words: WordEntry[], lookups: LookupRecord[]
   const name = make("h3", lang.name);
   name.lang = code;
   const cards = make("button", "Make flashcards");
-  const size = makeDeck(words, lookups).length;
+  const size = makeDeck(words, lookups, new Date()).length;
   cards.disabled = !size;
   if (!size) cards.title = "These words have no saved hints yet. Look one up again on a page.";
-  cards.addEventListener("click", () => startCards(lang, makeDeck(words, lookups)));
+  cards.addEventListener("click", () => startCards(lang, makeDeck(words, lookups, new Date())));
   head.append(flag(code), name, cards);
   const list = make("ul");
   list.append(...words.map((w) => stickyWord(code, w, lookups)));
@@ -315,6 +315,13 @@ async function renderLanguage(code: LangCode) {
   const learned = words.filter((w) => w.status === "known");
   $("words-title").textContent = `${ui.learningWords}${learning.length ? ` (${learning.length})` : ""}`;
   $("words-none").textContent = !words.length ? ui.noLookups : learning.length ? "" : ui.noneLearning;
+  const cards = $<HTMLButtonElement>("words-cards");
+  const size = makeDeck(learning, lookups, new Date()).length;
+  cards.hidden = !learning.length;
+  cards.disabled = !size;
+  cards.textContent = ui.cards.make(size);
+  cards.title = size ? "" : ui.cards.none;
+  cards.onclick = () => startCards(lang, makeDeck(learning, lookups, new Date()));
   drawWords($("words-learning"), code, learning, lookups, items);
   $("known-section").hidden = !learned.length;
   $("known-title").textContent = `${ui.knownWords} (${learned.length})`;
