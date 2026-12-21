@@ -32,7 +32,8 @@ const COMMON: Record<string, string[]> = {
 };
 
 const [langArg, ...rest] = process.argv.slice(2);
-if (!isLangCode(langArg)) throw new Error("Usage: npm run make-verbs -- es|fr [--show] [verbs...]");
+// The English verbs (verbs/en.ts) are written by hand and must not be overwritten.
+if (!isLangCode(langArg) || langArg === "en") throw new Error("Usage: npm run make-verbs -- es|fr [--show] [verbs...]");
 const lang = LANGUAGES[langArg];
 const file = `src/shared/verbs/${lang.code}.ts`;
 const NAME = `${lang.code.toUpperCase()}_VERBS`;

@@ -36,6 +36,7 @@ export const sharesForms = (pos: PartOfSpeech) => pos === "noun" || pos === "adj
  *  French word without its elided article or pronoun (l'homme -> homme). */
 export function normalForm(language: string, form: string, pos: PartOfSpeech): string {
   const f = form.normalize("NFC").toLowerCase().replace(/’/g, "'").replace(/\s+/g, " ").trim();
+  if (language === "en" && pos === "noun") return f.replace(/'s$/, "");
   if (language !== "fr" || pos === "phrase" || f.includes(" ")) return f;
   return f.replace(/^(?:[cdjlmnst]|qu|jusqu|lorsqu|puisqu)'(?=.)/, "");
 }

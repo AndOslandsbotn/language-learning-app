@@ -1,6 +1,6 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
-import { AVATARS, avatarSvg, earnedAfter, isAvatarId, ITEMS, itemsFor, nextItem } from "../src/shared/avatar.ts";
+import { AVATARS, avatarSvg, earnedAfter, isAvatarId, ITEMS, nextItem } from "../src/shared/avatar.ts";
 
 test("items are earned at their word count, and only lost 20% below it", () => {
   assert.equal(earnedAfter(0, 9), 0);
@@ -11,8 +11,7 @@ test("items are earned at their word count, and only lost 20% below it", () => {
 });
 
 test("the next item is the first one not yet earned", () => {
-  assert.deepEqual(itemsFor(2), ["a book", "glasses"]);
-  assert.equal(nextItem(2)?.item, "a bow tie");
+  assert.equal(nextItem(2)?.words, 150);
   assert.equal(nextItem(ITEMS.length), null);
 });
 

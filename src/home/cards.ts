@@ -5,6 +5,7 @@
 // explanation for the words that have fewer than three for the user's level: one call to Claude, for use
 // from the next round on.
 import type { Language } from "../shared/languages.ts";
+import type { AppText } from "../shared/app-text.ts";
 import { errorText, type KnewReply, type PistasReply } from "../shared/messages.ts";
 import type { LookupRecord } from "../shared/types.ts";
 import { hintsOf, type SavedHint } from "../shared/cards.ts";
@@ -14,13 +15,14 @@ import { $, ask, make } from "./dom.ts";
 /** A saved hint with its label, in the language of the word. */
 export function hintBlock(lang: Language, hint: SavedHint): HTMLElement {
   const block = make("div", "", "saved-hint");
-  block.append(make("div", lang.ui[hint.kind], "label"), make("div", hint.text));
+  block.append(make("div", hint.kind === "translation" ? lang.ui.translation[hint.native ?? "en"] : lang.ui[hint.kind], "label"), make("div", hint.text));
   return block;
 }
 
 /** Opens the dialog and goes through the cards. `records` are all lookups: the wrong
- *  choices come from the other words. `level` is the user's level in the language. */
-export function startCards(lang: Language, deck: LookupRecord[], records: LookupRecord[], level: string) {
+ *  choices come from the other words. `level` is the user's level in the language,
+ *  `t` the text in their main language. */
+export function startCards(lang: Language, deck: LookupRecord[], records: LookupRecord[], level: string, t: AppText) {
   const ui = lang.ui;
   const dialog = $<HTMLDialogElement>("cards");
   dialog.lang = lang.code;
@@ -36,7 +38,7 @@ export function startCards(lang: Language, deck: LookupRecord[], records: Lookup
   if (lookupIds.length) {
     void ask<PistasReply>({ type: "morePistas", lookupIds })
       .then((reply) => {
-        if (!reply.ok) pistasError = errorText(reply);
+        if (!reply.ok) pistasError = errorText(t, reply);
       })
       .catch(() => {});
   }
@@ -70,7 +72,7 @@ export function startCards(lang: Language, deck: LookupRecord[], records: Lookup
     if (!reply.ok) onFail();
     return reply;
   };
-  const failure = () => make("p", "Could not save this result.", "cards-error");
+  const failure = () => make("p", t.notSaved, "cards-error");
 
   /** A word and explanations to choose from. */
   const choose = (r: LookupRecord, quiz: Quiz) => {
@@ -184,7 +186,7 @@ export function startCards(lang: Language, deck: LookupRecord[], records: Lookup
     const r = deck[at];
     if (!r) {
       const content = [make("p", ui.cards.done(deck.length, right), "cards-done")];
-      if (pistasError) content.push(make("p", `No new explanations this time. ${pistasError}`, "hint"));
+      if (pistasError) content.push(make("p", t.noNewPistas(pistasError), "hint"));
       show("", content, [button(ui.many.close, () => dialog.close(), "primary")]);
       return;
     }

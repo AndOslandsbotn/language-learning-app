@@ -79,7 +79,7 @@ export function claudeProvider(apiKey: string, model: ClaudeModel, effort: Effor
           max_tokens: MAX_OUTPUT_TOKENS,
           // Hints are short and must come fast: little thinking is needed.
           output_config: { effort, format: jsonSchemaOutputFormat(hintSchema(lang)) },
-          system: buildSystemPrompt(lang, req.level),
+          system: buildSystemPrompt(lang, req.level, req.native),
           messages: [{ role: "user", content: buildUserMessage(req) }],
         });
       } catch (err) {

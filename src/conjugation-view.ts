@@ -45,8 +45,10 @@ export function nonFiniteLine({ lang, lemma, full }: FullVerb): HTMLElement {
 
 /** Every tense, with a tab per mood. */
 export function allTenses(verb: FullVerb, tab: Mood, onTab: (m: Mood) => void, seen: SeenForms): HTMLElement[] {
+  const has = (code: string) => rows(verb.lang, code, verb.full, verb.lemma).length > 0;
   const tabs = el("div", "tabs");
-  for (const m of verb.lang.moods) {
+  // A modal verb has no future or perfect: tenses without forms are left out.
+  for (const m of verb.lang.moods.filter((m) => m === tab || m.forms.some(has))) {
     const b = el("button", "small", m.name);
     b.setAttribute("aria-pressed", String(m === tab));
     b.addEventListener("click", (ev) => {
@@ -56,6 +58,6 @@ export function allTenses(verb: FullVerb, tab: Mood, onTab: (m: Mood) => void, s
     tabs.append(b);
   }
   const grid = el("div", "grid");
-  for (const code of tab.forms) grid.append(tenseBlock(verb, code, tenseName(verb.lang, tab, code), seen));
+  for (const code of tab.forms.filter(has)) grid.append(tenseBlock(verb, code, tenseName(verb.lang, tab, code), seen));
   return [nonFiniteLine(verb), tabs, grid];
 }

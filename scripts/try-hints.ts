@@ -2,14 +2,15 @@
 // the hints, the automatic checks, time and cost per lookup. Costs real money
 // (a few cents for both models). Reads the key from .env, never prints it.
 //
-// Usage: npm run try-hints -- [haiku|sonnet|both]
+// Usage: npm run try-hints -- [haiku|sonnet|both] [es|fr|en]
+//        NATIVE=nb npm run try-hints -- haiku en    (translations into Norwegian)
 //        LEVEL=A1 npm run try-hints -- haiku        (for a reader at that level)
 //        EFFORT=medium npm run try-hints -- haiku   (low is the default)
 import { readFile } from "node:fs/promises";
 import { claudeProvider, type ClaudeModel, type Effort } from "../src/hints/claude.ts";
 import { costUsd } from "../src/shared/budget.ts";
 import type { HintResult, VerbDetails } from "../src/shared/types.ts";
-import { grammarLine, LANGUAGES, type LangCode } from "../src/shared/languages.ts";
+import { grammarLine, isNativeCode, LANGUAGES, type LangCode } from "../src/shared/languages.ts";
 
 interface Case {
   language: LangCode;
@@ -45,7 +46,14 @@ if (!models) {
   process.exit(1);
 }
 
-const { cases } = JSON.parse(await readFile("test/hints/cases.json", "utf8")) as { cases: Case[] };
+const all = (JSON.parse(await readFile("test/hints/cases.json", "utf8")) as { cases: Case[] }).cases;
+const only = process.argv[3];
+const cases = only ? all.filter((c) => c.language === only) : all;
+if (!cases.length) {
+  console.error(`No test sentences for "${only}". Use es, fr or en.`);
+  process.exit(1);
+}
+const native = isNativeCode(process.env.NATIVE) ? process.env.NATIVE : "en";
 
 /** Lowercase without accents, for loose comparisons. */
 const fold = (s: string) => s.normalize("NFD").replace(/\p{M}/gu, "").toLowerCase();
@@ -91,6 +99,7 @@ for (const model of models) {
         heading: c.heading ?? "",
         language: c.language,
         level: process.env.LEVEL || c.level || "B1",
+        native,
       });
       const ms = performance.now() - started;
       const usd = usage ? costUsd(model, usage) : 0;

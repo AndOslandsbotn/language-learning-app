@@ -1,5 +1,5 @@
 {
-  "note": "Small test set in Spanish and French. These sentences were written for testing in the style of news; they are not quoted from real articles. Replace or extend them with real sentences from pages you read.",
+  "note": "Small test set in Spanish, French and English. These sentences were written for testing in the style of news; they are not quoted from real articles. Replace or extend them with real sentences from pages you read.",
   "cases": [
     {
       "sentence": "El Gobierno echó en falta una respuesta más contundente de la oposición.",
@@ -302,6 +302,130 @@
       "why": "single word inside the idiom avoir beau",
       "lemma": "beau",
       "partOfSpeech": "adjective",
+      "gender": null,
+      "verb": null
+    },
+    {
+      "language": "en",
+      "sentence": "After months of talks, the two sides finally gave up on a deal.",
+      "word": "gave",
+      "why": "single word inside the phrasal verb give up",
+      "lemma": "give",
+      "partOfSpeech": "verb",
+      "gender": null,
+      "verb": {
+        "form": "ind_past",
+        "person": 3,
+        "number": "plural"
+      }
+    },
+    {
+      "language": "en",
+      "sentence": "After months of talks, the two sides finally gave up on a deal.",
+      "word": "gave up",
+      "why": "the whole phrasal verb",
+      "lemma": "give up",
+      "partOfSpeech": "phrase",
+      "gender": null,
+      "verb": {
+        "form": "ind_past",
+        "person": 3,
+        "number": "plural"
+      }
+    },
+    {
+      "language": "en",
+      "sentence": "The council had overlooked the cost of the new bridge.",
+      "word": "overlooked",
+      "why": "participle inside a compound tense",
+      "lemma": "overlook",
+      "partOfSpeech": "verb",
+      "gender": null,
+      "verb": {
+        "form": "past_perfect",
+        "person": 3,
+        "number": "singular"
+      }
+    },
+    {
+      "language": "en",
+      "sentence": "Local shops have been struggling since the factory closed.",
+      "word": "struggling",
+      "why": "continuous perfect tense",
+      "lemma": "struggle",
+      "partOfSpeech": "verb",
+      "gender": null,
+      "verb": {
+        "form": "present_perfect_continuous",
+        "person": 3,
+        "number": "plural"
+      }
+    },
+    {
+      "language": "en",
+      "sentence": "The old theatre was torn down last spring.",
+      "word": "torn",
+      "why": "participle in a passive",
+      "lemma": "tear",
+      "partOfSpeech": "verb",
+      "gender": null,
+      "verb": {
+        "form": "ind_past",
+        "person": 3,
+        "number": "singular"
+      }
+    },
+    {
+      "language": "en",
+      "sentence": "She didn't mention the letter to anyone.",
+      "word": "didn't",
+      "why": "contraction of an auxiliary",
+      "lemma": "do",
+      "partOfSpeech": "verb",
+      "gender": null,
+      "verb": {
+        "form": "ind_past",
+        "person": 3,
+        "number": "singular"
+      }
+    },
+    {
+      "language": "en",
+      "sentence": "He sat on the bank and watched the boats go by.",
+      "word": "bank",
+      "why": "bank of a river, not the business",
+      "lemma": "bank",
+      "partOfSpeech": "noun",
+      "gender": null,
+      "verb": null
+    },
+    {
+      "language": "en",
+      "sentence": "Prices are likely to rise further, albeit slowly.",
+      "word": "albeit",
+      "why": "formal conjunction",
+      "lemma": "albeit",
+      "partOfSpeech": "conjunction",
+      "gender": null,
+      "verb": null
+    },
+    {
+      "language": "en",
+      "sentence": "The findings were far bleaker than anyone had expected.",
+      "word": "bleaker",
+      "why": "comparative of an adjective",
+      "lemma": "bleak",
+      "partOfSpeech": "adjective",
+      "gender": null,
+      "verb": null
+    },
+    {
+      "language": "en",
+      "sentence": "In spite of the rain, thousands turned up for the concert.",
+      "word": "In spite of",
+      "why": "fixed expression without a verb",
+      "lemma": "in spite of",
+      "partOfSpeech": "phrase",
       "gender": null,
       "verb": null
     }

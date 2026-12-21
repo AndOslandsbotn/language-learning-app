@@ -3,7 +3,7 @@ import { DEFAULT_LIMIT_USD } from "./budget.ts";
 import { fillHints, hintKey, withoutSentence, type OldLookup } from "./cards.ts";
 import { keptRequest } from "./flags.ts";
 import type { FlagRecord, HintDepth, HintResult, KnownBatch, LookupRecord } from "./types.ts";
-import type { LangCode } from "./languages.ts";
+import { isNativeCode, LANGUAGE_CODES, nativeFrom, type LangCode, type NativeCode } from "./languages.ts";
 import type { PackedTable } from "./conjugate.ts";
 import { applyRows, type LocalData, type SyncRow } from "./sync.ts";
 import type { AvatarId } from "./avatar.ts";
@@ -34,6 +34,8 @@ export interface Settings {
   model: "claude-haiku-5-5" | "claude-sonnet-5-5";
   /** The languages the user is learning; lookups in other languages are refused. */
   languages: Partial<Record<LangCode, LanguageProfile>>;
+  /** The user's main language: translations and the shared pages are in it. */
+  native: NativeCode;
   limitUsd: number;
   profile: Profile;
   /** Mark the user's words on pages. Per device: not synced. */
@@ -46,6 +48,7 @@ export const DEFAULT_SETTINGS: Settings = {
   apiKey: "",
   model: "claude-haiku-5-5",
   languages: { es: { level: "B1" }, fr: { level: "B1" } },
+  native: "en",
   limitUsd: DEFAULT_LIMIT_USD,
   profile: { name: "", avatar: "fox" },
   highlight: true,
@@ -109,7 +112,12 @@ export async function migrateStorage(): Promise<void> {
     next.languages = { es: { level }, fr: { level: "B1" } };
   }
   await ext.storage.local.remove(["lookups", "hintCache", "spentUsd"]);
-  await ext.storage.local.set({ settings: { ...DEFAULT_SETTINGS, ...next }, spend: {}, dataVersion: DATA_VERSION });
+  // A new install has no settings yet: getSettings then picks the main language.
+  await ext.storage.local.set({
+    ...(settings ? { settings: { ...DEFAULT_SETTINGS, ...next } } : {}),
+    spend: {},
+    dataVersion: DATA_VERSION,
+  });
 }
 
 /** The cost of one Claude call, kept as its own record so that the totals of
@@ -138,7 +146,14 @@ interface Stored {
 
 export async function getSettings(): Promise<Settings> {
   const { settings } = (await ext.storage.local.get("settings")) as Partial<Stored>;
+  if (!settings) {
+    // A new install: the browser's language, and every other language to learn.
+    const native = nativeFrom(ext.i18n?.getUILanguage?.());
+    const languages = Object.fromEntries(LANGUAGE_CODES.filter((c) => c !== native).map((c) => [c, { level: "B1" }]));
+    return { ...DEFAULT_SETTINGS, native, languages };
+  }
   const merged = { ...DEFAULT_SETTINGS, ...settings };
+  if (!isNativeCode(merged.native)) merged.native = "en";
   if (!merged.languages || typeof merged.languages !== "object") merged.languages = DEFAULT_SETTINGS.languages;
   return merged;
 }

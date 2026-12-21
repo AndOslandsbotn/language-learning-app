@@ -24,7 +24,7 @@ const verb = (day: number, formSeen: string, over: Partial<LookupRecord> = {}) =
 
 test("saved hints come in the popup's order, without empty ones", () => {
   const r = rec(1, { explanation: "Edificio para vivir", synonyms: [], translation: "house" });
-  assert.deepEqual(hintsOf(r).map((h) => [h.kind, h.depth]), [["hint", 1], ["english", 3]]);
+  assert.deepEqual(hintsOf(r).map((h) => [h.kind, h.depth]), [["hint", 1], ["translation", 3]]);
 });
 
 test("a word shows its latest explanation, or a translation when it has none", () => {

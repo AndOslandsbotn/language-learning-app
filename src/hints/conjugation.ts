@@ -9,7 +9,11 @@ export function conjugationPrompt(lang: Language): string {
   const list = (fs: typeof finite) => fs.map((f) => `  ${f.code}: ${f.name}`).join("\n");
   const L = lang.englishName;
   const notes =
-    lang.code === "es"
+    lang.code === "en"
+      ? `- ind_present and ind_past: British spelling where it differs.
+- imperative: "" for every person but the 2nd singular.
+- infinitive: without "to".`
+      : lang.code === "es"
       ? `- Standard Spanish of Spain: the 2nd person plural is vosotros; usted and ustedes are the 3rd person.
 - subj_imperfect: the -ra form only (dijera), never the -se form.
 - imperative: affirmative forms; "" for the 1st person singular.

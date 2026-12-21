@@ -5,19 +5,18 @@
 export const AVATARS = ["fox", "owl", "tortoise", "crow"] as const;
 export type AvatarId = (typeof AVATARS)[number];
 
-export const AVATAR_NAMES: Record<AvatarId, string> = { fox: "Fox", owl: "Owl", tortoise: "Tortoise", crow: "Crow" };
-
 export const isAvatarId = (v: unknown): v is AvatarId => AVATARS.includes(v as AvatarId);
 
-/** What the animal earns, and how many words learned with Ainos that takes: words
+/** What the animal earns (a book, glasses, a bow tie, a coat, a hat: named in
+ *  app-text.ts), and how many words learned with Ainos that takes: words
  *  the user once looked up and now knows. Counted over all languages, since a CEFR
  *  level differs per language. Words marked as known in bulk do not count. */
 export const ITEMS = [
-  { words: 10, item: "a book" },
-  { words: 50, item: "glasses" },
-  { words: 150, item: "a bow tie" },
-  { words: 400, item: "a scholar's coat" },
-  { words: 1000, item: "a graduation hat" },
+  { words: 10 },
+  { words: 50 },
+  { words: 150 },
+  { words: 400 },
+  { words: 1000 },
 ] as const;
 
 /** An item is only lost below this share of what it took, so it does not come and go. */
@@ -29,9 +28,6 @@ export function earnedAfter(earned: number, learned: number): number {
   while (earned > 0 && learned < ITEMS[earned - 1]!.words * KEEP) earned--;
   return earned;
 }
-
-/** The items earned, first one first. */
-export const itemsFor = (earned: number): string[] => ITEMS.slice(0, earned).map((i) => i.item);
 
 /** The next item and the words it takes; null when all are earned. */
 export const nextItem = (earned: number) => ITEMS[earned] ?? null;

@@ -11,6 +11,7 @@
 import type { PackedTable } from "./conjugate.ts";
 import type { Settings, SpendRecord } from "./storage.ts";
 import { isAvatarId } from "./avatar.ts";
+import { isNativeCode } from "./languages.ts";
 import { withoutSentence } from "./cards.ts";
 import { keptRequest } from "./flags.ts";
 import type { FlagRecord, HintDepth, KnownBatch, LookupRecord } from "./types.ts";
@@ -38,7 +39,7 @@ export interface LocalData {
 }
 
 /** The settings that sync: all but the API key. */
-type SyncedSettings = Pick<Settings, "model" | "languages" | "limitUsd" | "profile">;
+type SyncedSettings = Pick<Settings, "model" | "languages" | "native" | "limitUsd" | "profile">;
 
 export function splitKey(key: string): { kind: SyncKind; id: string } | null {
   const i = key.indexOf(":");
@@ -86,8 +87,8 @@ export function rowFor(local: LocalData, key: string): SyncRow | null {
       return s ? { ...k, data: s, deleted: false } : null;
     }
     case "settings": {
-      const { model, languages, limitUsd, profile } = local.settings;
-      const data: SyncedSettings = { model, languages, limitUsd, profile };
+      const { model, languages, native, limitUsd, profile } = local.settings;
+      const data: SyncedSettings = { model, languages, native, limitUsd, profile };
       return { ...k, data, deleted: false };
     }
   }
@@ -165,6 +166,7 @@ export function applyRows(local: LocalData, rows: SyncRow[], pending: ReadonlySe
             ...settings,
             ...(s.model === "claude-haiku-5-5" || s.model === "claude-sonnet-5-5" ? { model: s.model } : {}),
             ...(isObj(s.languages) ? { languages: s.languages } : {}),
+            ...(isNativeCode(s.native) ? { native: s.native } : {}),
             ...(typeof s.limitUsd === "number" && s.limitUsd >= 0 ? { limitUsd: s.limitUsd } : {}),
             // Older versions of Ainos send no profile: keep this device's.
             ...(isObj(s.profile) && typeof s.profile.name === "string" && isAvatarId(s.profile.avatar)

@@ -28,6 +28,7 @@ const base = (): LocalData => ({
     apiKey: "sk-ant-secret",
     model: "claude-haiku-5-5",
     languages: { es: { level: "B1" } },
+    native: "nb",
     limitUsd: 10,
     profile: { name: "Ana", avatar: "owl" },
     highlight: true,
@@ -48,7 +49,8 @@ test("allKeys lists every record and the settings", () => {
 test("the API key never leaves the device", () => {
   const row = rowFor(base(), "settings:settings")!;
   assert.equal(JSON.stringify(row).includes("sk-ant"), false);
-  assert.deepEqual(row.data, { model: "claude-haiku-5-5", languages: { es: { level: "B1" } }, limitUsd: 10, profile: { name: "Ana", avatar: "owl" } });
+  assert.deepEqual(row.data, { model: "claude-haiku-5-5", languages: { es: { level: "B1" } }, native: "nb",
+    limitUsd: 10, profile: { name: "Ana", avatar: "owl" } });
 });
 
 test("a deleted flag is sent as deleted; a missing lookup is not sent", () => {

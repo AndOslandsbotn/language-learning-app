@@ -94,6 +94,7 @@ const H_ASPIRE = new Set([
 ]);
 
 export function isPronominal(lang: Language, lemma: string): boolean {
+  if (lang.code === "en") return false;
   return lang.code === "es" ? /(ar|er|ir|ír)se$/.test(lemma) : /^(se |s')/.test(lemma);
 }
 
@@ -110,11 +111,43 @@ export function seForm(raForm: string): string | null {
   return /ra(s|mos|is|n)?$/.test(raForm) ? raForm.replace(/ra(s|mos|is|n)?$/, "se$1") : null;
 }
 
+/** English compound tenses: the words before the verb, by person where they differ,
+ *  and the form of the verb that follows. */
+const EN_COMPOUND: Record<string, [aux: string, verb: "infinitive" | "ing_form" | "past_participle"]> = {
+  present_continuous: ["am|are|is|are|are|are", "ing_form"],
+  present_perfect: ["have|have|has|have|have|have", "past_participle"],
+  present_perfect_continuous: ["have been|have been|has been|have been|have been|have been", "ing_form"],
+  past_continuous: ["was|were|was|were|were|were", "ing_form"],
+  past_perfect: ["had", "past_participle"],
+  past_perfect_continuous: ["had been", "ing_form"],
+  future: ["will", "infinitive"],
+  future_continuous: ["will be", "ing_form"],
+  future_perfect: ["will have", "past_participle"],
+  future_perfect_continuous: ["will have been", "ing_form"],
+  conditional: ["would", "infinitive"],
+  conditional_continuous: ["would be", "ing_form"],
+  conditional_perfect: ["would have", "past_participle"],
+  conditional_perfect_continuous: ["would have been", "ing_form"],
+};
+
 const SLOTS = [0, 1, 2, 3, 4, 5];
 
 /** All forms of the verb, compound tenses included, by form code. */
 export function fullTable(lang: Language, table: VerbTable): Record<string, string[]> {
   const out: Record<string, string[]> = {};
+  if (lang.code === "en") {
+    for (const f of lang.verbForms) {
+      const compound = EN_COMPOUND[f.code];
+      if (!compound) {
+        out[f.code] = table.forms[f.code] ?? [];
+        continue;
+      }
+      const aux = compound[0].split("|");
+      const verb = table.forms[compound[1]]?.[0];
+      out[f.code] = SLOTS.map((i) => (verb ? `${aux[i] ?? aux[0]} ${verb}` : ""));
+    }
+    return out;
+  }
   const pronominal = isPronominal(lang, table.lemma);
   const aux =
     lang.code === "es"
@@ -177,7 +210,7 @@ export function rows(lang: Language, code: string, full: Record<string, string[]
       const p = lang.imperativePronouns[i];
       return [{ person: i, text: p ? `${f} ${p}` : f }];
     }
-    if (lang.code === "es") return [{ person: i, text: `${lang.pronouns[i]} ${f}` }];
+    if (lang.code !== "fr") return [{ person: i, text: `${lang.pronouns[i]} ${f}` }];
     const blocked = aspirated && /^h/i.test(f);
     const subject = i === 0 ? elide("je", f, blocked) : `${lang.pronouns[i]} ${f}`;
     return [{ person: i, text: code.startsWith("subj_") ? elide("que", subject) : subject }];
@@ -247,6 +280,11 @@ export function hasSeenForm(lang: Language, table: VerbTable, seen: VerbDetails 
   const parts = cells.flatMap((c) => c.split(/ \/ | /)).map((p) => p.replace(/\(e\).*$|-(toi|nous|vous)$/, ""));
   const strip = (x: string) => x.replace(/^(m'|t'|s')/, "");
   const noAccents = (x: string) => x.normalize("NFD").replace(/[\u0301]/g, "").normalize("NFC");
+  if (lang.code === "en") {
+    // didn't -> did, they've -> have: only the verb itself is compared.
+    const bare = w.replace(/^(ca|wo)n't$/, (_, x: string) => (x === "ca" ? "can" : "will")).replace(/n't$/, "");
+    return parts.includes(bare) || /'(s|re|ve|ll|d|m)$/.test(w);
+  }
   const target = strip(w);
   return parts.some((p) => {
     const q = strip(p);

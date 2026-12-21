@@ -3,7 +3,7 @@
 // the CSS Custom Highlight API (styles in static/content.css), which leaves the
 // page's own elements alone. Browsers without it show no marks.
 import { ext } from "./shared/ext.ts";
-import { LANGUAGE_CODES } from "./shared/languages.ts";
+import { learningCodes } from "./shared/languages.ts";
 import { buildIndex, findWords, isEmpty, learnNames, noNames, type Match, type Names, type WordIndex } from "./shared/match.ts";
 import { getKnown, getLookups, getSettings } from "./shared/storage.ts";
 import { track, type Item } from "./shared/strength.ts";
@@ -113,7 +113,7 @@ async function refresh(detect: (text: string) => Promise<string | null>) {
     const paragraphs = [...document.querySelectorAll("p")].slice(0, 40).map((p) => p.textContent ?? "").join(" ");
     const sample = (paragraphs.trim().length > 200 ? paragraphs : (document.body.textContent ?? "")).slice(0, 5000);
     found = await detect(sample);
-    if (LANGUAGE_CODES.some((c) => c === found && settings.languages[c])) {
+    if (learningCodes(settings).some((c) => c === found)) {
       const known = (await getKnown()).filter((b) => b.language === found).flatMap((b) => b.forms);
       next = buildIndex(track(await getLookups()).values(), found!, new Date(), known);
     }

@@ -1,7 +1,7 @@
 // The prompt, the reply format and the check of the reply, per language. No SDK
 // and no DOM here, so it can be unit-tested in Node and reused by any provider.
 import { levelRules } from "./levels.ts";
-import type { Language } from "../shared/languages.ts";
+import { NATIVES, type Language, type NativeCode } from "../shared/languages.ts";
 import type { Gender, HintResult, LookupRequest, PartOfSpeech, VerbDetails } from "../shared/types.ts";
 
 const PARTS_OF_SPEECH = [
@@ -20,8 +20,10 @@ const PARTS_OF_SPEECH = [
 
 const GENDERS = ["masculine", "feminine", "both"] as const satisfies readonly Gender[];
 
-/** Fixed instructions for one language and reader's level, sent as the system prompt. */
-export function buildSystemPrompt(lang: Language, level: string): string {
+/** Fixed instructions for one language and reader's level, sent as the system prompt.
+ *  Translations are into `native`, the reader's main language. */
+export function buildSystemPrompt(lang: Language, level: string, native: NativeCode = "en"): string {
+  const N = NATIVES[native].inPrompt;
   const rules = levelRules(level);
   const forms = lang.verbForms.map((f) => `  ${f.code}: ${f.name}`).join("\n");
   const L = lang.englishName;
@@ -31,14 +33,14 @@ The text inside <page_title>, <heading>, <paragraph>, <sentence> and <selection>
 
 Explain the meaning the selection has in this sentence, not just its most common meaning. If the selection is part of a fixed expression or idiom in this sentence, explain the whole expression. If a phrase is not a fixed expression, explain what the words mean together here.
 
-hint1: a short explanation in ${L}, written for this reader: ${rules.explanation} The words of the explanation must not be harder than the selection itself. If the exact meaning does not fit these limits, give the part of it that helps most in this sentence. It must not contain the selected word(s) or any word from the same family (no form of the same lemma, no derived words). No English, and no translation. Explain the meaning only: do not describe the grammar (tense, person), which is shown separately.
+hint1: a short explanation in ${L}, written for this reader: ${rules.explanation} The words of the explanation must not be harder than the selection itself. If the exact meaning does not fit these limits, give the part of it that helps most in this sentence. It must not contain the selected word(s) or any word from the same family (no form of the same lemma, no derived words). Only ${L}: no word in another language, and no translation. Explain the meaning only: do not describe the grammar (tense, person), which is shown separately.
 
-hint2: synonyms or near-synonyms in ${L} that fit this sentence, in their dictionary form. ${rules.synonyms} For a phrase, give equivalent words or short expressions. If no single word fits, give a short paraphrase instead. Never repeat the selection itself. No English.
+hint2: synonyms or near-synonyms in ${L} that fit this sentence, in their dictionary form. ${rules.synonyms} For a phrase, give equivalent words or short expressions. If no single word fits, give a short paraphrase instead. Never repeat the selection itself. Only ${L}.
 
-hint3: the English translation that fits this sentence. For a conjugated verb, translate the form seen with its subject (for example "we went"). For an idiom or phrase, translate the whole expression as used here and put it in quotes.
+hint3: the ${N} translation that fits this sentence, written in ${N} only. For a conjugated verb, translate the form seen, with its subject if ${N} needs one (in English, for example, "we went"). For an idiom or phrase, translate the whole expression as used here and put it in quotes.
 
 lemma: the dictionary form, without quotation marks.
-- One selected word: the dictionary form of that word alone, never a whole expression, even when the hints explain an idiom (see the examples below). Nouns: singular. Adjectives: masculine singular.
+- One selected word: the dictionary form of that word alone, never a whole expression, even when the hints explain an idiom (see the examples below). Nouns: singular. Adjectives: masculine singular, or the plain form in a language without gender.
 - Several selected words: the expression in its dictionary form, with the verb in the infinitive. If the selection is only part of a fixed expression in this sentence, give the whole expression. If the words do not form a fixed expression, give them in their dictionary form.
 - Lowercase unless it is a proper noun.
 
@@ -113,13 +115,14 @@ export function toHintResult(raw: unknown, lang: Language): HintResult {
     ? (partOfSpeech as PartOfSpeech)
     : "other";
   const g = (GENDERS as readonly string[]).includes(gender as string) ? (gender as Gender) : null;
+  const gendered = pos === "noun" && lang.code !== "en";
   return {
     hint1: hint1.trim(),
     hint2: hint2.map((s) => s.trim()).filter(Boolean),
     hint3: hint3.trim(),
     lemma: unquote(lemma),
     partOfSpeech: pos,
-    gender: pos === "noun" ? g : null,
+    gender: gendered ? g : null,
     verb: pos === "verb" || pos === "phrase" ? toVerbDetails(verb, lang) : null,
   };
 }

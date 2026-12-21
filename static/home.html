@@ -15,7 +15,8 @@
   </header>
 
   <main>
-    <!-- The user's own page: shared by all languages, in English. -->
+    <!-- The user's own page: shared by all languages, in the user's main language
+         (src/shared/app-text.ts fills in every data-t). -->
     <div id="home-view" hidden>
       <div class="hello">
         <div id="avatar"></div>
@@ -27,23 +28,23 @@
         </div>
       </div>
       <details id="profile">
-        <summary>Change name or avatar</summary>
+        <summary data-t="changeProfile">Change name or avatar</summary>
         <form id="profile-form">
-          <label>Name
+          <label><span data-t="name">Name</span>
             <input type="text" name="name" maxlength="40" autocomplete="given-name">
           </label>
           <fieldset>
-            <legend>Avatar</legend>
+            <legend data-t="avatar">Avatar</legend>
             <div id="avatar-choices"></div>
           </fieldset>
-          <button type="submit">Save</button> <span id="profile-saved" class="hint" role="status"></span>
+          <button data-t="save" type="submit">Save</button> <span id="profile-saved" class="hint" role="status"></span>
         </form>
       </details>
 
-      <h2>Your languages</h2>
+      <h2 data-t="yourLanguages">Your languages</h2>
       <div id="lang-cards"></div>
 
-      <h2>Words you keep looking up</h2>
+      <h2 data-t="keepLookingUp">Words you keep looking up</h2>
       <section id="sticky"></section>
     </div>
 
@@ -77,82 +78,87 @@
       </details>
     </div>
 
-    <!-- Settings: shared by all languages, in English. -->
+    <!-- Settings: shared by all languages, in the user's main language
+         (src/shared/app-text.ts fills in every data-t). -->
     <div id="settings-view" hidden>
-      <h1>Settings</h1>
+      <h1 data-t="settings">Settings</h1>
 
       <section id="account">
-        <h2>Account and sync</h2>
-        <p id="account-off" class="hint" hidden>Sync is not set up in this build of Ainos.</p>
+        <h2 data-t="account">Account and sync</h2>
+        <p data-t="accountOff" id="account-off" class="hint" hidden>Sync is not set up in this build of Ainos.</p>
         <div id="account-out" hidden>
-          <p class="hint">Sign in to keep your words, flags and settings the same on all your
+          <p data-t="accountWhy" class="hint">Sign in to keep your words, flags and settings the same on all your
             devices. Your Anthropic API key is never synced: enter it on each device.</p>
           <p><button type="button" id="google-sign-in" class="google">
             <svg viewBox="0 0 48 48" width="18" height="18" aria-hidden="true"><path fill="#EA4335" d="M24 9.5c3.5 0 6.6 1.2 9 3.6l6.7-6.7C35.6 2.4 30.2 0 24 0 14.6 0 6.6 5.4 2.6 13.3l7.8 6C12.3 13.6 17.7 9.5 24 9.5z"/><path fill="#4285F4" d="M46.5 24.5c0-1.6-.1-3.1-.4-4.5H24v9h12.7c-.6 3-2.3 5.5-4.8 7.2l7.5 5.8c4.4-4 7.1-10 7.1-17.5z"/><path fill="#FBBC05" d="M10.4 28.7c-.5-1.4-.8-3-.8-4.7s.3-3.3.8-4.7l-7.8-6C.9 16.6 0 20.2 0 24s.9 7.4 2.6 10.7l7.8-6z"/><path fill="#34A853" d="M24 48c6.5 0 11.9-2.1 15.9-5.8l-7.5-5.8c-2.1 1.4-4.8 2.3-8.4 2.3-6.3 0-11.7-4.1-13.6-9.8l-7.8 6C6.6 42.6 14.6 48 24 48z"/></svg>
-            Sign in with Google</button></p>
+            <span data-t="signIn">Sign in with Google</span></button></p>
         </div>
         <div id="account-in" hidden>
-          <p>Signed in as <strong id="account-email"></strong></p>
+          <p><span data-t="signedInAs">Signed in as</span> <strong id="account-email"></strong></p>
           <p id="sync-line" class="hint"></p>
           <p class="flag-actions">
-            <button type="button" id="sync-now">Sync now</button>
-            <button type="button" id="sign-out">Sign out</button>
-            <button type="button" id="delete-account">Delete account</button>
+            <button data-t="syncNow" type="button" id="sync-now">Sync now</button>
+            <button data-t="signOut" type="button" id="sign-out">Sign out</button>
+            <button data-t="deleteAccount" type="button" id="delete-account">Delete account</button>
           </p>
-          <p class="hint">Signing out keeps your data on this device. Deleting the account removes
+          <p data-t="accountNote" class="hint">Signing out keeps your data on this device. Deleting the account removes
             everything synced from the server; the data on this device stays.</p>
         </div>
         <p id="account-msg" class="hint" role="status"></p>
       </section>
 
       <section id="spending">
-        <h2>Spending</h2>
-        <p><span id="spent">$0.00</span> of <span id="limit">$10.00</span> used</p>
+        <h2 data-t="spending">Spending</h2>
+        <p><span id="spent"></span></p>
         <div class="bar"><div id="bar-fill"></div></div>
-        <p class="hint">The extension stops making lookups at the limit. Keep a hard cap on your
+        <p data-t="spendingNote" class="hint">The extension stops making lookups at the limit. Keep a hard cap on your
           Anthropic account as well: prepaid credits with auto-reload off, or a workspace spend limit.</p>
       </section>
 
       <section id="sites">
-        <h2>Sites</h2>
-        <p class="hint">Ainos only works on sites you turn on. To add one, open the site and
+        <h2 data-t="sites">Sites</h2>
+        <p data-t="sitesNote" class="hint">Ainos only works on sites you turn on. To add one, open the site and
           click the Ainos button in the toolbar.</p>
         <ul id="site-list"><li class="hint">No sites yet.</li></ul>
       </section>
 
       <section id="flags">
-        <h2>Flagged hints</h2>
-        <p class="hint">Hints you flagged with ⚑ in the popup. Export them as test cases, to check
+        <h2 data-t="flags">Flagged hints</h2>
+        <p data-t="flagsNote" class="hint">Hints you flagged with ⚑ in the popup. Export them as test cases, to check
           prompt changes against real mistakes.</p>
         <p class="flag-actions">
-          <button type="button" id="flags-export">Export as test cases</button>
-          <button type="button" id="flags-clear">Delete all</button>
+          <button data-t="flagsExport" type="button" id="flags-export">Export as test cases</button>
+          <button data-t="flagsClear" type="button" id="flags-clear">Delete all</button>
         </p>
         <ul id="flag-list"><li class="hint">No flagged hints.</li></ul>
       </section>
 
       <section id="settings">
-        <h2>Languages and account</h2>
+        <h2 data-t="languages">Languages and API key</h2>
         <form id="settings-form">
+          <label><span data-t="mainLanguage">Your main language</span>
+            <select name="native" id="native" aria-describedby="native-note"></select>
+          </label>
+          <p data-t="mainLanguageNote" id="native-note" class="hint"></p>
           <fieldset>
-            <legend>Languages you are learning, and your level in each</legend>
+            <legend data-t="learning">Languages you are learning, and your level in each</legend>
             <div id="language-rows"></div>
           </fieldset>
-          <label>Anthropic API key
+          <label><span data-t="apiKey">Anthropic API key</span>
             <input type="password" name="apiKey" autocomplete="off" placeholder="sk-ant-...">
           </label>
-          <label>Model
+          <label><span data-t="model">Model</span>
             <select name="model">
               <option value="claude-haiku-5-5">Claude Haiku 5.5</option>
               <option value="claude-sonnet-5-5">Claude Sonnet 5.5</option>
             </select>
           </label>
-          <label>Spending limit (USD)
+          <label><span data-t="limit">Spending limit (USD)</span>
             <input type="number" name="limitUsd" min="0" step="1">
           </label>
-          <button type="submit">Save</button> <span id="saved" class="hint"></span>
+          <button data-t="save" type="submit">Save</button> <span id="saved" class="hint"></span>
         </form>
-        <p class="hint">The key is stored only in this browser's extension storage.</p>
+        <p data-t="keyNote" class="hint">The key is stored only in this browser's extension storage.</p>
       </section>
     </div>
   </main>

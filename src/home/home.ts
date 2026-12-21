@@ -1,7 +1,7 @@
-// Home page. The user's own page (#home, in English) has their avatar and a card
+// Home page. The user's own page (#home, in their main language) has their avatar and a card
 // per language. A flag button per language opens that language's page, written in
 // that language: this week's numbers and the word list. Settings (spending,
-// sites, languages and levels, API key) are shared and in English.
+// sites, languages and levels, API key) are shared and in the main language.
 import { ext } from "../shared/ext.ts";
 import { WARN_FRACTION } from "../shared/budget.ts";
 import {
@@ -14,7 +14,8 @@ import {
   saveSettings,
   type Settings,
 } from "../shared/storage.ts";
-import { FLAG_REASON_NAMES, toTestCases } from "../shared/flags.ts";
+import { toTestCases } from "../shared/flags.ts";
+import { APP_TEXT, fillPage, languageName, listOf, translated } from "../shared/app-text.ts";
 import { errorText, type AccountReply, type ConjugationReply, type Request as Message } from "../shared/messages.ts";
 import type { LookupRecord } from "../shared/types.ts";
 import { fullTable, moodOf, personIndex } from "../shared/conjugate.ts";
@@ -37,11 +38,9 @@ import {
 } from "../shared/words.ts";
 import { itemKey, progress, track, type Item } from "../shared/strength.ts";
 import {
-  AVATAR_NAMES,
   AVATARS,
   avatarSvg,
   isAvatarId,
-  itemsFor,
   nextItem,
   type AvatarId,
 } from "../shared/avatar.ts";
@@ -50,15 +49,23 @@ import {
   grammarLine,
   isLangCode,
   LANGUAGE_CODES,
+  learningCodes,
+  isNativeCode,
+  NATIVE_CODES,
+  NATIVES,
   LANGUAGES,
-  LEVEL_NAMES,
   LEVELS,
   typeName,
   type LangCode,
+  type NativeCode,
   type Mood,
 } from "../shared/languages.ts";
 
 const usd = (n: number) => `$${n.toFixed(2)}`;
+
+/** The user's main language, read at each redraw, and the shared text in it. */
+let native: NativeCode = "en";
+const t = () => APP_TEXT[native];
 
 /** Small flag drawn as SVG (Windows does not draw flag emoji). */
 function flag(code: LangCode): SVGSVGElement {
@@ -75,6 +82,17 @@ function flag(code: LangCode): SVGSVGElement {
   if (code === "es") {
     rect(0, 0, 3, 2, "#AA151B");
     rect(0, 0.5, 3, 1, "#F1BF00");
+  } else if (code === "en") {
+    rect(0, 0, 3, 2, "#012169");
+    const lines = (d: string, stroke: string, width: number) => {
+      const p = document.createElementNS(NS, "path");
+      for (const [k, v] of Object.entries({ d, stroke, "stroke-width": width })) p.setAttribute(k, String(v));
+      svg.append(p);
+    };
+    lines("M0 0L3 2M3 0L0 2", "#FFFFFF", 0.4);
+    lines("M0 0L3 2M3 0L0 2", "#C8102E", 0.14);
+    lines("M1.5 0V2M0 1H3", "#FFFFFF", 0.66);
+    lines("M1.5 0V2M0 1H3", "#C8102E", 0.4);
   } else {
     rect(0, 0, 1, 2, "#0055A4");
     rect(1, 0, 1, 2, "#FFFFFF");
@@ -85,10 +103,10 @@ function flag(code: LangCode): SVGSVGElement {
 
 type View = LangCode | "home" | "settings";
 
-/** The page shown: from the address (#home, #es, #fr, #settings). */
+/** The page shown: from the address (#home, #es, #fr, #en, #settings). */
 function currentView(settings: Settings): View {
   const hash = location.hash.slice(1);
-  const mine = LANGUAGE_CODES.filter((c) => settings.languages[c]);
+  const mine = learningCodes(settings);
   if (hash === "settings" || hash === "home") return hash;
   if (isLangCode(hash) && mine.includes(hash)) return hash;
   if (!settings.apiKey || !mine.length) return "settings";
@@ -97,11 +115,11 @@ function currentView(settings: Settings): View {
 
 function renderTabs(settings: Settings, view: View) {
   const tabs: HTMLAnchorElement[] = [];
-  const h = make("a", "Home", "tab");
+  const h = make("a", t().page.tabHome, "tab");
   h.href = "#home";
   if (view === "home") h.setAttribute("aria-current", "page");
   tabs.push(h);
-  for (const code of LANGUAGE_CODES.filter((c) => settings.languages[c])) {
+  for (const code of learningCodes(settings)) {
     const a = make("a", "", "tab");
     a.href = `#${code}`;
     a.lang = code;
@@ -109,7 +127,7 @@ function renderTabs(settings: Settings, view: View) {
     if (view === code) a.setAttribute("aria-current", "page");
     tabs.push(a);
   }
-  const s = make("a", "Settings", "tab");
+  const s = make("a", t().page.settings, "tab");
   s.href = "#settings";
   if (view === "settings") s.setAttribute("aria-current", "page");
   tabs.push(s);
@@ -122,14 +140,10 @@ function drawAvatar(id: AvatarId, earned: number, title = ""): Element {
   return document.importNode(doc.documentElement, true);
 }
 
-const plural = (n: number, one: string, many = `${one}s`) => `${n} ${n === 1 ? one : many}`;
-const listOf = (items: string[]) =>
-  items.length < 2 ? items.join("") : `${items.slice(0, -1).join(", ")} and ${items[items.length - 1]}`;
-
 async function renderHome(settings: Settings) {
   document.title = "Ainos";
   const { name, avatar } = settings.profile;
-  const mine = LANGUAGE_CODES.filter((c) => settings.languages[c]);
+  const mine = learningCodes(settings);
   const lookups = await getLookups();
   const known = await getKnown();
   const words = wordList(lookups);
@@ -138,23 +152,21 @@ async function renderHome(settings: Settings) {
   const status = await ask<SyncStatus>({ type: "syncStatus" }).catch(() => null);
   const shown = name || status?.firstName || "";
 
-  $("greeting").textContent = shown ? `Hi, ${shown}` : "Hi";
-  const animal = AVATAR_NAMES[avatar].toLowerCase();
-  const items = itemsFor(earned);
-  $("avatar").replaceChildren(drawAvatar(avatar, earned, `Your avatar: ${animal}${items.length ? ` with ${listOf(items)}` : ""}`));
+  $("greeting").textContent = t().hi(shown);
+  const animal = t().animals[avatar];
+  const items = listOf(native, t().items.slice(0, earned));
+  $("avatar").replaceChildren(drawAvatar(avatar, earned, t().avatarLabel(animal.name.toLowerCase(), items)));
   const next = nextItem(earned);
   $("outfit").textContent =
-    `${plural(learned, "word")} learned with Ainos. ` +
-    (next ? `At ${next.words}, your ${animal} gets ${next.item}.` : `Your ${animal} has everything: ${listOf(items)}.`);
+    `${t().learnedWithAinos(learned)} ` +
+    (next ? t().nextItem(next.words, animal.yours, t().items[earned]!) : t().allItems(animal.yours, items));
 
   const weekAgo = new Date(Date.now() - 7 * 24 * 3600 * 1000).toISOString();
   const week = lookups.filter((l) => l.at >= weekAgo && isLookup(l) && mine.some((c) => c === l.language));
   const first = week.filter((l) => l.hintsShown === 1).length;
-  $("week-line").textContent = week.length
-    ? `${plural(week.length, "lookup")} this week, ${first} solved with the first hint.`
-    : "No lookups yet this week.";
+  $("week-line").textContent = week.length ? t().week(week.length, first) : t().noWeek;
   const fresh = learnedSince(tracked.values(), weekAgo).filter((i) => mine.some((c) => c === i.language));
-  $("learned-line").textContent = fresh.length ? `${plural(fresh.length, "word")} learned this week.` : "";
+  $("learned-line").textContent = fresh.length ? t().learnedThisWeek(fresh.length) : "";
 
   const form = $("profile-form") as HTMLFormElement;
   const nameBox = form.elements.namedItem("name") as HTMLInputElement;
@@ -170,7 +182,7 @@ async function renderHome(settings: Settings) {
         radio.name = "avatar";
         radio.value = id;
         radio.checked = id === avatar;
-        label.append(radio, drawAvatar(id, earned), AVATAR_NAMES[id]);
+        label.append(radio, drawAvatar(id, earned), t().animals[id].name);
         return label;
       }),
     );
@@ -188,9 +200,9 @@ async function renderHome(settings: Settings) {
       head.append(flag(code), langName, make("span", settings.languages[code]!.level, "level"));
       card.append(head);
       const size = vocabularySize(tracked.values(), known, code);
-      if (size) card.append(make("p", `You know ${plural(size, "word")}`));
+      if (size) card.append(make("p", t().youKnow(size)));
       if (!own.length) {
-        if (!size) card.append(make("p", "No words yet. Select one on a page you're reading.", "hint"));
+        if (!size) card.append(make("p", t().noWords, "hint"));
         return card;
       }
       const bar = make("div", "", "bar");
@@ -199,22 +211,22 @@ async function renderHome(settings: Settings) {
         part.style.width = `${(count(s) / own.length) * 100}%`;
         bar.append(part);
       }
-      const last = make("p", "Last word: ", "hint");
+      const last = make("p", `${t().lastWord} `, "hint");
       const latest = lookups.filter((l) => l.language === code).reduce((a, b) => (b.at > a.at ? b : a));
       const word = make("span", latest.lemma);
       word.lang = code;
       last.append(word);
-      card.append(bar, make("p", `Looked up: ${count("known")} known, ${count("learning")} learning, ${count("new")} new`, "hint"), last);
+      card.append(bar, make("p", t().lookedUp(count("known"), count("learning"), count("new")), "hint"), last);
       return card;
     }),
   );
-  if (!mine.length) $("lang-cards").append(make("p", "No languages yet. Choose them in Settings.", "hint"));
+  if (!mine.length) $("lang-cards").append(make("p", t().noLanguages, "hint"));
 
   const groups = mine
     .map((code) => ({ code, words: stickyWords(words.filter((w) => w.language === code)) }))
     .filter((g) => g.words.length);
   $("sticky").replaceChildren(...groups.map((g) => stickyGroup(g.code, g.words, lookups, levelIn(settings, g.code))));
-  if (!groups.length) $("sticky").append(make("p", "Words you look up three times or more show up here.", "hint"));
+  if (!groups.length) $("sticky").append(make("p", t().noSticky, "hint"));
 }
 
 /** Words of the front page that are open, with the number of hints shown. */
@@ -228,11 +240,11 @@ function stickyGroup(code: LangCode, words: WordEntry[], lookups: LookupRecord[]
   const head = make("div", "", "sticky-head");
   const name = make("h3", lang.name);
   name.lang = code;
-  const cards = make("button", "Make flashcards");
+  const cards = make("button", t().makeCards);
   const size = makeDeck(words, lookups, new Date()).length;
   cards.disabled = !size;
-  if (!size) cards.title = "These words have no saved hints yet. Look one up again on a page.";
-  cards.addEventListener("click", () => startCards(lang, makeDeck(words, lookups, new Date()), lookups, level));
+  if (!size) cards.title = t().noCards;
+  cards.addEventListener("click", () => startCards(lang, makeDeck(words, lookups, new Date()), lookups, level, t()));
   head.append(flag(code), name, cards);
   const list = make("ul");
   list.append(...words.map((w) => stickyWord(code, w, lookups, level)));
@@ -256,7 +268,7 @@ function stickyWord(code: LangCode, w: WordEntry, lookups: LookupRecord[], level
     detail.hidden = !shown;
     if (!shown) return;
     if (!saved) {
-      detail.replaceChildren(make("p", "No saved hints for this word. Look it up again on a page to save them.", "hint"));
+      detail.replaceChildren(make("p", t().noHints, "hint"));
       return;
     }
     const text = make("div");
@@ -264,7 +276,7 @@ function stickyWord(code: LangCode, w: WordEntry, lookups: LookupRecord[], level
     text.append(...hints.slice(0, shown).map((h) => hintBlock(lang, h)));
     detail.replaceChildren(text);
     if (shown < hints.length) {
-      const more = make("button", hints[shown]!.kind === "english" ? "Show English" : "Show synonyms");
+      const more = make("button", hints[shown]!.kind === "translation" ? t().showTranslation : t().showSynonyms);
       more.addEventListener("click", () => {
         hintsOpen.set(key, shown + 1);
         draw();
@@ -277,7 +289,7 @@ function stickyWord(code: LangCode, w: WordEntry, lookups: LookupRecord[], level
     draw();
   });
   draw();
-  line.append(word, make("span", `${w.lookups} times`, "hint"));
+  line.append(word, make("span", t().times(w.lookups), "hint"));
   li.append(line, detail);
   return li;
 }
@@ -289,11 +301,10 @@ $("profile-form").addEventListener("submit", async (ev) => {
   await saveSettings({
     profile: { name: String(data.get("name") ?? "").trim(), avatar: isAvatarId(avatar) ? avatar : "fox" },
   });
-  $("profile-saved").textContent = "Saved.";
+  $("profile-saved").textContent = t().saved;
 });
 $("profile").addEventListener("toggle", () => ($("profile-saved").textContent = ""));
 
-/** One language's page, every word of it in that language. */
 /** The user's level in a language, B1 until they choose. */
 const levelIn = (settings: Settings, code: LangCode) => settings.languages[code]?.level ?? "B1";
 
@@ -315,6 +326,7 @@ function drawLevel(code: LangCode, level: string) {
   select.value = level;
 }
 
+/** One language's page, every word of it in that language. */
 async function renderLanguage(code: LangCode, level: string) {
   drawLevel(code, level);
   const lang = LANGUAGES[code];
@@ -345,7 +357,7 @@ async function renderLanguage(code: LangCode, level: string) {
   cards.disabled = !size;
   cards.textContent = ui.cards.make(size);
   cards.title = size ? "" : ui.cards.none;
-  cards.onclick = () => startCards(lang, makeDeck(learning, lookups, new Date()), lookups, level);
+  cards.onclick = () => startCards(lang, makeDeck(learning, lookups, new Date()), lookups, level, t());
   drawWords($("words-learning"), code, learning, lookups, items);
   $("known-section").hidden = !learned.length;
   $("known-title").textContent = `${ui.knownWords} (${learned.length})`;
@@ -504,7 +516,7 @@ async function drawConjugation(cell: HTMLElement, code: LangCode, lemma: string,
     const button = make("button", lang.ui.getConjugation.button);
     button.addEventListener("click", () => void load(false));
     const free = reply.error === "not_free";
-    cell.replaceChildren(make("p", free ? lang.ui.getConjugation.note : errorText(reply), "hint"), button);
+    cell.replaceChildren(make("p", free ? lang.ui.getConjugation.note : errorText(t(), reply), "hint"), button);
   };
   const have = verbTables.get(key);
   if (have) draw(have);
@@ -535,14 +547,14 @@ async function renderSites() {
   const list = $("site-list");
   const pages = pageOrigins(origins);
   if (!pages.length) {
-    list.replaceChildren(make("li", "No sites yet.", "hint"));
+    list.replaceChildren(make("li", t().noSites, "hint"));
     return;
   }
   list.replaceChildren(
     ...pages.map((origin) => {
       const li = make("li");
       // Patterns granted through Chrome's own menu are shown as they are.
-      const off = make("button", "Turn off");
+      const off = make("button", t().turnOff);
       off.addEventListener("click", () => void ext.permissions.remove({ origins: [origin] }));
       li.append(make("span", siteOfPattern(origin) ?? origin), off);
       return li;
@@ -557,20 +569,20 @@ async function renderFlags() {
   ($("flags-export") as HTMLButtonElement).disabled = !flags.length;
   ($("flags-clear") as HTMLButtonElement).disabled = !flags.length;
   if (!flags.length) {
-    list.replaceChildren(make("li", "No flagged hints.", "hint"));
+    list.replaceChildren(make("li", t().noFlags, "hint"));
     return;
   }
   list.replaceChildren(
     ...flags.map((f) => {
       const li = make("li");
       const head = make("div", "", "flag-head");
-      const del = make("button", "Delete");
+      const del = make("button", t().delete);
       del.addEventListener("click", () => void deleteFlags([f.id]));
       const lang = isLangCode(f.request.language) ? LANGUAGES[f.request.language] : null;
       head.append(
         make("strong", f.request.word),
-        make("span", f.reasons.map((r) => FLAG_REASON_NAMES[r]).join(", "), "flag-reasons"),
-        make("span", `${lang?.englishName ?? f.request.language} · ${new Date(f.at).toLocaleDateString()} · ${f.model.replace("claude-", "")}`, "hint"),
+        make("span", f.reasons.map((r) => t().reasons[r]).join(", "), "flag-reasons"),
+        make("span", `${languageName(native, f.request.language)} · ${new Date(f.at).toLocaleDateString(native)} · ${f.model.replace("claude-", "")}`, "hint"),
         del,
       );
       li.append(head);
@@ -594,12 +606,12 @@ $("flags-export").addEventListener("click", async () => {
   const data = JSON.stringify(toTestCases(await getFlags()), null, 2);
   const a = make("a");
   a.href = URL.createObjectURL(new Blob([data + "\n"], { type: "application/json" }));
-  a.download = `flagged-hints-${new Date().toISOString().slice(0, 10)}.json`;
+  a.download = `${t().downloadName}-${new Date().toISOString().slice(0, 10)}.json`;
   a.click();
   setTimeout(() => URL.revokeObjectURL(a.href), 1000);
 });
 $("flags-clear").addEventListener("click", () => {
-  if (confirm("Delete all flagged hints? Export them first if you want to keep them.")) void deleteFlags();
+  if (confirm(t().confirmClear)) void deleteFlags();
 });
 
 // Account and sync. Sign-in runs in the background script; this page only asks.
@@ -611,7 +623,7 @@ async function accountAction(msg: Message, done?: string): Promise<boolean> {
   accountMessage("");
   const reply = await ask<AccountReply>(msg);
   if (!reply.ok) {
-    accountMessage(reply.message);
+    accountMessage(translated(t(), reply.message));
     return false;
   }
   if (done) accountMessage(done);
@@ -621,9 +633,9 @@ async function accountAction(msg: Message, done?: string): Promise<boolean> {
 
 function ago(iso: string): string {
   const min = Math.round((Date.now() - Date.parse(iso)) / 60_000);
-  if (min < 1) return "just now";
-  if (min < 60) return `${min} min ago`;
-  return new Date(iso).toLocaleString();
+  if (min < 1) return t().justNow;
+  if (min < 60) return t().minutesAgo(min);
+  return new Date(iso).toLocaleString(native);
 }
 
 async function renderAccount() {
@@ -633,31 +645,30 @@ async function renderAccount() {
   $("account-in").hidden = !s.email;
   if (!s.email) return;
   $("account-email").textContent = s.email;
-  const parts = [s.lastSync ? `Last synced ${ago(s.lastSync)}.` : "Not synced yet."];
-  if (s.pending) parts.push(`${s.pending} change${s.pending === 1 ? "" : "s"} waiting to be sent.`);
-  if (s.lastError) parts.push(`Last sync failed: ${s.lastError}`);
+  const parts = [s.lastSync ? t().lastSynced(ago(s.lastSync)) : t().notSynced];
+  if (s.pending) parts.push(t().pending(s.pending));
+  if (s.lastError) parts.push(t().syncFailed(translated(t(), s.lastError)));
   $("sync-line").textContent = parts.join(" ");
 }
 
 $("google-sign-in").addEventListener("click", async () => {
   const button = $<HTMLButtonElement>("google-sign-in");
   button.disabled = true;
-  accountMessage("A Google window opens: choose your account there.");
-  await accountAction({ type: "signInGoogle" }, "Signed in. Syncing your data...");
+  accountMessage(t().googleOpens);
+  await accountAction({ type: "signInGoogle" }, t().signedIn);
   button.disabled = false;
 });
 $("sync-now").addEventListener("click", () => void accountAction({ type: "syncNow" }));
-$("sign-out").addEventListener("click", () => void accountAction({ type: "signOut" }, "Signed out. Your data is still on this device."));
+$("sign-out").addEventListener("click", () => void accountAction({ type: "signOut" }, t().signedOut));
 $("delete-account").addEventListener("click", () => {
-  if (!confirm("Delete your account and everything synced to the server? The data on this device stays.")) return;
-  void accountAction({ type: "deleteAccount" }, "Account deleted. Your data is still on this device.");
+  if (!confirm(t().confirmDelete)) return;
+  void accountAction({ type: "deleteAccount" }, t().accountDeleted);
 });
 
 async function renderSettings(settings: Settings) {
-  document.title = "Ainos: settings";
+  document.title = `Ainos: ${t().page.settings.toLowerCase()}`;
   const spent = await getSpent();
-  $("spent").textContent = usd(spent);
-  $("limit").textContent = usd(settings.limitUsd);
+  $("spent").textContent = t().spent(usd(spent), usd(settings.limitUsd));
   const frac = settings.limitUsd > 0 ? Math.min(1, spent / settings.limitUsd) : 1;
   const fill = $("bar-fill");
   fill.style.width = `${frac * 100}%`;
@@ -675,13 +686,27 @@ async function renderSettings(settings: Settings) {
       label.lang = code;
       const level = make("select");
       level.name = `level-${code}`;
-      level.setAttribute("aria-label", `Your level in ${LANGUAGES[code].englishName}`);
-      for (const l of LEVELS) level.append(new Option(`${l} · ${LEVEL_NAMES[l]}`, l));
+      level.setAttribute("aria-label", t().levelIn(languageName(native, code)));
+      for (const l of LEVELS) level.append(new Option(`${l} · ${t().levels[l]}`, l));
       level.value = levelIn(settings, code);
-      row.append(label, level);
+      row.append(label, level, make("span", t().isMain, "hint main"));
+      row.dataset.code = code;
       return row;
     }),
   );
+
+  const main = $<HTMLSelectElement>("native");
+  main.replaceChildren(...NATIVE_CODES.map((c) => new Option(NATIVES[c].name, c)));
+  main.value = settings.native;
+  // The main language cannot be learned at the same time.
+  main.onchange = () => {
+    for (const row of document.querySelectorAll<HTMLElement>("#language-rows .lang-row")) {
+      const isMain = row.dataset.code === main.value;
+      row.classList.toggle("is-main", isMain);
+      for (const f of row.querySelectorAll<HTMLInputElement | HTMLSelectElement>("input, select")) f.disabled = isMain;
+    }
+  };
+  main.onchange(new Event("change"));
 
   const form = $("settings-form") as HTMLFormElement;
   (form.elements.namedItem("apiKey") as HTMLInputElement).value = settings.apiKey;
@@ -694,6 +719,9 @@ async function renderSettings(settings: Settings) {
 
 async function render() {
   const settings = await getSettings();
+  native = settings.native;
+  document.documentElement.lang = native;
+  fillPage(document, t());
   const view = currentView(settings);
   renderTabs(settings, view);
   $("home-view").hidden = view !== "home";
@@ -708,17 +736,25 @@ $("settings-form").addEventListener("submit", async (ev) => {
   ev.preventDefault();
   const data = new FormData(ev.target as HTMLFormElement);
   const limit = Number(data.get("limitUsd"));
+  const chosen = data.get("native");
+  const main: NativeCode = isNativeCode(chosen) ? chosen : native;
+  const before = await getSettings();
   const languages: Settings["languages"] = {};
   for (const code of LANGUAGE_CODES) {
-    if (data.get(`lang-${code}`)) languages[code] = { level: String(data.get(`level-${code}`) ?? "B1") };
+    // Its boxes are off: what was set for it is kept for later.
+    if (code === main) {
+      if (before.languages[code]) languages[code] = before.languages[code];
+    } else if (data.get(`lang-${code}`)) languages[code] = { level: String(data.get(`level-${code}`) ?? "B1") };
   }
   await saveSettings({
     apiKey: String(data.get("apiKey") ?? "").trim(),
     model: data.get("model") as Settings["model"],
     languages,
+    native: main,
     limitUsd: Number.isFinite(limit) && limit >= 0 ? limit : 10,
   });
-  $("saved").textContent = "Saved.";
+  await render(); // the page may have a new language
+  $("saved").textContent = t().saved;
 });
 
 window.addEventListener("hashchange", () => void render());
@@ -727,7 +763,9 @@ window.addEventListener("hashchange", () => void render());
 ext.storage.onChanged.addListener((changes) => {
   if ($("settings-view").hidden) void render();
   else {
-    void getSpent().then((s) => ($("spent").textContent = usd(s)));
+    void Promise.all([getSpent(), getSettings()]).then(
+      ([s, { limitUsd }]) => ($("spent").textContent = t().spent(usd(s), usd(limitUsd))),
+    );
     if (changes.flags) void renderFlags();
     if (changes.syncState || changes.dirty || changes.syncSession) void renderAccount();
   }

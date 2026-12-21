@@ -21,7 +21,7 @@ import {
   setHintDepth,
   type Settings,
 } from "./shared/storage.ts";
-import { DECK_MAX, hintKey } from "./shared/cards.ts";
+import { DECK_MAX, hintKey, translationLang } from "./shared/cards.ts";
 import { PISTAS_MAX, pistasAt, pistasOf } from "./shared/quiz.ts";
 import { pistaMessage } from "./hints/pistas.ts";
 import { keptRequest } from "./shared/flags.ts";
@@ -40,13 +40,14 @@ import {
 } from "./hints/claude.ts";
 import type { HintDepth, HintResult, LookupRequest } from "./shared/types.ts";
 import { pageOrigins } from "./shared/sites.ts";
-import { isLangCode, LANGUAGES } from "./shared/languages.ts";
+import { isLangCode, LANGUAGES, learningCodes } from "./shared/languages.ts";
 import { hasSeenForm, pack, unpack, AVOIR, ETRE, HABER, type PackedTable, type VerbTable } from "./shared/conjugate.ts";
 import { ruleTable } from "./shared/rules.ts";
 import { deleteAccount, signInWithGoogle, signOut, syncNow, syncSoon, syncStatus } from "./sync/client.ts";
 import type { AccountReply, KnewReply, KnowAllReply, PistasReply } from "./shared/messages.ts";
 import { itemKey } from "./shared/strength.ts";
 import type { LookupRecord, VerbDetails } from "./shared/types.ts";
+import { EN_VERBS } from "./shared/verbs/en.ts";
 import { ES_VERBS } from "./shared/verbs/es.ts";
 import { FR_VERBS } from "./shared/verbs/fr.ts";
 
@@ -55,9 +56,10 @@ function provider(settings: Settings): HintProvider | null {
   return settings.apiKey ? claudeProvider(settings.apiKey, settings.model) : null;
 }
 
-/** Same word in the same sentence, model and level gives the same hints. */
+/** Same word in the same sentence, model, level and main language gives the same hints.
+ *  English is left out, as it was before there was a choice. */
 const cacheKey = (req: LookupRequest, model: string) =>
-  hintKey([model, req.level, req.language, req.word.toLowerCase(), req.sentence].join("\u0000"));
+  hintKey([model, req.level, req.language, req.word.toLowerCase(), req.sentence, ...(req.native === "en" ? [] : [req.native])].join("\u0000"));
 
 // Worst-case cost of calls still in flight, so parallel lookups cannot
 // together slip past the limit.
@@ -77,6 +79,7 @@ async function save(req: LookupRequest, url: string, result: HintResult): Promis
     verb: result.verb,
     hintsShown: 1,
     translation: result.hint3,
+    native: req.native,
     explanation: result.hint1,
     level: req.level,
     synonyms: result.hint2,
@@ -111,7 +114,8 @@ async function knew(key: string, form: string, url: string): Promise<KnewReply> 
     formSeen: last.partOfSpeech === "noun" || last.partOfSpeech === "adjective" ? form.slice(0, 80) : last.formSeen,
     hintsShown: 0,
   });
-  return { ok: true, id, translation: same.filter((l) => l.translation).at(-1)?.translation ?? null };
+  const told = same.filter((l) => l.translation).at(-1);
+  return { ok: true, id, translation: told?.translation ?? null, native: translationLang(told ?? last) };
 }
 
 /** Most words in one record: far below the database's 32 KB per record. */
@@ -145,7 +149,7 @@ async function review(lookupId: string, depth: HintDepth, choice: boolean): Prom
     card: true,
     ...(choice ? { choice } : {}),
   });
-  return { ok: true, id, translation: from.translation ?? null };
+  return { ok: true, id, translation: from.translation ?? null, native: translationLang(from) };
 }
 
 /** A round being filled up: a second one meanwhile must not pay for the same words. */
@@ -232,11 +236,12 @@ async function badPista(id: string, text: string): Promise<void> {
 
 async function lookup(input: LookupRequest, url: string): Promise<LookupReply> {
   const settings = await getSettings();
-  const profile = isLangCode(input.language) ? settings.languages[input.language] : undefined;
+  const code = learningCodes(settings).find((c) => c === input.language);
+  const profile = code && settings.languages[code];
   if (!profile) {
     return { ok: false, error: "failed", message: `"${input.language}" is not one of your languages.` };
   }
-  const req: LookupRequest = { ...input, level: profile.level };
+  const req: LookupRequest = { ...input, level: profile.level, native: settings.native };
   const p = provider(settings);
   if (!p) return { ok: false, error: "no_api_key", message: "" };
 
@@ -282,6 +287,7 @@ async function lookup(input: LookupRequest, url: string): Promise<LookupReply> {
 const BUILT_IN_VERBS: Record<string, Record<string, PackedTable>> = {
   es: { ...ES_VERBS, haber: HABER },
   fr: { ...FR_VERBS, avoir: AVOIR, être: ETRE },
+  en: EN_VERBS,
 };
 
 // Conjugations being fetched, so a double click does not pay twice.

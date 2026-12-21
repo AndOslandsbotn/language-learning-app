@@ -1,6 +1,7 @@
 // Data shapes shared by every part of the extension.
 // One LookupRecord is stored per lookup; word lists, verb overviews and stats
 // are computed from these records, never stored separately.
+import type { NativeCode } from "./languages.ts";
 
 export type PartOfSpeech =
   | "noun"
@@ -32,11 +33,11 @@ export type Gender = "masculine" | "feminine" | "both";
 
 /** What the hint engine returns for one lookup (one Claude call). */
 export interface HintResult {
-  /** Explanation in the text's own language. No English, no form of the word. */
+  /** Explanation in the text's own language. No other language, no form of the word. */
   hint1: string;
   /** Synonyms in the text's own language. */
   hint2: string[];
-  /** English translation that fits this sentence. */
+  /** Translation that fits this sentence, in the user's main language. */
   hint3: string;
   lemma: string;
   partOfSpeech: PartOfSpeech;
@@ -54,9 +55,10 @@ export interface LookupRequest {
   /** The page's title, and the nearest heading before the selection ("" if none). */
   pageTitle: string;
   heading: string;
-  /** The language the text is in, detected in the page: "es" or "fr". */
+  /** The language the text is in, detected in the page: "es", "fr" or "en". */
   language: string;
   level: string; // self-chosen CEFR level for that language, e.g. "B1"
+  native?: NativeCode; // the language to translate into; filled in by the background
 }
 
 /** Hints needed: 1 to 3 for a lookup, 0 when the user marked a highlighted word as
@@ -76,7 +78,7 @@ export interface LookupRecord {
   verb: VerbDetails | null;
   /** Deepest hint shown; updated as the user presses "More". */
   hintsShown: HintDepth;
-  /** English translation (Hint 3), to check against when the user says they know the
+  /** Translation (Hint 3), to check against when the user says they know the
    *  word. Missing on lookups made before December 2026. */
   translation?: string;
   /** Hints 1 and 2, to show again on the home page and on flashcards. */
@@ -86,6 +88,8 @@ export interface LookupRecord {
   card?: boolean;
   /** True for a flashcard answered by choosing among explanations. */
   choice?: boolean;
+  /** The language of `translation`; English when missing. */
+  native?: NativeCode;
   /** The reader's level that `explanation` was written for; unknown in older records. */
   level?: string;
   /** More explanations of the same meaning, written by Claude for the flashcards. */

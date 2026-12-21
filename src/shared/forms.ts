@@ -156,12 +156,54 @@ function frMasculine(w: string): string[] {
   return /..trice$/.test(w) ? [`${w.slice(0, -4)}teur`] : [];
 }
 
+// ---- English ----
+
+const EN_PLURAL = pairs(
+  "person:people child:children foot:feet tooth:teeth goose:geese mouse:mice louse:lice ox:oxen man:men woman:women " +
+    "life:lives wife:wives knife:knives leaf:leaves half:halves shelf:shelves self:selves wolf:wolves thief:thieves calf:calves " +
+    "loaf:loaves scarf:scarves elf:elves hoof:hooves criterion:criteria phenomenon:phenomena stimulus:stimuli " +
+    "potato:potatoes tomato:tomatoes hero:heroes echo:echoes veto:vetoes torpedo:torpedoes mosquito:mosquitoes " +
+    "volcano:volcanoes embargo:embargoes quiz:quizzes",
+);
+const EN_SAME = words("sheep fish series species aircraft deer means news headquarters crossroads salmon");
+const EN_COMPARE = pairs("good:better,best bad:worse,worst far:further,furthest,farther,farthest little:less,least many:more,most much:more,most");
+/** Adjectives whose -er form is another common word: own -> owner, strange -> stranger. */
+const EN_NO_ER = words("own strange prime flat clean");
+const EN_NOT_MAN = words("human german roman shaman");
+
+function enPlural(w: string): string[] {
+  const special = EN_PLURAL.get(w);
+  if (special) return [special];
+  if (EN_SAME.has(w)) return [w];
+  if (/...man$/.test(w) && !EN_NOT_MAN.has(w)) return [`${w.slice(0, -2)}en`]; // policeman
+  if (/.sis$/.test(w)) return [`${w.slice(0, -2)}es`]; // crisis
+  if (/[^aeiou]y$/.test(w)) return [`${w.slice(0, -1)}ies`];
+  return [/(s|x|z|ch|sh)$/.test(w) ? `${w}es` : `${w}s`];
+}
+
+/** Comparative and superlative, for the adjectives that make them with an ending. */
+function enCompare(w: string): string[] {
+  const special = EN_COMPARE.get(w);
+  if (special) return special.split(",");
+  const syllables = (w.replace(/e$/, "").match(/[aeiouy]+/g) ?? []).length;
+  if (syllables > 1 && !(syllables === 2 && /[^aeiou]y$/.test(w))) return [];
+  const stem = /e$/.test(w)
+    ? w.slice(0, -1)
+    : /[^aeiou]y$/.test(w)
+      ? `${w.slice(0, -1)}i`
+      : /^[^aeiou]*[aeiou][bdgmnpt]$/.test(w)
+        ? w + w.at(-1)
+        : w;
+  return EN_NO_ER.has(w) ? [`${stem}est`] : [`${stem}er`, `${stem}est`];
+}
+
 /** Every form of a noun or adjective worth looking for, the dictionary form
  *  included. Other words, and anything of several words, are returned as they are. */
 export function nounForms(lang: LangCode, lemma: string, pos: PartOfSpeech): string[] {
   const w = lemma.normalize("NFC").toLowerCase().trim();
   if ((pos !== "noun" && pos !== "adjective") || !/^\p{L}+$/u.test(w)) return [w];
   const noun = pos === "noun";
+  if (lang === "en") return [...new Set([w, ...(noun ? enPlural(w) : enCompare(w))])];
   const es = lang === "es";
   const other = [
     ...(es ? esFeminine(w, noun) : frFeminine(w, noun)),

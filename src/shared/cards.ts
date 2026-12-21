@@ -1,22 +1,28 @@
 // The hints saved with each lookup, shown again on the home page and as
 // flashcards. Pure functions; the dialog is in src/home/cards.ts.
 import { dayOf, itemKey, wordKey, type Item } from "./strength.ts";
+import { isNativeCode, type NativeCode } from "./languages.ts";
 import type { HintDepth, HintResult, LookupRecord } from "./types.ts";
 import type { WordEntry } from "./words.ts";
 
 /** One hint of a saved lookup, in the order of the popup. */
 export interface SavedHint {
-  kind: "hint" | "synonyms" | "english";
+  kind: "hint" | "synonyms" | "translation";
   /** What seeing it counts as, on a flashcard. */
   depth: HintDepth;
   text: string;
+  /** The language of a translation. */
+  native?: NativeCode;
 }
+
+/** The language a lookup was translated into: English before there was a choice. */
+export const translationLang = (r: LookupRecord): NativeCode => (isNativeCode(r.native) ? r.native : "en");
 
 export function hintsOf(r: LookupRecord): SavedHint[] {
   const all: SavedHint[] = [
     { kind: "hint", depth: 1, text: r.explanation ?? "" },
     { kind: "synonyms", depth: 2, text: (r.synonyms ?? []).join(", ") },
-    { kind: "english", depth: 3, text: r.translation ?? "" },
+    { kind: "translation", depth: 3, text: r.translation ?? "", native: translationLang(r) },
   ];
   return all.filter((h) => h.text);
 }

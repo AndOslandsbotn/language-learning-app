@@ -15,8 +15,13 @@ export const OPTIONS_MIN = 3;
 
 const fold = (s: string) => s.normalize("NFD").replace(/\p{M}/gu, "").toLowerCase().trim();
 const tokens = (s: string) => fold(s).match(/[\p{L}\d]+/gu) ?? [];
+/** Small words before a translation, in the languages it can be in. */
+const ARTICLES = new Set("to the a an el la los las un una le les l une en et ei a".split(" "));
 /** A translation or synonym as compared: "to have" and "Have." are the same. */
-const meaning = (s: string) => tokens(s).filter((w) => !["to", "the", "a", "an"].includes(w)).join(" ");
+const meaning = (s: string) => {
+  const all = tokens(s);
+  return (all.filter((w) => !ARTICLES.has(w)).join(" ") || all.join(" "));
+};
 
 /** The explanations of the word of `r`, oldest place first, at most PISTAS_MAX: its
  *  own, those Claude added later, and those of other lookups with the same meaning.
@@ -39,7 +44,8 @@ export function pistasAt(r: LookupRecord, same: readonly LookupRecord[], level: 
 }
 
 /** Small words that start like a verb without belonging to it: parar, estar, entrar. */
-const SMALL = new Set("para esta este estas estos entre contra como cuando pour dans avec comme contre cette".split(" "));
+const SMALL = new Set(("para esta este estas estos entre contra como cuando pour dans avec comme contre cette " +
+    "there their them then these those than that this with from into over under when where which while about after other every").split(" "));
 
 /** A lookup with the explanation that suits the reader's level, to show its hints. */
 export function atLevel(r: LookupRecord, records: readonly LookupRecord[], level: string): LookupRecord {

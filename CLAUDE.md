@@ -1,7 +1,7 @@
 # Ainos
 
 Ainos (Greek αἶνος: a fable, a riddle) is a browser extension for reading web pages in
-Spanish and French. Select a word you don't know and get hints in three steps; every lookup is remembered, so the app learns
+Spanish, French and English. Select a word you don't know and get hints in three steps; every lookup is remembered, so the app learns
 your vocabulary, kept separately per language.
 It is for one user (Andreas) first.
 
@@ -10,10 +10,10 @@ It is for one user (Andreas) first.
 One Claude call per lookup returns all three hints plus grammar data, as JSON
 (`HintResult` in `src/shared/types.ts`). The popup reveals them one at a time.
 
-- **Hint 1:** an explanation in the text's language (Spanish or French). No English,
+- **Hint 1:** an explanation in the text's language. No other language,
   no form of the word itself, and no grammar talk.
 - **Hint 2:** synonyms in the text's language.
-- **Hint 3:** the English translation that fits *this* sentence.
+- **Hint 3:** the translation into the user's main language that fits *this* sentence.
 - Also returned, and shown at once under the word: the dictionary form (lemma), the part
   of speech, the gender of nouns and, for verbs, the form seen as a code from the
   language's table plus person and number. The app turns codes into full names in that
@@ -24,16 +24,26 @@ The meaning must fit the sentence, not just be the most common meaning.
 
 ## Decisions
 
-- **MVP:** a desktop browser extension for webpages, in Spanish and French. It should run
+- **MVP:** a desktop browser extension for webpages, in Spanish, French and English. It should run
   on Chrome and Firefox from one codebase (Manifest V3).
 - **Languages:** everything that differs per language lives in `src/shared/languages.ts`:
   verb form tables, part-of-speech and gender names, the popup and home page text, and
   prompt notes. Adding a language means adding an entry there and test sentences.
+- **Main language** (`native` in the settings, synced): English, Norwegian (bokmål), Spanish or
+  French. Translations, the user's own page, settings, toolbar popup and messages are in it:
+  every text is in `src/shared/app-text.ts`, one table per language, and HTML elements name
+  theirs with `data-t`. It can't be learned at the same time (`learningCodes`), but its
+  level is kept. A new install follows the browser's language; older installs stay English.
+  A lookup saves the language of its translation (`native`, English when missing), so old
+  words keep the translation they have, with the right label.
+- **English:** no gender. Irregular verbs are a list in `src/shared/verbs/en.ts`, all others
+  follow the rules there, so almost no English verb costs a call. Adjectives
+  are also found as comparatives.
 - **Language detection:** when **?** is clicked, the browser's own detector
   (`i18n.detectLanguage`) reads the paragraph, with the page's `lang` attribute as
   fallback (`chooseLanguage`). Text in a language the user is not learning is not sent;
   the popup offers to treat it as one of their languages instead.
-- **The user's own page** (`#home`, in English) opens first: avatar, greeting, a card per
+- **The user's own page** (`#home`, in the main language) opens first: avatar, greeting, a card per
   language and the words looked up three times or more. The avatar is a fable animal
   (`src/shared/avatar.ts`) that earns items for words **learned with Ainos** (looked up
   once, known now), over all languages: book (10), glasses (50), bow tie (150), scholar's
@@ -68,7 +78,7 @@ The meaning must fit the sentence, not just be the most common meaning.
   grouped by type (`groupWords`). A verb opens to its forms and full conjugation, with the
   forms met marked, green once known. That is free: the page asks with `freeOnly`, and a
   verb that would need Claude gets a button that says what it costs. Settings (spending,
-  sites, languages and levels, API key) are shared and in English. Each language has its
+  sites, languages and levels, API key) are shared and in the main language. Each language has its
   own CEFR level.
 - **Level:** the user chooses it per language, at the top of the language's page or in
   settings; Ainos never estimates or changes it (Andreas decided this). It decides how
@@ -141,8 +151,6 @@ The meaning must fit the sentence, not just be the most common meaning.
   is stored under its dictionary form (echamos de menos -> echar de menos) with part of
   speech `phrase`, and keeps the verb details of the form seen. A single word is always
   stored as itself, even inside an idiom.
-- **Later: the user's own language.** The shared pages and Hint 3 are in English; someone
-  learning English from Norwegian or Spanish should be able to choose their own language.
 - **Not in the MVP:** PDFs, Android, level estimation, the verb page (next
   after the MVP).
 
@@ -181,6 +189,7 @@ src/shared/        types, budget, storage, word list, text helpers, ext shim,
                    verbs), verbs/ (built-in tables), sync.ts (merge rules), config.ts,
                    avatar.ts (the avatar drawings), strength.ts,
                    forms.ts and match.ts (finding the user's words in text)
+                   app-text.ts (shared pages and messages in each main language)
 src/sync/          client.ts: sign-in and sync with Supabase (background only)
 supabase/          schema.sql: the database table, access rules and account deletion
 src/conjugation-view.ts  draws conjugation tables, for the popup and the language pages
@@ -200,6 +209,7 @@ npm run build      # bundle into dist/
 npm run watch      # rebuild on change
 npm run try-hints -- haiku   # try the prompt on test/hints (costs a few cents; Andreas runs it)
 LEVEL=A1 npm run try-hints -- haiku   # the same, for a reader at that level
+NATIVE=nb npm run try-hints -- haiku en   # only English sentences, translated into Norwegian
 npm run verbs-by-hand        # write the built-in conjugation tables (free, no API)
 ```
 

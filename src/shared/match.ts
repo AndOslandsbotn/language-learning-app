@@ -97,6 +97,9 @@ function isWord(text: string, start: number, raw: string, names: Names, lead: st
   if (start === 0 && /[\p{L}\p{M}]$/u.test(lead)) return false; // the rest of a word
   const before = text.slice(Math.max(0, start - 2), start);
   const after = text.slice(start + raw.length, start + raw.length + 2);
+  // English contractions cut at the apostrophe: didn't, they've.
+  if ((/n$/.test(form) && /^['’]t(?!\p{L})/u.test(text.slice(start + raw.length, start + raw.length + 3))) ||
+    (["ll", "ve", "re"].includes(form) && /['’]$/.test(before))) return false;
   if (/[\d@#/_]$|[\p{L}\d]\.$/u.test(before) || /^[\d@/_]|^\.[\p{L}\d]/u.test(after)) return false;
   if (!startsCapital(raw) || names.lower.has(form)) return true;
   if (raw === raw.toUpperCase()) return false; // PP, ONU

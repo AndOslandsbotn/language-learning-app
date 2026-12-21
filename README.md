@@ -1,11 +1,11 @@
 # Ainos
 
-Ainos (Greek αἶνος: a fable, a riddle) is a browser extension (Chrome and Firefox) for reading web pages in Spanish and French.
+Ainos (Greek αἶνος: a fable, a riddle) is a browser extension (Chrome and Firefox) for reading web pages in Spanish, French and English.
 Select a word or phrase you don't know and get hints in three steps:
 
 1. An explanation in the page's language.
 2. Synonyms in the page's language.
-3. The English translation.
+3. The translation into your main language: English, Norwegian, Spanish or French.
 
 The grammar is shown at once: word type, dictionary form, gender of nouns and the full
 name of the verb form ("Subjuntivo presente, 3.ª persona del singular"). For a verb, a button
@@ -46,7 +46,8 @@ many at once, select a paragraph, or use the button at the end of an article. Al
 is free and stays in your browser.
 
 The toolbar popup also opens the home page, with your words, your sites and the settings
-(API key, model, your languages and level in each, and spending limit).
+(API key, model, your main language, the languages you are learning and your level in each,
+and spending limit). The home page and settings are in your main language.
 
 ## Cost
 

@@ -5,19 +5,38 @@
 import type { FlagReason, Gender, HintResult, PartOfSpeech, VerbDetails } from "./types.ts";
 import type { WordGroup, WordStatus } from "./words.ts";
 
-export const LANGUAGE_CODES = ["es", "fr"] as const;
+export const LANGUAGE_CODES = ["es", "fr", "en"] as const;
 export type LangCode = (typeof LANGUAGE_CODES)[number];
 
 export const LEVELS = ["A1", "A2", "B1", "B2", "C1", "C2"] as const;
-/** In English, for the settings; the language pages have their own (UiText). */
-export const LEVEL_NAMES: Record<(typeof LEVELS)[number], string> = {
-  A1: "beginner",
-  A2: "elementary",
-  B1: "intermediate",
-  B2: "upper intermediate",
-  C1: "advanced",
-  C2: "near-native",
+
+/** The user's main language: translations and the shared pages are in it. */
+export const NATIVE_CODES = ["en", "nb", "es", "fr"] as const;
+export type NativeCode = (typeof NATIVE_CODES)[number];
+
+/** Its name in itself, and as written in the prompts. */
+export const NATIVES: Record<NativeCode, { name: string; inPrompt: string }> = {
+  en: { name: "English", inPrompt: "English" },
+  nb: { name: "Norsk", inPrompt: "Norwegian (bokmål)" },
+  es: { name: "Español", inPrompt: "Spanish" },
+  fr: { name: "Français", inPrompt: "French" },
 };
+
+export function isNativeCode(code: unknown): code is NativeCode {
+  return (NATIVE_CODES as readonly unknown[]).includes(code);
+}
+
+/** The main language that fits a browser's language ("nn-NO" -> nb), else English. */
+export function nativeFrom(browser: string | undefined): NativeCode {
+  const base = (browser ?? "").toLowerCase().split(/[-_]/)[0]!;
+  if (["no", "nn", "nb"].includes(base)) return "nb";
+  return isNativeCode(base) ? base : "en";
+}
+
+/** The languages the user is learning: those turned on, never their main language. */
+export function learningCodes(settings: { languages: Partial<Record<LangCode, unknown>>; native: NativeCode }): LangCode[] {
+  return LANGUAGE_CODES.filter((c) => settings.languages[c] && c !== settings.native);
+}
 
 export interface VerbForm {
   code: string;
@@ -26,7 +45,8 @@ export interface VerbForm {
   /** False for forms without person: infinitive, gerund, participle. */
   finite: boolean;
   /** For a compound tense: the tense of the auxiliary (haber, avoir or être),
-   *  which goes with the past participle. The app builds these itself. */
+   *  which goes with the past participle; in English, the auxiliary itself. The app
+   *  builds these. */
   compoundOf?: string;
   /** Built from another form with a prefix (French gérondif: en + participe présent). */
   madeFrom?: { code: string; prefix: string };
@@ -42,7 +62,8 @@ export interface Mood {
 export interface UiText {
   hint: string;
   synonyms: string;
-  english: string;
+  /** The label of the third hint, by the language it is in. */
+  translation: Record<NativeCode, string>;
   more: string;
   /** Steps back: fewer hints, or less of the conjugation. */
   less: string;
@@ -191,7 +212,7 @@ const es: Language = {
   ui: {
     hint: "Pista",
     synonyms: "Sinónimos",
-    english: "Inglés",
+    translation: { en: "Inglés", es: "Español", fr: "Francés", nb: "Noruego" },
     more: "Más",
     less: "Menos",
     conjugation: "Conjugación",
@@ -349,7 +370,7 @@ const fr: Language = {
   ui: {
     hint: "Indice",
     synonyms: "Synonymes",
-    english: "Anglais",
+    translation: { en: "Anglais", es: "Espagnol", fr: "Français", nb: "Norvégien" },
     more: "Plus",
     less: "Moins",
     conjugation: "Conjugaison",
@@ -432,7 +453,150 @@ const fr: Language = {
 - Examples of fixed expressions: au fur et à mesure, en fin de compte, tenir à, avoir beau, mettre en place.`,
 };
 
-export const LANGUAGES: Record<LangCode, Language> = { es, fr };
+const en: Language = {
+  code: "en",
+  name: "English",
+  englishName: "English",
+  verbForms: [
+    { code: "ind_present", name: "Present simple", finite: true },
+    { code: "present_continuous", name: "Present continuous", finite: true, compoundOf: "be" },
+    { code: "present_perfect", name: "Present perfect", finite: true, compoundOf: "have" },
+    { code: "present_perfect_continuous", name: "Present perfect continuous", finite: true, compoundOf: "have" },
+    { code: "ind_past", name: "Past simple", finite: true },
+    { code: "past_continuous", name: "Past continuous", finite: true, compoundOf: "be" },
+    { code: "past_perfect", name: "Past perfect", finite: true, compoundOf: "have" },
+    { code: "past_perfect_continuous", name: "Past perfect continuous", finite: true, compoundOf: "have" },
+    { code: "future", name: "Future simple", finite: true, compoundOf: "will" },
+    { code: "future_continuous", name: "Future continuous", finite: true, compoundOf: "will" },
+    { code: "future_perfect", name: "Future perfect", finite: true, compoundOf: "will" },
+    { code: "future_perfect_continuous", name: "Future perfect continuous", finite: true, compoundOf: "will" },
+    { code: "conditional", name: "Conditional simple", finite: true, compoundOf: "would" },
+    { code: "conditional_continuous", name: "Conditional continuous", finite: true, compoundOf: "would" },
+    { code: "conditional_perfect", name: "Conditional perfect", finite: true, compoundOf: "would" },
+    { code: "conditional_perfect_continuous", name: "Conditional perfect continuous", finite: true, compoundOf: "would" },
+    { code: "imperative", name: "Imperative", finite: true },
+    { code: "infinitive", name: "Infinitive", finite: false },
+    { code: "ing_form", name: "-ing form", finite: false },
+    { code: "past_participle", name: "Past participle", finite: false },
+  ],
+  moods: [
+    { name: "Present", forms: ["ind_present", "present_continuous", "present_perfect", "present_perfect_continuous"] },
+    { name: "Past", forms: ["ind_past", "past_continuous", "past_perfect", "past_perfect_continuous"] },
+    { name: "Future", forms: ["future", "future_continuous", "future_perfect", "future_perfect_continuous"] },
+    {
+      name: "Conditional",
+      forms: ["conditional", "conditional_continuous", "conditional_perfect", "conditional_perfect_continuous"],
+    },
+    { name: "Imperative", forms: ["imperative"] },
+  ],
+  nonFinite: { name: "Forms without person", forms: ["infinitive", "ing_form", "past_participle"] },
+  pronouns: ["I", "you", "he/she/it", "we", "you", "they"],
+  imperativePronouns: ["", "", "", "", "", ""],
+  partOfSpeech: {
+    noun: "noun",
+    verb: "verb",
+    adjective: "adjective",
+    adverb: "adverb",
+    pronoun: "pronoun",
+    preposition: "preposition",
+    conjunction: "conjunction",
+    determiner: "determiner",
+    interjection: "interjection",
+    phrase: "expression",
+    other: "other",
+  },
+  // English nouns have no gender; the reply check drops one.
+  noun: { masculine: "noun", feminine: "noun", both: "noun" },
+  person: (p, n) => {
+    const who = {
+      singular: { 1: "I", 2: "you", 3: "he, she, it" },
+      plural: { 1: "we", 2: "you", 3: "they" },
+    }[n][p];
+    return `${{ 1: "1st", 2: "2nd", 3: "3rd" }[p]} person ${n} (${who})`;
+  },
+  ui: {
+    hint: "Hint",
+    synonyms: "Synonyms",
+    translation: { en: "English", es: "Spanish", fr: "French", nb: "Norwegian" },
+    more: "More",
+    less: "Less",
+    conjugation: "Conjugation",
+    allTenses: "All tenses",
+    loading: "Loading the conjugation…",
+    flag: {
+      button: "Report a problem with these hints",
+      reasons: {
+        gives_away: "Gives the answer away",
+        wrong_meaning: "Wrong meaning",
+        wrong_grammar: "Wrong grammar",
+        other: "Other",
+      },
+      note: "Note (optional)",
+      save: "Save",
+      cancel: "Cancel",
+      saved: "Saved. Thank you!",
+    },
+    marked: { know: "I know it", hints: "Show hints", oops: "Oops, I didn't know it" },
+    many: {
+      these: (n) => (n === 1 ? "I know this word" : `I know these ${n} words`),
+      rest: (n) => (n === 1 ? "I know the word that is left" : `I know all the rest (${n})`),
+      saved: (n) => (n === 1 ? "1 word marked as known" : `${n} words marked as known`),
+      undo: "Undo",
+      close: "Close",
+    },
+    level: {
+      label: "Your level",
+      names: { A1: "beginner", A2: "elementary", B1: "intermediate", B2: "upper intermediate", C1: "advanced", C2: "near-native" },
+      note: "New hints are written for this level.",
+    },
+    cards: {
+      title: "Flashcards",
+      make: (n) => (n ? `Make flashcards (${n})` : "Make flashcards"),
+      none: "These words have no saved hints yet. Look them up again on a page.",
+      question: "What does it mean?",
+      dontKnow: "I don't know",
+      right: "Correct",
+      wrong: "Not that one",
+      bad: "Bad hint",
+      badDone: "Thanks, it won't come up again.",
+      next: "Next",
+      done: (n, k) => `You went through ${n} ${n === 1 ? "card" : "cards"}, ${k} correct.`,
+    },
+    thisWeek: "This week",
+    weekSummary: (n, k) => `${n} ${n === 1 ? "lookup" : "lookups"}; ${k} needed only the first hint.`,
+    learnedThisWeek: (n) => `${n} ${n === 1 ? "word" : "words"} learned.`,
+    vocabulary: (n) => `You know ${n} ${n === 1 ? "word" : "words"} in all.`,
+    learningWords: "Words you are learning",
+    knownWords: "Words you have learned",
+    groups: {
+      verb: "Verbs",
+      noun: "Nouns",
+      adjective: "Adjectives",
+      adverb: "Adverbs",
+      phrase: "Expressions",
+      other: "Other words",
+    },
+    noLookups: "No lookups yet.",
+    noneLearning: "You are not learning any words right now.",
+    getConjugation: {
+      note: "The conjugation of this verb is not included. Asking Claude for it costs less than $0.01, only once.",
+      button: "Get the conjugation",
+    },
+    columns: { word: "Word", lookups: "Lookups", hintsNeeded: "Hints needed", status: "Status" },
+    status: { new: "new", learning: "learning", known: "known" },
+  },
+  promptNotes: `English rules:
+- Verbs: the lemma is the base form without "to" (went -> go). Contractions: the lemma is the verb without "not" or the pronoun (didn't -> do, they've -> have, won't -> will).
+- Nouns: singular; gender is always null. Adjectives: the lemma is the plain form (bigger, biggest -> big).
+- Modal verbs: could -> can, might -> may, would -> will, all ind_past when used on their own; should, must and ought are their own lemma, ind_present.
+- Tenses: be + -ing is continuous, have + participle is perfect, will + verb is future, would + verb is conditional. An auxiliary (have, be, do, will, would) that belongs to such a tense keeps its own lemma, but gets the code of the whole tense; do and did as auxiliaries are ind_present and ind_past.
+- In a passive ("was built"), give the tense of "be" (here ind_past). "going to" + verb: "going" is present_continuous.
+- An -ing form or participle used as a noun or adjective is a noun or adjective.
+- One selected word stays one word, also in a phrasal verb or idiom: "gave" in "gave up smoking" -> lemma give, verb, while the hints explain "give up". Several selected words that form an expression: "gave up" -> lemma give up, phrase.
+- Examples of fixed expressions: give up, look forward to, in spite of, at least, make up one's mind.`,
+};
+
+export const LANGUAGES: Record<LangCode, Language> = { es, fr, en };
 
 export function isLangCode(code: string | null | undefined): code is LangCode {
   return (LANGUAGE_CODES as readonly string[]).includes(code ?? "");

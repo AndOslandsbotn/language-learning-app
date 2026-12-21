@@ -7,6 +7,7 @@
 // at the end of an article; both can be undone, and both are free.
 import { ext } from "./shared/ext.ts";
 import { findArticle, newWordsIn, newWordsOf, startHighlights, type HoveredWord, type NewWords } from "./highlight.ts";
+import { APP_TEXT, languageName } from "./shared/app-text.ts";
 import { errorText, type ConjugationReply, type KnewReply, type KnowAllReply, type LookupReply, type Request } from "./shared/messages.ts";
 import type { FlagReason, HintDepth, HintResult, LookupRequest } from "./shared/types.ts";
 import { cleanSelection, MAX_CONTEXT_LINE_CHARS, oneLine, sentenceAround } from "./shared/text.ts";
@@ -14,10 +15,11 @@ import {
   chooseLanguage,
   grammarLine,
   isLangCode,
-  LANGUAGE_CODES,
+  learningCodes,
   LANGUAGES,
   type Detection,
   type LangCode,
+  type NativeCode,
   type Language,
   type Mood,
 } from "./shared/languages.ts";
@@ -105,6 +107,10 @@ function contextOf(range: Range, word: string): { req: LookupRequest; rect: DOMR
     rect: range.getBoundingClientRect(),
   };
 }
+
+/** The user's main language, for translations and messages; read again at each lookup. */
+let native: NativeCode = "en";
+const text = () => APP_TEXT[native];
 
 const STYLE = `
   :host { all: initial; }
@@ -209,7 +215,7 @@ function renderHints(
   const draw = () => {
     hints.replaceChildren(el("div", "label", ui.hint), el("div", "hint", result.hint1));
     if (depth >= 2) hints.append(el("div", "label", ui.synonyms), el("div", "hint", result.hint2.join(", ")));
-    if (depth >= 3) hints.append(el("div", "label", ui.english), el("div", "hint", result.hint3));
+    if (depth >= 3) hints.append(el("div", "label", ui.translation[native]), el("div", "hint", result.hint3));
     for (const n of notes) hints.append(el("div", "note", n));
     const row = el("div", "row", "");
     if (depth < 3) {
@@ -405,7 +411,7 @@ function renderGrammar(wrap: HTMLElement, lang: Language, result: HintResult, wo
       }
       button.disabled = false;
       if (!reply.ok) {
-        conj.replaceChildren(el("div", "err", errorText(reply)));
+        conj.replaceChildren(el("div", "err", errorText(text(), reply)));
         return;
       }
       table = fullTable(lang, reply.table);
@@ -432,24 +438,14 @@ async function detectLanguage(text: string): Promise<string | null> {
   return chooseLanguage(detected, document.documentElement.lang || null);
 }
 
-/** English name of a language code, for the "not one of your languages" note. */
-function languageName(code: string | null): string {
-  if (!code) return "an unknown language";
-  try {
-    return new Intl.DisplayNames(["en"], { type: "language" }).of(code) ?? code;
-  } catch {
-    return code;
-  }
-}
-
 type Found = NonNullable<ReturnType<typeof readSelection>>;
 
 /** Shows the small button at the end of the selection. Nothing is sent yet. */
 function showButton(found: Found) {
   const root = newHost("button");
   const btn = el("button", "ask", "?");
-  btn.title = "Get hints for this (Ainos)";
-  btn.setAttribute("aria-label", `Get hints for "${found.req.word}"`);
+  btn.title = text().ask;
+  btn.setAttribute("aria-label", text().askAbout(found.req.word));
   const r = found.rect;
   btn.style.left = `${Math.max(4, Math.min(r.right + 4, window.innerWidth - 32))}px`;
   btn.style.top = `${r.top >= 34 ? r.top - 30 : Math.min(r.bottom + 4, window.innerHeight - 30)}px`;
@@ -552,7 +548,7 @@ async function knowAll(words: NewWords) {
     ext.runtime.sendMessage(msg).catch(() => ({ ok: false })) as Promise<KnowAllReply>;
   const reply = await send({ type: "knowAll", ...words, url: location.href });
   if (!reply.ok) {
-    openDock("saved", lang, ["Could not save this. Reload the page (F5) and try again."]);
+    openDock("saved", lang, [text().reloadAndRetry]);
     return;
   }
   const undo = el("button", "", lang.ui.many.undo);
@@ -629,12 +625,12 @@ function showKnew(found: Found, lang: Language, reply: KnewReply) {
   const box = body.closest(".box")!;
   box.setAttribute("lang", lang.code);
   if (!reply.ok) {
-    body.replaceChildren(el("div", "err", "Could not save this. Reload the page (F5) and try again."));
+    body.replaceChildren(el("div", "err", text().reloadAndRetry));
     return;
   }
   box.querySelector(".word")!.prepend(el("span", "knew", "✓ "));
   body.replaceChildren();
-  if (reply.translation) body.append(el("div", "label", lang.ui.english), el("div", "hint", reply.translation));
+  if (reply.translation) body.append(el("div", "label", lang.ui.translation[reply.native]), el("div", "hint", reply.translation));
   const row = el("div", "row", "");
   const oops = el("button", "", lang.ui.marked.oops);
   oops.addEventListener("click", (ev) => {
@@ -655,12 +651,13 @@ async function lookUp(found: Found, forced?: LangCode) {
   let lang: Language | null = null;
   try {
     const settings = await getSettings();
-    const mine = LANGUAGE_CODES.filter((c) => settings.languages[c]);
+    native = settings.native;
+    const mine = learningCodes(settings);
     const detected = forced ?? (await detectLanguage(found.req.paragraph || found.req.sentence));
     if (!isLangCode(detected) || !mine.includes(detected)) {
       // Not a language the user is learning: send nothing, offer a correction.
       body.replaceChildren(
-        el("div", "note", `This text looks like ${languageName(detected)}. Ainos is set up for:`),
+        el("div", "note", text().looksLike(languageName(native, detected))),
       );
       const row = el("div", "row", "");
       for (const code of mine) {
@@ -691,11 +688,11 @@ async function lookUp(found: Found, forced?: LangCode) {
   }
   if (!body.isConnected) return; // popup was closed meanwhile
   if (!reply.ok || !lang) {
-    body.replaceChildren(el("div", "err", reply.ok ? "Could not get hints." : errorText(reply)));
+    body.replaceChildren(el("div", "err", reply.ok ? "" : errorText(text(), reply)));
     return;
   }
   const notes: string[] = [];
-  if (reply.budgetWarning) notes.push("Over 80% of your spending limit is used.");
+  if (reply.budgetWarning) notes.push(text().nearLimit);
   renderHints(body, lang, reply.id, reply.result, notes, { ...found.req, language: lang.code });
 }
 
@@ -705,6 +702,11 @@ const isOurs = (ev: Event) => ev.composedPath().some((n) => n === host || n === 
 /** Hooks into the page. The background may start this script again in a page
  *  where it already runs (when a site is turned on); only the first start counts. */
 function start() {
+  const readNative = () => void getSettings().then((s) => (native = s.native)).catch(() => {});
+  readNative();
+  ext.storage.onChanged.addListener((changes) => {
+    if (changes.settings) readNative();
+  });
   document.addEventListener("mouseup", (ev) => {
     if (isOurs(ev)) return;
     // Let the selection settle (double-click selects on mouseup).
