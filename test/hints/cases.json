@@ -1,0 +1,167 @@
+{
+  "note": "First small set. These sentences were written for testing in the style of Spanish news; they are not quoted from real articles. Replace or extend them with real sentences from articles you read.",
+  "cases": [
+    {
+      "sentence": "El Gobierno echó en falta una respuesta más contundente de la oposición.",
+      "word": "echó",
+      "why": "idiom: echar en falta",
+      "lemma": "echar",
+      "partOfSpeech": "verb",
+      "verb": {
+        "mood": "indicative",
+        "tense": "preterite",
+        "person": 3,
+        "number": "singular"
+      }
+    },
+    {
+      "sentence": "Los vecinos se quejaron de que el ayuntamiento no hubiera previsto las inundaciones.",
+      "word": "previsto",
+      "why": "irregular participle inside a compound subjunctive tense",
+      "lemma": "prever",
+      "partOfSpeech": "verb",
+      "verb": {
+        "mood": "subjunctive",
+        "tense": "pluperfect",
+        "person": 3,
+        "number": "singular"
+      }
+    },
+    {
+      "sentence": "La empresa planea despedir a 300 trabajadores antes de que acabe el año.",
+      "word": "acabe",
+      "why": "present subjunctive after antes de que",
+      "lemma": "acabar",
+      "partOfSpeech": "verb",
+      "verb": {
+        "mood": "subjunctive",
+        "tense": "present",
+        "person": 3,
+        "number": "singular"
+      }
+    },
+    {
+      "sentence": "El ministro se acordó de las víctimas durante su discurso.",
+      "word": "acordó",
+      "why": "pronominal verb with its own meaning: acordarse (to remember) vs acordar (to agree)",
+      "lemma": "acordarse",
+      "partOfSpeech": "verb",
+      "verb": {
+        "mood": "indicative",
+        "tense": "preterite",
+        "person": 3,
+        "number": "singular"
+      }
+    },
+    {
+      "sentence": "La crisis ha puesto de manifiesto las carencias del sistema sanitario.",
+      "word": "carencias",
+      "why": "less common noun, plural",
+      "lemma": "carencia",
+      "partOfSpeech": "noun",
+      "verb": null
+    },
+    {
+      "sentence": "Tras el partido, el entrenador reconoció que el equipo no estuvo a la altura.",
+      "word": "altura",
+      "why": "idiom: estar a la altura",
+      "lemma": "altura",
+      "partOfSpeech": "noun",
+      "verb": null
+    },
+    {
+      "sentence": "El banco central subirá los tipos de interés el próximo mes.",
+      "word": "tipos",
+      "why": "meaning depends on context: tipos de interés = interest rates",
+      "lemma": "tipo",
+      "partOfSpeech": "noun",
+      "verb": null
+    },
+    {
+      "sentence": "«Dímelo claramente», pidió la jueza al testigo.",
+      "word": "Dímelo",
+      "why": "imperative with attached pronouns",
+      "lemma": "decir",
+      "partOfSpeech": "verb",
+      "verb": {
+        "mood": "imperative",
+        "tense": "present",
+        "person": 2,
+        "number": "singular"
+      }
+    },
+    {
+      "sentence": "Los manifestantes cortaron la carretera durante varias horas.",
+      "word": "cortaron",
+      "why": "meaning depends on context: cortar una carretera = to block a road",
+      "lemma": "cortar",
+      "partOfSpeech": "verb",
+      "verb": {
+        "mood": "indicative",
+        "tense": "preterite",
+        "person": 3,
+        "number": "plural"
+      }
+    },
+    {
+      "sentence": "Según fuentes del partido, el candidato fue cesado sin previo aviso.",
+      "word": "cesado",
+      "why": "participle in a passive with ser; cesar a alguien = to dismiss someone",
+      "lemma": "cesar",
+      "partOfSpeech": "verb",
+      "verb": {
+        "mood": "participle",
+        "tense": null,
+        "person": null,
+        "number": null
+      }
+    },
+    {
+      "sentence": "Muchos emigrantes echamos de menos la comida de nuestro país.",
+      "word": "echamos de menos",
+      "why": "whole idiom selected: echar de menos",
+      "lemma": "echar de menos",
+      "partOfSpeech": "phrase",
+      "verb": {
+        "mood": "indicative",
+        "tense": "present",
+        "person": 1,
+        "number": "plural"
+      }
+    },
+    {
+      "sentence": "A lo mejor el Gobierno adelanta las elecciones a la primavera.",
+      "word": "A lo mejor",
+      "why": "fixed expression without a verb",
+      "lemma": "a lo mejor",
+      "partOfSpeech": "phrase",
+      "verb": null
+    },
+    {
+      "sentence": "El Gobierno echó en falta una respuesta más contundente de la oposición.",
+      "word": "en falta",
+      "why": "only part of the idiom echar en falta selected",
+      "lemma": "echar en falta",
+      "partOfSpeech": "phrase",
+      "verb": {
+        "mood": "indicative",
+        "tense": "preterite",
+        "person": 3,
+        "number": "singular"
+      }
+    },
+    {
+      "sentence": "La crisis ha puesto de manifiesto las carencias del sistema sanitario.",
+      "word": "puesto de manifiesto",
+      "why": "idiom inside a compound tense: poner de manifiesto",
+      "lemma": "poner de manifiesto",
+      "partOfSpeech": "phrase",
+      "verb": {
+        "mood": "indicative",
+        "tense": "present perfect",
+        "person": 3,
+        "number": "singular"
+      }
+    }
+  ]
+}

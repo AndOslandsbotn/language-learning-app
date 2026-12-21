@@ -1,17 +1,33 @@
-// Content script: notices a selected word, asks the background for hints and
-// shows them one step at a time in a small popup.
+// Content script: when a word or short phrase is selected, shows a small button
+// next to it. Only a click on that button sends anything: it asks the background
+// for hints and shows them one step at a time in a small popup.
 import { ext } from "./shared/ext.ts";
 import type { LookupReply, Request } from "./shared/messages.ts";
 import type { HintDepth, HintResult, LookupRequest } from "./shared/types.ts";
-import { sentenceAround } from "./shared/text.ts";
+import { cleanSelection, MAX_CONTEXT_LINE_CHARS, oneLine, sentenceAround } from "./shared/text.ts";
 
-const MAX_WORD_CHARS = 40;
-
+/** The one element we add to the page: holds either the button or the popup. */
 let host: HTMLElement | null = null;
+/** What `host` shows now. */
+let mode: "button" | "popup" | null = null;
 
 function closePopup() {
   if (host) host.remove();
   host = null;
+  mode = null;
+}
+
+/** A fresh shadow root on the page, so page styles cannot reach our elements. */
+function newHost(next: "button" | "popup"): ShadowRoot {
+  closePopup();
+  host = document.createElement("llr-popup");
+  mode = next;
+  const root = host.attachShadow({ mode: "closed" });
+  const style = document.createElement("style");
+  style.textContent = STYLE;
+  root.append(style);
+  document.documentElement.append(host);
+  return root;
 }
 
 function blockAncestor(node: Node): HTMLElement {
@@ -25,14 +41,22 @@ function blockAncestor(node: Node): HTMLElement {
   return document.body;
 }
 
+/** The last h1-h3 before `node` in the page: the section or article heading. */
+function headingBefore(node: Node): string {
+  let found = "";
+  for (const h of document.querySelectorAll("h1, h2, h3")) {
+    if (h.contains(node)) break; // the selection is inside a heading
+    if (!(h.compareDocumentPosition(node) & Node.DOCUMENT_POSITION_FOLLOWING)) break;
+    found = h.textContent ?? "";
+  }
+  return oneLine(found, MAX_CONTEXT_LINE_CHARS);
+}
+
 function readSelection(): { req: LookupRequest; rect: DOMRect } | null {
   const sel = window.getSelection();
   if (!sel || sel.rangeCount === 0 || sel.isCollapsed) return null;
-  const word = sel
-    .toString()
-    .trim()
-    .replace(/^[¿¡"«“(]+|[.,;:!?"»”)]+$/g, "");
-  if (!word || word.length > MAX_WORD_CHARS || /\s/.test(word)) return null; // one word for now
+  const word = cleanSelection(sel.toString()); // a word or a short phrase
+  if (!word) return null;
   const range = sel.getRangeAt(0);
   const block = blockAncestor(range.startContainer);
   const text = block.textContent ?? "";
@@ -41,11 +65,15 @@ function readSelection(): { req: LookupRequest; rect: DOMRect } | null {
   before.selectNodeContents(block);
   before.setEnd(range.startContainer, range.startOffset);
   const offset = before.toString().length;
+  const pageTitle = oneLine(document.title, MAX_CONTEXT_LINE_CHARS);
+  const heading = headingBefore(range.startContainer);
   return {
     req: {
       word,
       sentence: sentenceAround(text, offset, "es"),
-      paragraph: text.replace(/\s+/g, " ").trim().slice(0, 2000),
+      paragraph: oneLine(text, 2000),
+      pageTitle,
+      heading: heading === pageTitle ? "" : heading,
       language: "es", // Spanish only for the MVP
       level: "", // filled in by the background from settings
     },
@@ -67,6 +95,11 @@ const STYLE = `
   button { font: inherit; font-size: 13px; padding: 3px 10px; border: 1px solid #bbb;
     border-radius: 5px; background: #f5f5f5; cursor: pointer; }
   button:hover { background: #eaeaea; }
+  .ask { position: fixed; z-index: 2147483647; width: 26px; height: 26px; padding: 0;
+    border-radius: 50%; border: 1px solid #1d5fa8; background: #2b6cb0; color: #fff;
+    font: 600 14px/24px system-ui, sans-serif; text-align: center;
+    box-shadow: 0 2px 8px rgba(0,0,0,.25); }
+  .ask:hover, .ask:focus-visible { background: #1d5fa8; outline: 2px solid #9cc3ef; }
 `;
 
 function el(tag: string, cls: string, text: string): HTMLElement {
@@ -78,19 +111,14 @@ function el(tag: string, cls: string, text: string): HTMLElement {
 
 /** Opens the popup near the selection and returns the element hints go into. */
 function showPopup(rect: DOMRect, word: string): HTMLElement {
-  closePopup();
-  host = document.createElement("llr-popup");
-  const root = host.attachShadow({ mode: "closed" });
-  const style = document.createElement("style");
-  style.textContent = STYLE;
+  const root = newHost("popup");
   const box = el("div", "box", "");
   box.style.left = `${Math.max(8, Math.min(rect.left, window.innerWidth - 356))}px`;
   const below = rect.bottom + 8;
   box.style.top = `${below > window.innerHeight - 180 ? Math.max(8, rect.top - 188) : below}px`;
   const body = el("div", "body", "…");
   box.append(el("div", "word", word), body);
-  root.append(style, box);
-  document.documentElement.append(host);
+  root.append(box);
   return body;
 }
 
@@ -130,32 +158,60 @@ function errorText(reply: Exclude<LookupReply, { ok: true }>): string {
   }
 }
 
+type Found = NonNullable<ReturnType<typeof readSelection>>;
+
+/** Shows the small button at the end of the selection. Nothing is sent yet. */
+function showButton(found: Found) {
+  const root = newHost("button");
+  const btn = el("button", "ask", "?");
+  btn.title = "Get hints for this (Reader)";
+  btn.setAttribute("aria-label", `Get hints for "${found.req.word}"`);
+  const r = found.rect;
+  btn.style.left = `${Math.max(4, Math.min(r.right + 4, window.innerWidth - 32))}px`;
+  btn.style.top = `${r.top >= 34 ? r.top - 30 : Math.min(r.bottom + 4, window.innerHeight - 30)}px`;
+  // Keep the page's selection when the button is pressed.
+  btn.addEventListener("mousedown", (ev) => ev.preventDefault());
+  btn.addEventListener("click", (ev) => {
+    ev.stopPropagation();
+    void lookUp(found);
+  });
+  root.append(btn);
+}
+
+/** Sends the lookup and shows the hints. Runs only after a click on the button. */
+async function lookUp(found: Found) {
+  const body = showPopup(found.rect, found.req.word);
+  let reply: LookupReply;
+  try {
+    reply = await ext.runtime.sendMessage({
+      type: "lookup",
+      request: found.req,
+      url: location.href,
+    } satisfies Request);
+  } catch (err) {
+    // After the extension is reloaded or updated, scripts already in open
+    // pages lose their connection to it until the page is reloaded.
+    const stale = !ext.runtime?.id || /context invalidated/i.test(String(err));
+    reply = stale
+      ? { ok: false, error: "failed", message: "The extension was updated. Reload this page (F5) and try again." }
+      : { ok: false, error: "failed", message: String(err) };
+  }
+  if (!body.isConnected) return; // popup was closed meanwhile
+  if (!reply.ok) {
+    body.replaceChildren(el("div", "err", errorText(reply)));
+    return;
+  }
+  const notes: string[] = [];
+  if (reply.budgetWarning) notes.push("Over 80% of your spending limit is used.");
+  renderHints(body, reply.id, reply.result, notes);
+}
+
 document.addEventListener("mouseup", (ev) => {
   if (host && ev.composedPath().includes(host)) return;
   // Let the selection settle (double-click selects on mouseup).
-  setTimeout(async () => {
+  setTimeout(() => {
     const found = readSelection();
-    if (!found) return;
-    const body = showPopup(found.rect, found.req.word);
-    let reply: LookupReply;
-    try {
-      reply = await ext.runtime.sendMessage({
-        type: "lookup",
-        request: found.req,
-        url: location.href,
-      } satisfies Request);
-    } catch (err) {
-      reply = { ok: false, error: "failed", message: String(err) };
-    }
-    if (!body.isConnected) return; // popup was closed meanwhile
-    if (!reply.ok) {
-      body.replaceChildren(el("div", "err", errorText(reply)));
-      return;
-    }
-    const notes: string[] = [];
-    if (reply.placeholder) notes.push("Placeholder hints: the hint engine is not built yet.");
-    if (reply.budgetWarning) notes.push("Over 80% of your spending limit is used.");
-    renderHints(body, reply.id, reply.result, notes);
+    if (found) showButton(found);
   }, 10);
 });
 
@@ -165,3 +221,15 @@ document.addEventListener("mousedown", (ev) => {
 document.addEventListener("keydown", (ev) => {
   if (ev.key === "Escape") closePopup();
 });
+// The button belongs to a selection: it goes when the selection goes, or when
+// the page scrolls away from it. The popup stays until closed.
+document.addEventListener("selectionchange", () => {
+  if (mode === "button" && window.getSelection()?.isCollapsed !== false) closePopup();
+});
+window.addEventListener(
+  "scroll",
+  () => {
+    if (mode === "button") closePopup();
+  },
+  { capture: true, passive: true },
+);

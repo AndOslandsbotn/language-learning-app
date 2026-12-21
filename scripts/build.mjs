@@ -19,6 +19,8 @@ const options = {
   format: "iife",
   target: ["chrome121", "firefox121"],
   sourcemap: true,
+  // The Anthropic SDK is large (about 1.7 MB of source); minified it is ~460 KB.
+  minify: true,
   logLevel: "info",
 };
 

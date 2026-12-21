@@ -10,6 +10,20 @@ export interface HintResponse {
   usage: Usage | null;
 }
 
+export type HintErrorKind = "account_limit" | "failed";
+
+/** A failed lookup. Carries the usage when the call was billed anyway
+ *  (a refusal, a cut-off reply), so the spending guard still counts it. */
+export class HintError extends Error {
+  readonly kind: HintErrorKind;
+  readonly usage: Usage | null;
+  constructor(kind: HintErrorKind, message: string, usage: Usage | null = null) {
+    super(message);
+    this.kind = kind;
+    this.usage = usage;
+  }
+}
+
 export interface HintProvider {
   /** Model id used for pricing; null for providers that cost nothing. */
   readonly model: string | null;

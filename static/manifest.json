@@ -2,7 +2,7 @@
   "manifest_version": 3,
   "name": "Reader: three-step hints",
   "version": "0.1.0",
-  "description": "Select a word you don't know while reading Spanish and get hints in three steps.",
+  "description": "Select a word or phrase you don't know while reading Spanish and get hints in three steps.",
   "permissions": [
     "storage"
   ],

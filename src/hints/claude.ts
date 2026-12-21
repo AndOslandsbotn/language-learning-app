@@ -1,0 +1,96 @@
+// The Claude provider: one Messages API call per lookup, with structured
+// outputs so the reply always has the HintResult shape.
+import Anthropic from "@anthropic-ai/sdk";
+import { jsonSchemaOutputFormat } from "@anthropic-ai/sdk/helpers/json-schema";
+import type { Usage } from "../shared/budget.ts";
+import { HintError, type HintProvider } from "./provider.ts";
+import { buildUserMessage, HINT_SCHEMA, SYSTEM_PROMPT, toHintResult } from "./prompt.ts";
+
+/** Room for the JSON reply (about 200-400 tokens) plus any thinking. */
+const MAX_OUTPUT_TOKENS = 2048;
+/** System prompt plus the schema the API adds, rounded up. Measured with
+ *  scripts/try-hints.ts: about 2,200 input tokens for a one-sentence lookup. */
+const FIXED_PROMPT_TOKENS = 2400;
+
+export type ClaudeModel = "claude-haiku-5-5" | "claude-sonnet-5-5";
+
+function usageOf(u: Anthropic.Usage): Usage {
+  return {
+    inputTokens: u.input_tokens,
+    outputTokens: u.output_tokens,
+    cacheReadInputTokens: u.cache_read_input_tokens ?? 0,
+    cacheCreationInputTokens: u.cache_creation_input_tokens ?? 0,
+  };
+}
+
+/** Turns an SDK error into a HintError with a message the popup can show. */
+function toHintError(err: unknown): HintError {
+  if (err instanceof HintError) return err;
+  if (err instanceof Anthropic.AuthenticationError) {
+    return new HintError("failed", "The API key was rejected. Check it on the home page.");
+  }
+  if (err instanceof Anthropic.PaymentRequiredError) {
+    return new HintError("account_limit", err.apiMessage ?? "Billing problem on the Anthropic account.");
+  }
+  if (err instanceof Anthropic.RateLimitError) {
+    if (err.errorCode === "enforced_spend_limit_reached") {
+      return new HintError("account_limit", err.apiMessage ?? "The account's spend limit is reached.");
+    }
+    return new HintError("failed", "Too many requests right now. Wait a moment and try again.");
+  }
+  if (err instanceof Anthropic.APIConnectionError) {
+    return new HintError("failed", "Could not reach Anthropic. Check your internet connection.");
+  }
+  if (err instanceof Anthropic.APIError) {
+    // Includes a 400 for an empty credit balance; its message says so.
+    return new HintError("failed", err.apiMessage ?? err.message);
+  }
+  return new HintError("failed", err instanceof Error ? err.message : String(err));
+}
+
+export type Effort = "low" | "medium" | "high";
+
+export function claudeProvider(apiKey: string, model: ClaudeModel, effort: Effort = "low"): HintProvider {
+  const client = new Anthropic({
+    apiKey,
+    // The key is the user's own and lives only in their browser's extension
+    // storage; the extension has no server to hide it behind.
+    dangerouslyAllowBrowser: true,
+    maxRetries: 1,
+    timeout: 20_000,
+  });
+
+  return {
+    model,
+    maxOutputTokens: MAX_OUTPUT_TOKENS,
+    fixedPromptTokens: FIXED_PROMPT_TOKENS,
+    placeholder: false,
+    async getHints(req) {
+      let response;
+      try {
+        response = await client.messages.parse({
+          model,
+          max_tokens: MAX_OUTPUT_TOKENS,
+          // Hints are short and must come fast: little thinking is needed.
+          output_config: { effort, format: jsonSchemaOutputFormat(HINT_SCHEMA) },
+          system: SYSTEM_PROMPT,
+          messages: [{ role: "user", content: buildUserMessage(req) }],
+        });
+      } catch (err) {
+        throw toHintError(err);
+      }
+      const usage = usageOf(response.usage);
+      if (response.stop_reason === "refusal") {
+        throw new HintError("failed", "Claude declined to give hints for this text.", usage);
+      }
+      if (response.stop_reason === "max_tokens") {
+        throw new HintError("failed", "The reply was cut off. Try again.", usage);
+      }
+      try {
+        return { result: toHintResult(response.parsed_output), usage };
+      } catch (err) {
+        throw new HintError("failed", err instanceof Error ? err.message : String(err), usage);
+      }
+    },
+  };
+}

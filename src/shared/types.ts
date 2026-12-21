@@ -12,10 +12,12 @@ export type PartOfSpeech =
   | "conjunction"
   | "determiner"
   | "interjection"
+  /** A fixed expression or idiom of several words (echar de menos, a lo mejor). */
+  | "phrase"
   | "other";
 
-/** Conjugation details of the form actually seen. Recorded from the start:
- *  it cannot be reconstructed later. */
+/** Conjugation details of the form actually seen (for a phrase, of its verb).
+ *  Recorded from the start: it cannot be reconstructed later. */
 export interface VerbDetails {
   mood: "indicative" | "subjunctive" | "imperative" | "infinitive" | "gerund" | "participle";
   /** e.g. "present", "preterite", "imperfect", "future", "conditional",
@@ -40,9 +42,13 @@ export interface HintResult {
 
 /** The context sent with a lookup. */
 export interface LookupRequest {
+  /** The selected text: one word or a short phrase. */
   word: string;
   sentence: string;
   paragraph: string;
+  /** The page's title, and the nearest heading before the selection ("" if none). */
+  pageTitle: string;
+  heading: string;
   language: string; // BCP 47, e.g. "es"
   level: string; // self-chosen CEFR level, e.g. "B1"
 }

@@ -1,6 +1,6 @@
 import { ext } from "./ext.ts";
 import { DEFAULT_LIMIT_USD } from "./budget.ts";
-import type { HintDepth, LookupRecord } from "./types.ts";
+import type { HintDepth, HintResult, LookupRecord } from "./types.ts";
 
 export interface Settings {
   /** Anthropic API key. Stored only in this browser's extension storage. */
@@ -21,6 +21,7 @@ interface Stored {
   settings: Settings;
   lookups: LookupRecord[];
   spentUsd: number;
+  hintCache: Record<string, HintResult>;
 }
 
 export async function getSettings(): Promise<Settings> {
@@ -51,6 +52,27 @@ export async function setHintDepth(id: string, depth: HintDepth): Promise<void> 
   if (!rec || depth <= rec.hintsShown) return;
   rec.hintsShown = depth;
   await ext.storage.local.set({ lookups });
+}
+
+/** Most hint replies kept for repeated lookups; the oldest go first. */
+const HINT_CACHE_MAX = 500;
+
+async function getHintCache(): Promise<Record<string, HintResult>> {
+  const { hintCache } = (await ext.storage.local.get("hintCache")) as Partial<Stored>;
+  return hintCache ?? {};
+}
+
+export async function getCachedHint(key: string): Promise<HintResult | null> {
+  return (await getHintCache())[key] ?? null;
+}
+
+export async function putCachedHint(key: string, result: HintResult): Promise<void> {
+  const cache = await getHintCache();
+  delete cache[key]; // re-insert so it counts as newest
+  cache[key] = result;
+  const keys = Object.keys(cache);
+  for (const k of keys.slice(0, Math.max(0, keys.length - HINT_CACHE_MAX))) delete cache[k];
+  await ext.storage.local.set({ hintCache: cache });
 }
 
 export async function getSpent(): Promise<number> {
