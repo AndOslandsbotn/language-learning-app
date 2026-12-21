@@ -13,6 +13,8 @@ import {
   type Settings,
 } from "../shared/storage.ts";
 import { FLAG_REASON_NAMES, toTestCases } from "../shared/flags.ts";
+import type { AccountReply, Request as Message } from "../shared/messages.ts";
+import type { SyncStatus } from "../sync/client.ts";
 import { wordList } from "../shared/words.ts";
 import { pageOrigins, siteOfPattern } from "../shared/sites.ts";
 import {
@@ -94,7 +96,7 @@ async function renderLanguage(code: LangCode) {
   const lookups = (await getLookups()).filter((l) => l.language === code);
   const view = $("lang-view");
   view.lang = code;
-  document.title = `Reader: ${lang.name}`;
+  document.title = `Ainos: ${lang.name}`;
   $("lang-title").replaceChildren(flag(code), ` ${lang.name}`);
 
   const weekAgo = new Date(Date.now() - 7 * 24 * 3600 * 1000).toISOString();
@@ -132,7 +134,7 @@ async function renderLanguage(code: LangCode) {
   );
 }
 
-/** The sites Reader is turned on for, each with a button to turn it off. */
+/** The sites Ainos is turned on for, each with a button to turn it off. */
 async function renderSites() {
   const { origins = [] } = await ext.permissions.getAll();
   const list = $("site-list");
@@ -203,8 +205,61 @@ $("flags-clear").addEventListener("click", () => {
   if (confirm("Delete all flagged hints? Export them first if you want to keep them.")) void deleteFlags();
 });
 
+// Account and sync. Sign-in runs in the background script; this page only asks.
+const ask = <T>(msg: Message) => ext.runtime.sendMessage(msg) as Promise<T>;
+
+function accountMessage(text: string) {
+  $("account-msg").textContent = text;
+}
+
+async function accountAction(msg: Message, done?: string): Promise<boolean> {
+  accountMessage("");
+  const reply = await ask<AccountReply>(msg);
+  if (!reply.ok) {
+    accountMessage(reply.message);
+    return false;
+  }
+  if (done) accountMessage(done);
+  await renderAccount();
+  return true;
+}
+
+function ago(iso: string): string {
+  const min = Math.round((Date.now() - Date.parse(iso)) / 60_000);
+  if (min < 1) return "just now";
+  if (min < 60) return `${min} min ago`;
+  return new Date(iso).toLocaleString();
+}
+
+async function renderAccount() {
+  const s = await ask<SyncStatus>({ type: "syncStatus" });
+  $("account-off").hidden = s.configured;
+  $("account-out").hidden = !s.configured || Boolean(s.email);
+  $("account-in").hidden = !s.email;
+  if (!s.email) return;
+  $("account-email").textContent = s.email;
+  const parts = [s.lastSync ? `Last synced ${ago(s.lastSync)}.` : "Not synced yet."];
+  if (s.pending) parts.push(`${s.pending} change${s.pending === 1 ? "" : "s"} waiting to be sent.`);
+  if (s.lastError) parts.push(`Last sync failed: ${s.lastError}`);
+  $("sync-line").textContent = parts.join(" ");
+}
+
+$("google-sign-in").addEventListener("click", async () => {
+  const button = $<HTMLButtonElement>("google-sign-in");
+  button.disabled = true;
+  accountMessage("A Google window opens: choose your account there.");
+  await accountAction({ type: "signInGoogle" }, "Signed in. Syncing your data...");
+  button.disabled = false;
+});
+$("sync-now").addEventListener("click", () => void accountAction({ type: "syncNow" }));
+$("sign-out").addEventListener("click", () => void accountAction({ type: "signOut" }, "Signed out. Your data is still on this device."));
+$("delete-account").addEventListener("click", () => {
+  if (!confirm("Delete your account and everything synced to the server? The data on this device stays.")) return;
+  void accountAction({ type: "deleteAccount" }, "Account deleted. Your data is still on this device.");
+});
+
 async function renderSettings(settings: Settings) {
-  document.title = "Reader: settings";
+  document.title = "Ainos: settings";
   const spent = await getSpent();
   $("spent").textContent = usd(spent);
   $("limit").textContent = usd(settings.limitUsd);
@@ -239,6 +294,7 @@ async function renderSettings(settings: Settings) {
   (form.elements.namedItem("limitUsd") as HTMLInputElement).value = String(settings.limitUsd);
   await renderSites();
   await renderFlags();
+  await renderAccount();
 }
 
 async function render() {
@@ -276,6 +332,7 @@ ext.storage.onChanged.addListener((changes) => {
   else {
     void getSpent().then((s) => ($("spent").textContent = usd(s)));
     if (changes.flags) void renderFlags();
+    if (changes.syncState || changes.dirty || changes.syncSession) void renderAccount();
   }
 });
 ext.permissions.onAdded.addListener(() => void renderSites());

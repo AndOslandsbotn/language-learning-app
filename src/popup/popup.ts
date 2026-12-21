@@ -1,4 +1,4 @@
-// Toolbar popup: turns Reader on or off for the site in the current tab.
+// Toolbar popup: turns Ainos on or off for the site in the current tab.
 // Turning a site on asks Chrome for access to that site only; the background
 // then starts the content script there (see permissions.onAdded).
 import { ext } from "../shared/ext.ts";
@@ -19,7 +19,7 @@ async function render() {
   const toggle = $<HTMLButtonElement>("toggle");
   if (!site) {
     toggle.hidden = true;
-    show("Reader can't run on this page.", "It works on ordinary web pages (http and https).");
+    show("Ainos can't run on this page.", "It works on ordinary web pages (http and https).");
     return;
   }
   const origins = [patternFor(site)];
@@ -36,7 +36,7 @@ async function render() {
       toggle.hidden = true;
     };
   } else {
-    show("", "Chrome will ask to let Reader read this site. Nothing is sent until you click the ? button.");
+    show("", "Chrome will ask to let Ainos read this site. Nothing is sent until you click the ? button.");
     $("status").replaceChildren("Off for ", Object.assign(document.createElement("span"), { className: "site", textContent: site }));
     toggle.textContent = "Turn on for this site";
     toggle.className = "primary";

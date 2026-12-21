@@ -30,6 +30,8 @@ import { pageOrigins } from "./shared/sites.ts";
 import { isLangCode, LANGUAGES } from "./shared/languages.ts";
 import { hasSeenForm, pack, unpack, AVOIR, ETRE, HABER, type PackedTable, type VerbTable } from "./shared/conjugate.ts";
 import { ruleTable } from "./shared/rules.ts";
+import { deleteAccount, signInWithGoogle, signOut, syncNow, syncSoon, syncStatus } from "./sync/client.ts";
+import type { AccountReply } from "./shared/messages.ts";
 import type { VerbDetails } from "./shared/types.ts";
 import { ES_VERBS } from "./shared/verbs/es.ts";
 import { FR_VERBS } from "./shared/verbs/fr.ts";
@@ -229,8 +231,25 @@ ext.permissions.onAdded.addListener(async ({ origins = [] }) => {
   await startInOpenTabs(origins);
 });
 ext.permissions.onRemoved.addListener(() => void syncContentScripts());
-ext.runtime.onInstalled.addListener(() => void migrateStorage().then(syncContentScripts));
-ext.runtime.onStartup.addListener(() => void syncContentScripts());
+ext.runtime.onInstalled.addListener(() => void migrateStorage().then(syncContentScripts).then(syncNow));
+ext.runtime.onStartup.addListener(() => void syncContentScripts().then(syncNow));
+
+// Sync every 15 minutes, and soon after any change to synced data.
+ext.alarms.create("sync", { periodInMinutes: 15 });
+ext.alarms.onAlarm.addListener((alarm) => {
+  if (alarm.name === "sync") void syncNow();
+});
+ext.storage.onChanged.addListener((changes, area) => {
+  if (area === "local" && changes.dirty && (changes.dirty.newValue as string[] | undefined)?.length) syncSoon();
+});
+
+/** Runs an account action and turns its result into a reply. */
+function account(action: () => Promise<unknown>, sendResponse: (r: AccountReply) => void): true {
+  action()
+    .then(() => sendResponse({ ok: true }))
+    .catch((err) => sendResponse({ ok: false, message: err instanceof Error ? err.message : String(err) }));
+  return true;
+}
 
 ext.runtime.onMessage.addListener((msg: Request, sender, sendResponse) => {
   if (msg.type === "lookup") {
@@ -242,7 +261,7 @@ ext.runtime.onMessage.addListener((msg: Request, sender, sendResponse) => {
           : ({
               ok: false,
               error: "failed",
-              message: "Reader is turned off for this site. Turn it on with the toolbar button.",
+              message: "Ainos is turned off for this site. Turn it on with the toolbar button.",
             } satisfies LookupReply),
       )
       .then(sendResponse);
@@ -254,7 +273,7 @@ ext.runtime.onMessage.addListener((msg: Request, sender, sendResponse) => {
       .then((ok) =>
         ok
           ? conjugation(msg.language, msg.lemma, msg.word, msg.seen)
-          : ({ ok: false, error: "failed", message: "Reader is turned off for this site." } satisfies ConjugationReply),
+          : ({ ok: false, error: "failed", message: "Ainos is turned off for this site." } satisfies ConjugationReply),
       )
       .then(sendResponse);
     return true;
@@ -282,6 +301,23 @@ ext.runtime.onMessage.addListener((msg: Request, sender, sendResponse) => {
   if (msg.type === "hintDepth") {
     setHintDepth(msg.id, msg.depth).then(() => sendResponse(null));
     return true;
+  }
+  // Account and sync: only from the extension's own pages, never from web pages.
+  if (["syncStatus", "syncNow", "signInGoogle", "signOut", "deleteAccount"].includes(msg.type)) {
+    if (!sender.url?.startsWith(ext.runtime.getURL(""))) return false;
+    switch (msg.type) {
+      case "syncStatus":
+        syncStatus().then(sendResponse);
+        return true;
+      case "syncNow":
+        return account(syncNow, sendResponse);
+      case "signInGoogle":
+        return account(signInWithGoogle, sendResponse);
+      case "signOut":
+        return account(signOut, sendResponse);
+      case "deleteAccount":
+        return account(deleteAccount, sendResponse);
+    }
   }
   if (msg.type === "openHome") {
     ext.tabs.create({ url: ext.runtime.getURL("home.html") });

@@ -1,15 +1,18 @@
 {
   "manifest_version": 3,
-  "name": "Reader: three-step hints",
+  "name": "Ainos: reading hints",
   "version": "0.1.0",
-  "description": "Select a word or phrase you don't know while reading Spanish and get hints in three steps.",
+  "description": "Select a word or phrase you don't know while reading Spanish or French and get hints in three steps.",
   "permissions": [
     "storage",
     "scripting",
-    "activeTab"
+    "activeTab",
+    "alarms",
+    "identity"
   ],
   "host_permissions": [
-    "https://api.anthropic.com/*"
+    "https://api.anthropic.com/*",
+    "https://*.supabase.co/*"
   ],
   "background": {
     "service_worker": "background.js",
@@ -18,7 +21,7 @@
     ]
   },
   "action": {
-    "default_title": "Reader: turn it on or off for this site",
+    "default_title": "Ainos: turn it on or off for this site",
     "default_popup": "popup.html"
   },
   "browser_specific_settings": {

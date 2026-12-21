@@ -1,7 +1,7 @@
-# Language-learning reader
+# Ainos
 
-A browser extension for reading web pages in Spanish and French. Select a word you
-don't know and get hints in three steps; every lookup is remembered, so the app learns
+Ainos (Greek αἶνος: a fable, a riddle) is a browser extension for reading web pages in
+Spanish and French. Select a word you don't know and get hints in three steps; every lookup is remembered, so the app learns
 your vocabulary, kept separately per language.
 It is for one user (Andreas) first.
 
@@ -50,7 +50,22 @@ The meaning must fit the sentence, not just be the most common meaning.
   user met (`hasSeenForm`). Only other irregular verbs get one Sonnet call (about $0.006),
   saved in storage for good. Sonnet made mistakes in regular tables, so rules come first.
 - **Stored data** has a version (`migrateStorage` in `src/shared/storage.ts`). Version 2
-  dropped the version 1 test lookups.
+  dropped the version 1 test lookups. Version 3 keeps spending as separate records, so
+  the totals of several devices add up.
+- **Sync (Supabase):** sign in with Google on the home page (Supabase OAuth with PKCE,
+  opened with `identity.launchWebAuthFlow`; the extension's redirect URL must be allowed in
+  Supabase), and lookups, flags,
+  saved verb tables, spending and settings sync between devices. Each device keeps working
+  from its own storage and syncs in the background (every 15 minutes, and soon after a
+  change). One table, `records`, with row-level security (`supabase/schema.sql`). Every
+  write marks its record as changed (`markDirty`); the merge rules are in
+  `src/shared/sync.ts`: records never overwrite each other, hint depth only goes up,
+  settings: last change wins. Sync runs only in the background (`src/sync/client.ts`).
+  The project URL and publishable key are in `src/shared/config.ts` (public by design;
+  never the secret key).
+- **Each user brings their own Anthropic key.** The API key never syncs and is never
+  stored on the server; the backend is for accounts and sync, never for paying for other
+  users' lookups. A paid hosted hint service may come later, as another `HintProvider`.
 - **Store the dictionary form** with the form seen. **Record verb details on every verb
   lookup**: they cannot be added back later.
 - **"Learned" is measured by hint depth** for now (`src/shared/words.ts`). Keep the raw
@@ -65,7 +80,7 @@ The meaning must fit the sentence, not just be the most common meaning.
   is stored under its dictionary form (echamos de menos -> echar de menos) with part of
   speech `phrase`, and keeps the verb details of the form seen. A single word is always
   stored as itself, even inside an idiom.
-- **Not in the MVP:** PDFs, Android, sync, level estimation, review, the verb page (next
+- **Not in the MVP:** PDFs, Android, level estimation, review, the verb page (next
   after the MVP).
 
 ## Spending cap ($10)
@@ -92,13 +107,15 @@ The meaning must fit the sentence, not just be the most common meaning.
 static/            manifest.json, home.html, home.css (copied into dist/)
 src/background.ts  messages, provider choice, spending guard, storage writes
 src/content.ts     selection -> popup with step-by-step hints (closed shadow DOM)
-src/home/home.ts   home page: spending, weekly totals, word list, sites, settings
-src/popup/         toolbar popup: turn Reader on or off for the current site
+src/home/home.ts   home page: spending, weekly totals, word list, sites, account, settings
+src/popup/         toolbar popup: turn Ainos on or off for the current site
 src/hints/         HintProvider interface; prompt.ts (prompt, schema, reply check);
                    claude.ts (the Claude provider)
 src/shared/        types, budget, storage, word list, text helpers, ext shim,
                    languages (per-language tables), conjugate.ts, rules.ts (regular
-                   verbs), verbs/ (built-in tables)
+                   verbs), verbs/ (built-in tables), sync.ts (merge rules), config.ts
+src/sync/          client.ts: sign-in and sync with Supabase (background only)
+supabase/          schema.sql: the database table, access rules and account deletion
 test/              unit tests (node:test, run on the .ts files directly)
 test/hints/        sentences for trying the prompt (scripts/try-hints.ts)
 ```
@@ -123,8 +140,8 @@ npm run verbs-by-hand        # write the built-in conjugation tables (free, no A
 
 ## Conventions
 
-- Plain TypeScript and the WebExtension API. Dependencies are esbuild, typescript and
-  types only. **Ask before adding a framework, library or service.**
+- Plain TypeScript and the WebExtension API. Dependencies are esbuild, typescript, types,
+  the Anthropic SDK and supabase-js. **Ask before adding a framework, library or service.**
 - Use only erasable TypeScript syntax (no enums, no parameter properties), because the
   tests run the `.ts` files directly with Node's type stripping. Write imports with the
   `.ts` extension.

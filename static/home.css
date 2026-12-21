@@ -43,3 +43,8 @@ legend { font-size: 14px; padding: 0 4px; }
 .flag-sentence { margin: 4px 0; }
 .flag-hints { font-size: 13px; color: #555; margin: 0; padding-left: 18px; }
 .flag-actions button[disabled] { opacity: .5; }
+
+button.google { display: inline-flex; align-items: center; gap: 10px; padding: 8px 16px; background: #fff;
+  border: 1px solid #c8c8c8; border-radius: 4px; cursor: pointer; }
+button.google:hover { background: #f5f5f5; }
+#account-msg:empty { display: none; }

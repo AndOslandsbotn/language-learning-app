@@ -3,6 +3,16 @@ import { DEFAULT_LIMIT_USD } from "./budget.ts";
 import type { FlagRecord, HintDepth, HintResult, LookupRecord } from "./types.ts";
 import type { LangCode } from "./languages.ts";
 import type { PackedTable } from "./conjugate.ts";
+import { applyRows, type LocalData, type SyncRow } from "./sync.ts";
+
+// Writes in one context (the background, mostly) run one at a time, so a sync
+// merging server data can never drop a lookup saved at the same moment.
+let chain: Promise<unknown> = Promise.resolve();
+function locked<T>(fn: () => Promise<T>): Promise<T> {
+  const run = chain.then(fn, fn);
+  chain = run.catch(() => {});
+  return run;
+}
 
 export interface LanguageProfile {
   /** Self-chosen CEFR level for this language, e.g. "B1". */
@@ -26,8 +36,8 @@ export const DEFAULT_SETTINGS: Settings = {
 };
 
 /** Version of the stored data. 2: lookups per language, verb forms as codes,
- *  a level per language. */
-const DATA_VERSION = 2;
+ *  a level per language. 3: spending kept as separate records, so it can sync. */
+const DATA_VERSION = 3;
 
 /** Brings stored data up to DATA_VERSION. Version 1 lookups and cached hints are
  *  dropped (they used the old verb format and were all marked Spanish); the
@@ -37,7 +47,18 @@ export async function migrateStorage(): Promise<void> {
     dataVersion?: number;
     settings?: Record<string, unknown>;
   };
-  if ((dataVersion ?? 1) >= DATA_VERSION) return;
+  const version = dataVersion ?? 1;
+  if (version >= DATA_VERSION) return;
+  if (version === 2) {
+    // 2 -> 3: the spending total becomes one record.
+    const { spentUsd } = (await ext.storage.local.get("spentUsd")) as { spentUsd?: number };
+    const spend: Record<string, SpendRecord> = {};
+    if (spentUsd) spend[crypto.randomUUID()] = { usd: spentUsd, at: new Date().toISOString() };
+    await ext.storage.local.set({ spend, dataVersion: DATA_VERSION });
+    await ext.storage.local.remove("spentUsd");
+    await markDirty(Object.keys(spend).map((id) => `spend:${id}`));
+    return;
+  }
   const next: Partial<Settings> = {};
   if (settings) {
     if (typeof settings.apiKey === "string") next.apiKey = settings.apiKey;
@@ -46,14 +67,25 @@ export async function migrateStorage(): Promise<void> {
     const level = typeof settings.level === "string" ? settings.level : "B1";
     next.languages = { es: { level }, fr: { level: "B1" } };
   }
-  await ext.storage.local.remove(["lookups", "hintCache"]);
-  await ext.storage.local.set({ settings: { ...DEFAULT_SETTINGS, ...next }, dataVersion: DATA_VERSION });
+  await ext.storage.local.remove(["lookups", "hintCache", "spentUsd"]);
+  await ext.storage.local.set({ settings: { ...DEFAULT_SETTINGS, ...next }, spend: {}, dataVersion: DATA_VERSION });
 }
+
+/** The cost of one Claude call, kept as its own record so that the totals of
+ *  several devices add up when they sync. */
+export interface SpendRecord {
+  usd: number;
+  at: string; // ISO 8601 timestamp
+}
+
+/** Records changed on this device and not yet sent to the server: "kind:id". */
+export type DirtyKey = string;
 
 interface Stored {
   settings: Settings;
   lookups: LookupRecord[];
-  spentUsd: number;
+  spend: Record<string, SpendRecord>;
+  dirty: DirtyKey[];
   hintCache: Record<string, HintResult>;
   /** Conjugation tables made by Claude, by "language:lemma". Kept for good. */
   verbTables: Record<string, PackedTable>;
@@ -68,10 +100,63 @@ export async function getSettings(): Promise<Settings> {
   return merged;
 }
 
-export async function saveSettings(patch: Partial<Settings>): Promise<Settings> {
-  const next = { ...(await getSettings()), ...patch };
-  await ext.storage.local.set({ settings: next });
-  return next;
+export function saveSettings(patch: Partial<Settings>): Promise<Settings> {
+  return locked(async () => {
+    const next = { ...(await getSettings()), ...patch };
+    await ext.storage.local.set({ settings: next });
+    // Everything but the API key syncs; the key stays on this device.
+    if (Object.keys(patch).some((k) => k !== "apiKey")) await addDirty(["settings:settings"]);
+    return next;
+  });
+}
+
+async function addDirty(keys: DirtyKey[]): Promise<void> {
+  if (!keys.length) return;
+  const { dirty = [] } = (await ext.storage.local.get("dirty")) as Partial<Stored>;
+  const set = new Set(dirty);
+  for (const k of keys) set.add(k);
+  await ext.storage.local.set({ dirty: [...set] });
+}
+
+/** Marks records as changed on this device, for the next sync. */
+export function markDirty(keys: DirtyKey[]): Promise<void> {
+  return locked(() => addDirty(keys));
+}
+
+export async function getDirty(): Promise<DirtyKey[]> {
+  const { dirty = [] } = (await ext.storage.local.get("dirty")) as Partial<Stored>;
+  return dirty;
+}
+
+/** Forgets keys once the server has them. A key changed again meanwhile is
+ *  marked again by its write, so nothing is lost. */
+export function clearDirty(keys: DirtyKey[]): Promise<void> {
+  return locked(async () => {
+    const done = new Set(keys);
+    const { dirty = [] } = (await ext.storage.local.get("dirty")) as Partial<Stored>;
+    await ext.storage.local.set({ dirty: dirty.filter((k) => !done.has(k)) });
+  });
+}
+
+/** The synced part of this device's data. */
+export async function getSyncedData(): Promise<LocalData> {
+  const got = (await ext.storage.local.get(["lookups", "flags", "verbTables", "spend"])) as Partial<Stored>;
+  return {
+    lookups: got.lookups ?? [],
+    flags: got.flags ?? [],
+    verbTables: got.verbTables ?? {},
+    spend: got.spend ?? {},
+    settings: await getSettings(),
+  };
+}
+
+/** Merges rows from the server into this device's data (see src/shared/sync.ts). */
+export function mergeRemote(rows: SyncRow[]): Promise<void> {
+  return locked(async () => {
+    const { dirty = [] } = (await ext.storage.local.get("dirty")) as Partial<Stored>;
+    const merged = applyRows(await getSyncedData(), rows, new Set(dirty));
+    await ext.storage.local.set({ ...merged });
+  });
 }
 
 export async function getLookups(): Promise<LookupRecord[]> {
@@ -79,18 +164,24 @@ export async function getLookups(): Promise<LookupRecord[]> {
   return lookups ?? [];
 }
 
-export async function addLookup(record: LookupRecord): Promise<void> {
-  const lookups = await getLookups();
-  lookups.push(record);
-  await ext.storage.local.set({ lookups });
+export function addLookup(record: LookupRecord): Promise<void> {
+  return locked(async () => {
+    const lookups = await getLookups();
+    lookups.push(record);
+    await ext.storage.local.set({ lookups });
+    await addDirty([`lookup:${record.id}`]);
+  });
 }
 
-export async function setHintDepth(id: string, depth: HintDepth): Promise<void> {
-  const lookups = await getLookups();
-  const rec = lookups.find((l) => l.id === id);
-  if (!rec || depth <= rec.hintsShown) return;
-  rec.hintsShown = depth;
-  await ext.storage.local.set({ lookups });
+export function setHintDepth(id: string, depth: HintDepth): Promise<void> {
+  return locked(async () => {
+    const lookups = await getLookups();
+    const rec = lookups.find((l) => l.id === id);
+    if (!rec || depth <= rec.hintsShown) return;
+    rec.hintsShown = depth;
+    await ext.storage.local.set({ lookups });
+    await addDirty([`lookup:${id}`]);
+  });
 }
 
 /** Most hint replies kept for repeated lookups; the oldest go first. */
@@ -115,14 +206,19 @@ export async function putCachedHint(key: string, result: HintResult): Promise<vo
 }
 
 export async function getSpent(): Promise<number> {
-  const { spentUsd } = (await ext.storage.local.get("spentUsd")) as Partial<Stored>;
-  return spentUsd ?? 0;
+  const { spend = {} } = (await ext.storage.local.get("spend")) as Partial<Stored>;
+  return Object.values(spend).reduce((sum, r) => sum + r.usd, 0);
 }
 
-export async function addSpent(usd: number): Promise<number> {
-  const next = (await getSpent()) + usd;
-  await ext.storage.local.set({ spentUsd: next });
-  return next;
+export function addSpent(usd: number): Promise<number> {
+  return locked(async () => {
+    const { spend = {} } = (await ext.storage.local.get("spend")) as Partial<Stored>;
+    const id = crypto.randomUUID();
+    spend[id] = { usd, at: new Date().toISOString() };
+    await ext.storage.local.set({ spend });
+    await addDirty([`spend:${id}`]);
+    return Object.values(spend).reduce((sum, r) => sum + r.usd, 0);
+  });
 }
 
 export async function getSavedVerb(language: string, lemma: string): Promise<PackedTable | null> {
@@ -130,10 +226,13 @@ export async function getSavedVerb(language: string, lemma: string): Promise<Pac
   return verbTables?.[`${language}:${lemma}`] ?? null;
 }
 
-export async function saveVerb(language: string, lemma: string, table: PackedTable): Promise<void> {
-  const { verbTables = {} } = (await ext.storage.local.get("verbTables")) as Partial<Stored>;
-  verbTables[`${language}:${lemma}`] = table;
-  await ext.storage.local.set({ verbTables });
+export function saveVerb(language: string, lemma: string, table: PackedTable): Promise<void> {
+  return locked(async () => {
+    const { verbTables = {} } = (await ext.storage.local.get("verbTables")) as Partial<Stored>;
+    verbTables[`${language}:${lemma}`] = table;
+    await ext.storage.local.set({ verbTables });
+    await addDirty([`verb:${language}:${lemma}`]);
+  });
 }
 
 export async function getFlags(): Promise<FlagRecord[]> {
@@ -141,14 +240,22 @@ export async function getFlags(): Promise<FlagRecord[]> {
   return flags ?? [];
 }
 
-export async function addFlag(flag: FlagRecord): Promise<void> {
-  const flags = await getFlags();
-  flags.push(flag);
-  await ext.storage.local.set({ flags });
+export function addFlag(flag: FlagRecord): Promise<void> {
+  return locked(async () => {
+    const flags = await getFlags();
+    flags.push(flag);
+    await ext.storage.local.set({ flags });
+    await addDirty([`flag:${flag.id}`]);
+  });
 }
 
 /** Deletes the flags with these ids; none given deletes them all. */
-export async function deleteFlags(ids?: string[]): Promise<void> {
-  const flags = ids ? (await getFlags()).filter((f) => !ids.includes(f.id)) : [];
-  await ext.storage.local.set({ flags });
+export function deleteFlags(ids?: string[]): Promise<void> {
+  return locked(async () => {
+    const all = await getFlags();
+    const gone = ids ?? all.map((f) => f.id);
+    await ext.storage.local.set({ flags: all.filter((f) => !gone.includes(f.id)) });
+    // A flag missing locally is sent as deleted, so other devices drop it too.
+    await addDirty(gone.map((id) => `flag:${id}`));
+  });
 }

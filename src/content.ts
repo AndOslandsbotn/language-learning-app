@@ -455,7 +455,7 @@ type Found = NonNullable<ReturnType<typeof readSelection>>;
 function showButton(found: Found) {
   const root = newHost("button");
   const btn = el("button", "ask", "?");
-  btn.title = "Get hints for this (Reader)";
+  btn.title = "Get hints for this (Ainos)";
   btn.setAttribute("aria-label", `Get hints for "${found.req.word}"`);
   const r = found.rect;
   btn.style.left = `${Math.max(4, Math.min(r.right + 4, window.innerWidth - 32))}px`;
@@ -482,7 +482,7 @@ async function lookUp(found: Found, forced?: LangCode) {
     if (!isLangCode(detected) || !mine.includes(detected)) {
       // Not a language the user is learning: send nothing, offer a correction.
       body.replaceChildren(
-        el("div", "note", `This text looks like ${languageName(detected)}. Reader is set up for:`),
+        el("div", "note", `This text looks like ${languageName(detected)}. Ainos is set up for:`),
       );
       const row = el("div", "row", "");
       for (const code of mine) {

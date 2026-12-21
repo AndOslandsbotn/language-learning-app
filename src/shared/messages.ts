@@ -23,7 +23,15 @@ export type Request =
       note: string;
       url: string;
     }
-  | { type: "openHome" };
+  | { type: "openHome" }
+  | { type: "syncStatus" }
+  | { type: "syncNow" }
+  | { type: "signInGoogle" }
+  | { type: "signOut" }
+  | { type: "deleteAccount" };
+
+/** Reply to the account and sync messages. */
+export type AccountReply = { ok: true } | { ok: false; message: string };
 
 export type LookupReply =
   | { ok: true; id: string | null; result: HintResult; placeholder: boolean; budgetWarning: boolean }

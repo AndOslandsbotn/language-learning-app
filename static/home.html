@@ -2,14 +2,14 @@
 <html lang="en">
 <head>
   <meta charset="utf-8">
-  <title>Reader: home</title>
+  <title>Ainos</title>
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <link rel="stylesheet" href="home.css">
 </head>
 <body>
   <header class="top">
     <div class="top-inner">
-      <span class="brand">Reader</span>
+      <span class="brand">Ainos</span>
       <nav id="tabs" aria-label="Languages and settings"></nav>
     </div>
   </header>
@@ -35,6 +35,30 @@
     <div id="settings-view" hidden>
       <h1>Settings</h1>
 
+      <section id="account">
+        <h2>Account and sync</h2>
+        <p id="account-off" class="hint" hidden>Sync is not set up in this build of Ainos.</p>
+        <div id="account-out" hidden>
+          <p class="hint">Sign in to keep your words, flags and settings the same on all your
+            devices. Your Anthropic API key is never synced: enter it on each device.</p>
+          <p><button type="button" id="google-sign-in" class="google">
+            <svg viewBox="0 0 48 48" width="18" height="18" aria-hidden="true"><path fill="#EA4335" d="M24 9.5c3.5 0 6.6 1.2 9 3.6l6.7-6.7C35.6 2.4 30.2 0 24 0 14.6 0 6.6 5.4 2.6 13.3l7.8 6C12.3 13.6 17.7 9.5 24 9.5z"/><path fill="#4285F4" d="M46.5 24.5c0-1.6-.1-3.1-.4-4.5H24v9h12.7c-.6 3-2.3 5.5-4.8 7.2l7.5 5.8c4.4-4 7.1-10 7.1-17.5z"/><path fill="#FBBC05" d="M10.4 28.7c-.5-1.4-.8-3-.8-4.7s.3-3.3.8-4.7l-7.8-6C.9 16.6 0 20.2 0 24s.9 7.4 2.6 10.7l7.8-6z"/><path fill="#34A853" d="M24 48c6.5 0 11.9-2.1 15.9-5.8l-7.5-5.8c-2.1 1.4-4.8 2.3-8.4 2.3-6.3 0-11.7-4.1-13.6-9.8l-7.8 6C6.6 42.6 14.6 48 24 48z"/></svg>
+            Sign in with Google</button></p>
+        </div>
+        <div id="account-in" hidden>
+          <p>Signed in as <strong id="account-email"></strong></p>
+          <p id="sync-line" class="hint"></p>
+          <p class="flag-actions">
+            <button type="button" id="sync-now">Sync now</button>
+            <button type="button" id="sign-out">Sign out</button>
+            <button type="button" id="delete-account">Delete account</button>
+          </p>
+          <p class="hint">Signing out keeps your data on this device. Deleting the account removes
+            everything synced from the server; the data on this device stays.</p>
+        </div>
+        <p id="account-msg" class="hint" role="status"></p>
+      </section>
+
       <section id="spending">
         <h2>Spending</h2>
         <p><span id="spent">$0.00</span> of <span id="limit">$10.00</span> used</p>
@@ -45,8 +69,8 @@
 
       <section id="sites">
         <h2>Sites</h2>
-        <p class="hint">Reader only works on sites you turn on. To add one, open the site and
-          click the Reader button in the toolbar.</p>
+        <p class="hint">Ainos only works on sites you turn on. To add one, open the site and
+          click the Ainos button in the toolbar.</p>
         <ul id="site-list"><li class="hint">No sites yet.</li></ul>
       </section>
 
