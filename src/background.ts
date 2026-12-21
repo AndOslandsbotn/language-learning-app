@@ -7,18 +7,31 @@ import {
   addSpent,
   getCachedHint,
   getSettings,
+  getSavedVerb,
   getSpent,
   migrateStorage,
+  saveVerb,
   putCachedHint,
   setHintDepth,
   type Settings,
 } from "./shared/storage.ts";
-import type { LookupReply, Request } from "./shared/messages.ts";
+import type { ConjugationReply, LookupReply, Request } from "./shared/messages.ts";
 import { HintError, type HintProvider } from "./hints/provider.ts";
-import { claudeProvider } from "./hints/claude.ts";
+import {
+  claudeProvider,
+  CONJUGATION_MAX_OUTPUT_TOKENS,
+  CONJUGATION_MODEL,
+  CONJUGATION_PROMPT_TOKENS,
+  conjugateWithClaude,
+} from "./hints/claude.ts";
 import type { HintResult, LookupRequest } from "./shared/types.ts";
 import { pageOrigins } from "./shared/sites.ts";
-import { isLangCode } from "./shared/languages.ts";
+import { isLangCode, LANGUAGES } from "./shared/languages.ts";
+import { hasSeenForm, pack, unpack, AVOIR, ETRE, HABER, type PackedTable, type VerbTable } from "./shared/conjugate.ts";
+import { ruleTable } from "./shared/rules.ts";
+import type { VerbDetails } from "./shared/types.ts";
+import { ES_VERBS } from "./shared/verbs/es.ts";
+import { FR_VERBS } from "./shared/verbs/fr.ts";
 
 /** Picks the provider from the settings; null when no API key is set. */
 function provider(settings: Settings): HintProvider | null {
@@ -100,6 +113,80 @@ async function lookup(input: LookupRequest, url: string): Promise<LookupReply> {
   }
 }
 
+const BUILT_IN_VERBS: Record<string, Record<string, PackedTable>> = {
+  es: { ...ES_VERBS, haber: HABER },
+  fr: { ...FR_VERBS, avoir: AVOIR, être: ETRE },
+};
+
+// Conjugations being fetched, so a double click does not pay twice.
+const conjugating = new Map<string, Promise<ConjugationReply>>();
+
+/** A verb's table: built in, saved from an earlier call, built by the rules
+ *  for a regular verb (free), or else made by Claude once and saved for good. */
+async function conjugation(
+  language: string,
+  rawLemma: string,
+  word: string,
+  seen: VerbDetails | null,
+): Promise<ConjugationReply> {
+  const lemma = rawLemma.trim().toLowerCase();
+  if (!isLangCode(language) || !lemma || lemma.length > 40 || !/^[\p{L}' -]+$/u.test(lemma)) {
+    return { ok: false, error: "failed", message: "This does not look like a verb." };
+  }
+  const builtIn = BUILT_IN_VERBS[language][lemma];
+  if (builtIn) return { ok: true, table: unpack(lemma, builtIn), budgetWarning: false };
+  const saved = await getSavedVerb(language, lemma);
+  if (saved) return { ok: true, table: unpack(lemma, saved), budgetWarning: false };
+  // Regular verb: the rules, but only if they give the form actually seen.
+  const ruled = ruleTable(language, lemma);
+  if (ruled) {
+    const table = unpack(lemma, ruled);
+    if (hasSeenForm(LANGUAGES[language], table, seen, word)) return { ok: true, table, budgetWarning: false };
+  }
+
+  const key = `${language}:${lemma}`;
+  const running = conjugating.get(key);
+  if (running) return running;
+  const call = conjugateNew(language, lemma);
+  conjugating.set(key, call);
+  try {
+    return await call;
+  } finally {
+    conjugating.delete(key);
+  }
+}
+
+async function conjugateNew(language: keyof typeof LANGUAGES, lemma: string): Promise<ConjugationReply> {
+  const settings = await getSettings();
+  if (!settings.apiKey) return { ok: false, error: "no_api_key", message: "" };
+  const reserve = worstCaseUsd(
+    CONJUGATION_MODEL,
+    estimateInputTokens(lemma.length, CONJUGATION_PROMPT_TOKENS),
+    CONJUGATION_MAX_OUTPUT_TOKENS,
+  );
+  const spent = (await getSpent()) + reservedUsd;
+  if (!checkBudget({ spentUsd: spent, limitUsd: settings.limitUsd }, reserve).ok) {
+    return { ok: false, error: "limit_reached", spentUsd: spent, limitUsd: settings.limitUsd };
+  }
+  reservedUsd += reserve;
+  try {
+    const { table, usage } = await conjugateWithClaude(settings.apiKey, LANGUAGES[language], lemma);
+    await addSpent(costUsd(CONJUGATION_MODEL, usage));
+    await saveVerb(language, lemma, pack(table));
+    const warn = (await getSpent()) >= settings.limitUsd * 0.8;
+    return { ok: true, table: table satisfies VerbTable, budgetWarning: warn };
+  } catch (err) {
+    if (err instanceof HintError) {
+      if (err.usage) await addSpent(costUsd(CONJUGATION_MODEL, err.usage));
+      if (err.kind === "account_limit") return { ok: false, error: "account_limit", message: err.message };
+      return { ok: false, error: "failed", message: err.message };
+    }
+    return { ok: false, error: "failed", message: err instanceof Error ? err.message : String(err) };
+  } finally {
+    reservedUsd -= reserve;
+  }
+}
+
 /** True if the user has turned the extension on for this page's site. */
 async function allowed(url: string): Promise<boolean> {
   try {
@@ -159,6 +246,17 @@ ext.runtime.onMessage.addListener((msg: Request, sender, sendResponse) => {
       )
       .then(sendResponse);
     return true; // keep the channel open for the async reply
+  }
+  if (msg.type === "conjugation") {
+    const url = sender.tab?.url ?? msg.url;
+    allowed(url)
+      .then((ok) =>
+        ok
+          ? conjugation(msg.language, msg.lemma, msg.word, msg.seen)
+          : ({ ok: false, error: "failed", message: "Reader is turned off for this site." } satisfies ConjugationReply),
+      )
+      .then(sendResponse);
+    return true;
   }
   if (msg.type === "hintDepth") {
     setHintDepth(msg.id, msg.depth).then(() => sendResponse(null));

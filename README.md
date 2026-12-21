@@ -8,7 +8,8 @@ Select a word or phrase you don't know and get hints in three steps:
 3. The English translation.
 
 The grammar is shown at once: word type, dictionary form, gender of nouns and the full
-name of the verb form ("Subjuntivo presente, 3.ª persona del singular").
+name of the verb form ("Subjuntivo presente, 3.ª persona del singular"). For a verb, a button
+shows that tense in every person, and a second click shows every tense, with a tab per mood.
 
 Every lookup is saved in the vocabulary of its language. The home page has a page per
 language, written in that language, with your words and how many hints each needed.

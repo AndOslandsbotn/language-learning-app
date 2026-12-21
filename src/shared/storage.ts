@@ -2,6 +2,7 @@ import { ext } from "./ext.ts";
 import { DEFAULT_LIMIT_USD } from "./budget.ts";
 import type { HintDepth, HintResult, LookupRecord } from "./types.ts";
 import type { LangCode } from "./languages.ts";
+import type { PackedTable } from "./conjugate.ts";
 
 export interface LanguageProfile {
   /** Self-chosen CEFR level for this language, e.g. "B1". */
@@ -54,6 +55,8 @@ interface Stored {
   lookups: LookupRecord[];
   spentUsd: number;
   hintCache: Record<string, HintResult>;
+  /** Conjugation tables made by Claude, by "language:lemma". Kept for good. */
+  verbTables: Record<string, PackedTable>;
 }
 
 export async function getSettings(): Promise<Settings> {
@@ -118,4 +121,15 @@ export async function addSpent(usd: number): Promise<number> {
   const next = (await getSpent()) + usd;
   await ext.storage.local.set({ spentUsd: next });
   return next;
+}
+
+export async function getSavedVerb(language: string, lemma: string): Promise<PackedTable | null> {
+  const { verbTables } = (await ext.storage.local.get("verbTables")) as Partial<Stored>;
+  return verbTables?.[`${language}:${lemma}`] ?? null;
+}
+
+export async function saveVerb(language: string, lemma: string, table: PackedTable): Promise<void> {
+  const { verbTables = {} } = (await ext.storage.local.get("verbTables")) as Partial<Stored>;
+  verbTables[`${language}:${lemma}`] = table;
+  await ext.storage.local.set({ verbTables });
 }

@@ -2,7 +2,7 @@
 // next to it. Only a click on that button sends anything: it asks the background
 // for hints and shows them one step at a time in a small popup.
 import { ext } from "./shared/ext.ts";
-import type { LookupReply, Request } from "./shared/messages.ts";
+import type { ConjugationReply, LookupReply, Request } from "./shared/messages.ts";
 import type { HintDepth, HintResult, LookupRequest } from "./shared/types.ts";
 import { cleanSelection, MAX_CONTEXT_LINE_CHARS, oneLine, sentenceAround } from "./shared/text.ts";
 import {
@@ -14,7 +14,9 @@ import {
   type Detection,
   type LangCode,
   type Language,
+  type Mood,
 } from "./shared/languages.ts";
+import { fullTable, moodOf, personIndex, rows, tenseName } from "./shared/conjugate.ts";
 import { getSettings } from "./shared/storage.ts";
 
 /** The one element we add to the page: holds either the button or the popup. */
@@ -99,6 +101,19 @@ const STYLE = `
     border: 1px solid #ccc; border-radius: 8px; box-shadow: 0 4px 16px rgba(0,0,0,.15); }
   .word { font-weight: 600; margin-bottom: 2px; }
   .grammar { font-size: 12px; color: #555; margin-bottom: 8px; }
+  .box { overflow: auto; }
+  .box.wide { width: min(480px, calc(100vw - 16px)); max-width: none; }
+  button.small { font-size: 12px; padding: 1px 8px; }
+  .conj { font-size: 13px; line-height: 1.4; }
+  .conj .row { margin: 4px 0 8px; }
+  .tense { padding: 3px 6px; border-radius: 5px; }
+  .tense.seen { background: #eef5fc; }
+  .tname { font-size: 12px; font-weight: 600; color: #2b6cb0; }
+  .line.me { font-weight: 600; }
+  .grid { display: grid; grid-template-columns: 1fr 1fr; gap: 6px 10px; margin-top: 4px; }
+  .tabs { display: flex; flex-wrap: wrap; gap: 4px; margin: 6px 0 2px; }
+  .tabs button[aria-pressed="true"] { background: #2b6cb0; border-color: #2b6cb0; color: #fff; }
+  .nonfinite { font-size: 12px; color: #555; }
   .hint { margin: 2px 0 6px; }
   .label { font-size: 11px; color: #666; text-transform: uppercase; letter-spacing: .04em; }
   .note { font-size: 12px; color: #8a5a00; margin-top: 6px; }
@@ -107,6 +122,7 @@ const STYLE = `
   button { font: inherit; font-size: 13px; padding: 3px 10px; border: 1px solid #bbb;
     border-radius: 5px; background: #f5f5f5; cursor: pointer; }
   button:hover { background: #eaeaea; }
+  button[hidden] { display: none; }
   .ask { position: fixed; z-index: 2147483647; width: 26px; height: 26px; padding: 0;
     border-radius: 50%; border: 1px solid #1d5fa8; background: #2b6cb0; color: #fff;
     font: 600 14px/24px system-ui, sans-serif; text-align: center;
@@ -134,32 +150,172 @@ function showPopup(rect: DOMRect, word: string): HTMLElement {
   return body;
 }
 
-function renderHints(body: HTMLElement, lang: Language, id: string | null, result: HintResult, notes: string[]) {
+function renderHints(
+  body: HTMLElement,
+  lang: Language,
+  id: string | null,
+  result: HintResult,
+  notes: string[],
+  word: string,
+) {
   const ui = lang.ui;
+  const grammar = el("div", "", "");
+  const hints = el("div", "", "");
+  body.replaceChildren(grammar, hints);
+  renderGrammar(grammar, lang, result, word);
   let depth: HintDepth = 1;
+  // The deepest hint shown is what gets recorded; stepping back does not undo it.
+  let deepest: HintDepth = 1;
   const draw = () => {
-    body.replaceChildren(
-      el("div", "grammar", grammarLine(lang, result)),
-      el("div", "label", ui.hint),
-      el("div", "hint", result.hint1),
-    );
-    if (depth >= 2) body.append(el("div", "label", ui.synonyms), el("div", "hint", result.hint2.join(", ")));
-    if (depth >= 3) body.append(el("div", "label", ui.english), el("div", "hint", result.hint3));
-    for (const n of notes) body.append(el("div", "note", n));
+    hints.replaceChildren(el("div", "label", ui.hint), el("div", "hint", result.hint1));
+    if (depth >= 2) hints.append(el("div", "label", ui.synonyms), el("div", "hint", result.hint2.join(", ")));
+    if (depth >= 3) hints.append(el("div", "label", ui.english), el("div", "hint", result.hint3));
+    for (const n of notes) hints.append(el("div", "note", n));
+    const row = el("div", "row", "");
     if (depth < 3) {
       const more = el("button", "", ui.more);
       more.addEventListener("click", (ev) => {
         ev.stopPropagation();
         depth = (depth + 1) as HintDepth;
-        if (id) void ext.runtime.sendMessage({ type: "hintDepth", id, depth } satisfies Request);
+        if (depth > deepest) {
+          deepest = depth;
+          if (id) void ext.runtime.sendMessage({ type: "hintDepth", id, depth } satisfies Request);
+        }
         draw();
       });
-      const row = el("div", "row", "");
       row.append(more);
-      body.append(row);
     }
+    if (depth > 1) {
+      const less = el("button", "", ui.less);
+      less.addEventListener("click", (ev) => {
+        ev.stopPropagation();
+        depth = (depth - 1) as HintDepth;
+        draw();
+      });
+      row.append(less);
+    }
+    hints.append(row);
   };
   draw();
+}
+
+/** Keeps the popup inside the window after it grows. */
+function fit(box: HTMLElement) {
+  box.style.maxHeight = `${window.innerHeight - 16}px`;
+  const r = box.getBoundingClientRect();
+  if (r.bottom > window.innerHeight - 8) box.style.top = `${Math.max(8, window.innerHeight - 8 - r.height)}px`;
+  if (r.right > window.innerWidth - 8) box.style.left = `${Math.max(8, window.innerWidth - 8 - r.width)}px`;
+}
+
+/** The grammar line and, for verbs, a button that shows the conjugation:
+ *  first the tense seen with all persons, then every tense by mood. */
+function renderGrammar(wrap: HTMLElement, lang: Language, result: HintResult, word: string) {
+  const ui = lang.ui;
+  wrap.append(el("div", "grammar", grammarLine(lang, result)));
+  if (result.partOfSpeech !== "verb") return;
+
+  const seen = result.verb?.form;
+  const seenFinite = lang.verbForms.find((f) => f.code === seen)?.finite ?? false;
+  const me = personIndex(result.verb);
+  const conj = el("div", "conj", "");
+  const button = el("button", "small", ui.conjugation) as HTMLButtonElement;
+  const less = el("button", "small", ui.less) as HTMLButtonElement;
+  const row = el("div", "row", "");
+  row.append(button, less);
+  less.hidden = true;
+  wrap.append(conj, row);
+
+  let table: Record<string, string[]> | null = null;
+  let step = 0;
+  let tab: Mood = moodOf(lang, seen);
+  const box = () => wrap.closest(".box") as HTMLElement | null;
+
+  const tense = (code: string, title: string) => {
+    const t = el("div", code === seen ? "tense seen" : "tense", "");
+    t.append(el("div", "tname", title));
+    for (const r of rows(lang, code, table!, result.lemma)) {
+      t.append(el("div", code === seen && r.person === me ? "line me" : "line", r.text));
+    }
+    return t;
+  };
+  const nonFinite = () =>
+    el(
+      "div",
+      "nonfinite",
+      lang.nonFinite.forms
+        .map((code) => {
+          const name = lang.verbForms.find((f) => f.code === code)?.name ?? code;
+          return `${name}: ${rows(lang, code, table!, result.lemma)[0]?.text ?? "—"}`;
+        })
+        .join(" · "),
+    );
+
+  const draw = () => {
+    button.hidden = step === 2;
+    less.hidden = step === 0;
+    box()?.classList.toggle("wide", step === 2);
+    if (step === 0) {
+      conj.replaceChildren();
+      button.textContent = ui.conjugation;
+    } else if (step === 1) {
+      // The tense seen; for an infinitive or participle, the forms without person.
+      const code = seenFinite && seen ? seen : seen ? null : "ind_present";
+      const name = code ? lang.verbForms.find((f) => f.code === code)?.name ?? code : "";
+      conj.replaceChildren(code ? tense(code, name) : nonFinite());
+      button.textContent = ui.allTenses;
+    } else {
+      const tabs = el("div", "tabs", "");
+      for (const m of lang.moods) {
+        const b = el("button", "small", m.name);
+        b.setAttribute("aria-pressed", String(m === tab));
+        b.addEventListener("click", (ev) => {
+          ev.stopPropagation();
+          tab = m;
+          draw();
+        });
+        tabs.append(b);
+      }
+      const grid = el("div", "grid", "");
+      for (const code of tab.forms) grid.append(tense(code, tenseName(lang, tab, code)));
+      conj.replaceChildren(nonFinite(), tabs, grid);
+    }
+    const b = box();
+    if (b) fit(b);
+  };
+
+  button.addEventListener("click", async (ev) => {
+    ev.stopPropagation();
+    if (!table) {
+      button.disabled = true;
+      conj.replaceChildren(el("div", "note", ui.loading));
+      let reply: ConjugationReply;
+      try {
+        reply = await ext.runtime.sendMessage({
+          type: "conjugation",
+          language: lang.code,
+          lemma: result.lemma,
+          word,
+          seen: result.verb,
+          url: location.href,
+        } satisfies Request);
+      } catch (err) {
+        reply = { ok: false, error: "failed", message: String(err) };
+      }
+      button.disabled = false;
+      if (!reply.ok) {
+        conj.replaceChildren(el("div", "err", errorText(reply)));
+        return;
+      }
+      table = fullTable(lang, reply.table);
+    }
+    step = Math.min(2, step + 1);
+    draw();
+  });
+  less.addEventListener("click", (ev) => {
+    ev.stopPropagation();
+    step = Math.max(0, step - 1);
+    draw();
+  });
 }
 
 /** The language of the selected text: the browser's own detector on the
@@ -184,7 +340,7 @@ function languageName(code: string | null): string {
   }
 }
 
-function errorText(reply: Exclude<LookupReply, { ok: true }>): string {
+function errorText(reply: Exclude<LookupReply | ConjugationReply, { ok: true }>): string {
   switch (reply.error) {
     case "limit_reached":
       return `Spending limit reached ($${reply.spentUsd.toFixed(2)} of $${reply.limitUsd.toFixed(2)}). Raise it on the home page to continue.`;
@@ -266,7 +422,7 @@ async function lookUp(found: Found, forced?: LangCode) {
   }
   const notes: string[] = [];
   if (reply.budgetWarning) notes.push("Over 80% of your spending limit is used.");
-  renderHints(body, lang, reply.id, reply.result, notes);
+  renderHints(body, lang, reply.id, reply.result, notes, found.req.word);
 }
 
 /** Hooks into the page. The background may start this script again in a page

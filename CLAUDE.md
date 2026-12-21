@@ -41,6 +41,14 @@ The meaning must fit the sentence, not just be the most common meaning.
 - **Model:** Haiku 5.5 by default, at low effort: about 1.2 s and $0.0004 a lookup, 19-20 of
   24 test sentences right. Sonnet 5.5 can be picked in settings: about 2.6 s and $0.007,
   23 of 24 right; it is clearly better at the grammar of compound tenses.
+- **Conjugation:** a button under a verb's grammar line shows the tense seen in all
+  persons, then every tense with a tab per mood. Tables hold only the simple forms;
+  `src/shared/conjugate.ts` builds the compound tenses from haber/avoir/être and the
+  participle. About 100 common verbs per language are built in (`src/shared/verbs/`,
+  written by `scripts/verbs-by-hand.ts` at no cost). Other regular verbs are conjugated
+  by the rules in `src/shared/rules.ts`, for free, if the result contains the form the
+  user met (`hasSeenForm`). Only other irregular verbs get one Sonnet call (about $0.006),
+  saved in storage for good. Sonnet made mistakes in regular tables, so rules come first.
 - **Stored data** has a version (`migrateStorage` in `src/shared/storage.ts`). Version 2
   dropped the version 1 test lookups.
 - **Store the dictionary form** with the form seen. **Record verb details on every verb
@@ -74,6 +82,9 @@ The meaning must fit the sentence, not just be the most common meaning.
 - Map the API's 429 `enforced_spend_limit_reached` and out-of-credit errors to the
   `account_limit` reply, so the popup explains it.
 - Never put the API key in the repository. **The repository is public.**
+- **Claude never spends Andreas's API key.** Test runs (`try-hints`, `make-verbs`) and any
+  call that uses the key are run by Andreas only. Prepare the command and its estimated
+  cost, and leave the run to him.
 
 ## Layout
 
@@ -85,7 +96,9 @@ src/home/home.ts   home page: spending, weekly totals, word list, sites, setting
 src/popup/         toolbar popup: turn Reader on or off for the current site
 src/hints/         HintProvider interface; prompt.ts (prompt, schema, reply check);
                    claude.ts (the Claude provider)
-src/shared/        types, budget, storage, word list, text helpers, ext shim
+src/shared/        types, budget, storage, word list, text helpers, ext shim,
+                   languages (per-language tables), conjugate.ts, rules.ts (regular
+                   verbs), verbs/ (built-in tables)
 test/              unit tests (node:test, run on the .ts files directly)
 test/hints/        sentences for trying the prompt (scripts/try-hints.ts)
 ```
@@ -99,7 +112,8 @@ npm install
 npm run check      # typecheck + tests + build
 npm run build      # bundle into dist/
 npm run watch      # rebuild on change
-npm run try-hints -- haiku   # try the prompt on test/hints (costs a few cents; key from .env)
+npm run try-hints -- haiku   # try the prompt on test/hints (costs a few cents; Andreas runs it)
+npm run verbs-by-hand        # write the built-in conjugation tables (free, no API)
 ```
 
 - **Chrome:** go to `chrome://extensions`, turn on Developer mode, click "Load unpacked"

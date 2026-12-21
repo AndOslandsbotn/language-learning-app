@@ -10,7 +10,9 @@
     "typecheck": "tsc --noEmit",
     "test": "node --experimental-strip-types --no-warnings --test \"test/**/*.test.ts\"",
     "check": "npm run typecheck && npm test && npm run build",
-    "try-hints": "node --experimental-strip-types --no-warnings --env-file=.env scripts/try-hints.ts"
+    "try-hints": "node --experimental-strip-types --no-warnings --env-file=.env scripts/try-hints.ts",
+    "make-verbs": "node --experimental-strip-types --no-warnings --env-file=.env scripts/make-verbs.ts",
+    "verbs-by-hand": "node --experimental-strip-types --no-warnings scripts/verbs-by-hand.ts"
   },
   "devDependencies": {
     "@types/chrome": "^0.0.300",

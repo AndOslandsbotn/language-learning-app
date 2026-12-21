@@ -5,7 +5,9 @@ import { jsonSchemaOutputFormat } from "@anthropic-ai/sdk/helpers/json-schema";
 import type { Usage } from "../shared/budget.ts";
 import { HintError, type HintProvider } from "./provider.ts";
 import { buildSystemPrompt, buildUserMessage, hintSchema, toHintResult } from "./prompt.ts";
-import { isLangCode, LANGUAGES } from "../shared/languages.ts";
+import { isLangCode, LANGUAGES, type Language } from "../shared/languages.ts";
+import { conjugationPrompt, conjugationSchema } from "./conjugation.ts";
+import { checkTable, type VerbTable } from "../shared/conjugate.ts";
 
 /** Room for the JSON reply (about 200-400 tokens) plus any thinking. */
 const MAX_OUTPUT_TOKENS = 2048;
@@ -96,4 +98,42 @@ export function claudeProvider(apiKey: string, model: ClaudeModel, effort: Effor
       }
     },
   };
+}
+
+/** Conjugation tables come from Sonnet: they are made once per verb and kept,
+ *  so accuracy matters more than the small extra cost. */
+export const CONJUGATION_MODEL = "claude-sonnet-5-5";
+/** Room for about 70 short forms as JSON (about 900 tokens) plus thinking. */
+export const CONJUGATION_MAX_OUTPUT_TOKENS = 4096;
+/** Instructions plus the schema the API adds, rounded up. */
+export const CONJUGATION_PROMPT_TOKENS = 1500;
+
+/** Asks Claude for the simple forms of one verb. The reply is checked; a bad
+ *  reply throws a HintError that carries the usage, so it is still counted. */
+export async function conjugateWithClaude(
+  apiKey: string,
+  lang: Language,
+  lemma: string,
+): Promise<{ table: VerbTable; usage: Usage }> {
+  const client = new Anthropic({ apiKey, dangerouslyAllowBrowser: true, maxRetries: 1, timeout: 60_000 });
+  let response;
+  try {
+    response = await client.messages.parse({
+      model: CONJUGATION_MODEL,
+      max_tokens: CONJUGATION_MAX_OUTPUT_TOKENS,
+      output_config: { effort: "low", format: jsonSchemaOutputFormat(conjugationSchema(lang)) },
+      system: conjugationPrompt(lang),
+      messages: [{ role: "user", content: `<verb>${lemma}</verb>` }],
+    });
+  } catch (err) {
+    throw toHintError(err);
+  }
+  const usage = usageOf(response.usage);
+  if (response.stop_reason === "refusal") throw new HintError("failed", "Claude declined to conjugate this verb.", usage);
+  if (response.stop_reason === "max_tokens") throw new HintError("failed", "The conjugation was cut off. Try again.", usage);
+  try {
+    return { table: checkTable(lang, lemma, response.parsed_output), usage };
+  } catch (err) {
+    throw new HintError("failed", err instanceof Error ? err.message : String(err), usage);
+  }
 }

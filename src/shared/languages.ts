@@ -16,6 +16,17 @@ export interface VerbForm {
   name: string;
   /** False for forms without person: infinitive, gerund, participle. */
   finite: boolean;
+  /** For a compound tense: the tense of the auxiliary (haber, avoir or être),
+   *  which goes with the past participle. The app builds these itself. */
+  compoundOf?: string;
+  /** Built from another form with a prefix (French gérondif: en + participe présent). */
+  madeFrom?: { code: string; prefix: string };
+}
+
+/** A tab of the conjugation table: a mood and its tenses, in display order. */
+export interface Mood {
+  name: string;
+  forms: readonly string[];
 }
 
 /** Text of the popup and of the language's page on the home page. */
@@ -24,6 +35,12 @@ export interface UiText {
   synonyms: string;
   english: string;
   more: string;
+  /** Steps back: fewer hints, or less of the conjugation. */
+  less: string;
+  /** Verb button: first the tense seen, then all tenses. */
+  conjugation: string;
+  allTenses: string;
+  loading: string;
   thisWeek: string;
   weekSummary: (lookups: number, firstHintOnly: number) => string;
   words: string;
@@ -39,6 +56,13 @@ export interface Language {
   /** The language's name in English, used in the prompt. */
   englishName: string;
   verbForms: readonly VerbForm[];
+  moods: readonly Mood[];
+  /** Infinitive, participles and the like, shown above the tabs. */
+  nonFinite: Mood;
+  /** Short subject pronouns for the conjugation table, 1st singular to 3rd plural. */
+  pronouns: readonly string[];
+  /** Shown after imperative forms ("di (tú)"); empty where none is used. */
+  imperativePronouns: readonly string[];
   partOfSpeech: Record<PartOfSpeech, string>;
   /** Noun with gender, e.g. "sustantivo femenino". */
   noun: Record<Gender, string>;
@@ -58,22 +82,40 @@ const es: Language = {
     { code: "ind_imperfect", name: "Indicativo pretérito imperfecto", finite: true },
     { code: "ind_future", name: "Indicativo futuro simple", finite: true },
     { code: "ind_conditional", name: "Indicativo condicional simple", finite: true },
-    { code: "ind_present_perfect", name: "Indicativo pretérito perfecto compuesto", finite: true },
-    { code: "ind_pluperfect", name: "Indicativo pretérito pluscuamperfecto", finite: true },
-    { code: "ind_past_anterior", name: "Indicativo pretérito anterior", finite: true },
-    { code: "ind_future_perfect", name: "Indicativo futuro compuesto", finite: true },
-    { code: "ind_conditional_perfect", name: "Indicativo condicional compuesto", finite: true },
+    { code: "ind_present_perfect", name: "Indicativo pretérito perfecto compuesto", finite: true, compoundOf: "ind_present" },
+    { code: "ind_pluperfect", name: "Indicativo pretérito pluscuamperfecto", finite: true, compoundOf: "ind_imperfect" },
+    { code: "ind_past_anterior", name: "Indicativo pretérito anterior", finite: true, compoundOf: "ind_preterite" },
+    { code: "ind_future_perfect", name: "Indicativo futuro compuesto", finite: true, compoundOf: "ind_future" },
+    { code: "ind_conditional_perfect", name: "Indicativo condicional compuesto", finite: true, compoundOf: "ind_conditional" },
     { code: "subj_present", name: "Subjuntivo presente", finite: true },
     { code: "subj_imperfect", name: "Subjuntivo pretérito imperfecto", finite: true },
-    { code: "subj_present_perfect", name: "Subjuntivo pretérito perfecto compuesto", finite: true },
-    { code: "subj_pluperfect", name: "Subjuntivo pretérito pluscuamperfecto", finite: true },
+    { code: "subj_present_perfect", name: "Subjuntivo pretérito perfecto compuesto", finite: true, compoundOf: "subj_present" },
+    { code: "subj_pluperfect", name: "Subjuntivo pretérito pluscuamperfecto", finite: true, compoundOf: "subj_imperfect" },
     { code: "subj_future", name: "Subjuntivo futuro simple", finite: true },
-    { code: "subj_future_perfect", name: "Subjuntivo futuro compuesto", finite: true },
+    { code: "subj_future_perfect", name: "Subjuntivo futuro compuesto", finite: true, compoundOf: "subj_future" },
     { code: "imperative", name: "Imperativo", finite: true },
     { code: "infinitive", name: "Infinitivo", finite: false },
     { code: "gerund", name: "Gerundio", finite: false },
     { code: "participle", name: "Participio", finite: false },
   ],
+  moods: [
+    {
+      name: "Indicativo",
+      // Simple tense, then its compound tense: shown side by side.
+      forms: [
+        "ind_present", "ind_present_perfect", "ind_imperfect", "ind_pluperfect", "ind_preterite",
+        "ind_past_anterior", "ind_future", "ind_future_perfect", "ind_conditional", "ind_conditional_perfect",
+      ],
+    },
+    {
+      name: "Subjuntivo",
+      forms: ["subj_present", "subj_present_perfect", "subj_imperfect", "subj_pluperfect", "subj_future", "subj_future_perfect"],
+    },
+    { name: "Imperativo", forms: ["imperative"] },
+  ],
+  nonFinite: { name: "Formas no personales", forms: ["infinitive", "gerund", "participle"] },
+  pronouns: ["yo", "tú", "él/ella/Ud.", "nosotros", "vosotros", "ellos/ellas/Uds."],
+  imperativePronouns: ["", "(tú)", "(usted)", "(nosotros)", "(vosotros)", "(ustedes)"],
   partOfSpeech: {
     noun: "sustantivo",
     verb: "verbo",
@@ -104,6 +146,10 @@ const es: Language = {
     synonyms: "Sinónimos",
     english: "Inglés",
     more: "Más",
+    less: "Menos",
+    conjugation: "Conjugación",
+    allTenses: "Todos los tiempos",
+    loading: "Cargando la conjugación…",
     thisWeek: "Esta semana",
     weekSummary: (n, k) =>
       `${n} ${n === 1 ? "consulta" : "consultas"}; ${k} solo ${k === 1 ? "necesitó" : "necesitaron"} la primera pista.`,
@@ -137,24 +183,42 @@ const fr: Language = {
     { code: "ind_imperfect", name: "Indicatif imparfait", finite: true },
     { code: "ind_preterite", name: "Indicatif passé simple", finite: true },
     { code: "ind_future", name: "Indicatif futur simple", finite: true },
-    { code: "ind_present_perfect", name: "Indicatif passé composé", finite: true },
-    { code: "ind_pluperfect", name: "Indicatif plus-que-parfait", finite: true },
-    { code: "ind_past_anterior", name: "Indicatif passé antérieur", finite: true },
-    { code: "ind_future_perfect", name: "Indicatif futur antérieur", finite: true },
+    { code: "ind_present_perfect", name: "Indicatif passé composé", finite: true, compoundOf: "ind_present" },
+    { code: "ind_pluperfect", name: "Indicatif plus-que-parfait", finite: true, compoundOf: "ind_imperfect" },
+    { code: "ind_past_anterior", name: "Indicatif passé antérieur", finite: true, compoundOf: "ind_preterite" },
+    { code: "ind_future_perfect", name: "Indicatif futur antérieur", finite: true, compoundOf: "ind_future" },
     { code: "cond_present", name: "Conditionnel présent", finite: true },
-    { code: "cond_past", name: "Conditionnel passé", finite: true },
+    { code: "cond_past", name: "Conditionnel passé", finite: true, compoundOf: "cond_present" },
     { code: "subj_present", name: "Subjonctif présent", finite: true },
     { code: "subj_imperfect", name: "Subjonctif imparfait", finite: true },
-    { code: "subj_past", name: "Subjonctif passé", finite: true },
-    { code: "subj_pluperfect", name: "Subjonctif plus-que-parfait", finite: true },
+    { code: "subj_past", name: "Subjonctif passé", finite: true, compoundOf: "subj_present" },
+    { code: "subj_pluperfect", name: "Subjonctif plus-que-parfait", finite: true, compoundOf: "subj_imperfect" },
     { code: "imperative", name: "Impératif présent", finite: true },
-    { code: "imperative_past", name: "Impératif passé", finite: true },
+    { code: "imperative_past", name: "Impératif passé", finite: true, compoundOf: "imperative" },
     { code: "infinitive", name: "Infinitif présent", finite: false },
-    { code: "infinitive_past", name: "Infinitif passé", finite: false },
+    { code: "infinitive_past", name: "Infinitif passé", finite: false, compoundOf: "infinitive" },
     { code: "present_participle", name: "Participe présent", finite: false },
     { code: "past_participle", name: "Participe passé", finite: false },
-    { code: "gerund", name: "Gérondif", finite: false },
+    { code: "gerund", name: "Gérondif", finite: false, madeFrom: { code: "present_participle", prefix: "en " } },
   ],
+  moods: [
+    {
+      name: "Indicatif",
+      forms: [
+        "ind_present", "ind_present_perfect", "ind_imperfect", "ind_pluperfect", "ind_preterite",
+        "ind_past_anterior", "ind_future", "ind_future_perfect",
+      ],
+    },
+    { name: "Subjonctif", forms: ["subj_present", "subj_past", "subj_imperfect", "subj_pluperfect"] },
+    { name: "Conditionnel", forms: ["cond_present", "cond_past"] },
+    { name: "Impératif", forms: ["imperative", "imperative_past"] },
+  ],
+  nonFinite: {
+    name: "Modes impersonnels",
+    forms: ["infinitive", "infinitive_past", "present_participle", "past_participle", "gerund"],
+  },
+  pronouns: ["je", "tu", "il/elle", "nous", "vous", "ils/elles"],
+  imperativePronouns: ["", "", "", "", "", ""],
   partOfSpeech: {
     noun: "nom",
     verb: "verbe",
@@ -186,6 +250,10 @@ const fr: Language = {
     synonyms: "Synonymes",
     english: "Anglais",
     more: "Plus",
+    less: "Moins",
+    conjugation: "Conjugaison",
+    allTenses: "Tous les temps",
+    loading: "Chargement de la conjugaison…",
     thisWeek: "Cette semaine",
     weekSummary: (n, k) =>
       `${n} ${n === 1 ? "recherche" : "recherches"} ; ${k} ${k === 1 ? "n'a demandé" : "n'ont demandé"} que le premier indice.`,
