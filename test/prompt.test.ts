@@ -1,6 +1,10 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
-import { buildUserMessage, HINT_SCHEMA, toHintResult } from "../src/hints/prompt.ts";
+import { buildSystemPrompt, buildUserMessage, hintSchema, toHintResult } from "../src/hints/prompt.ts";
+import { LANGUAGES } from "../src/shared/languages.ts";
+
+const es = LANGUAGES.es;
+const fr = LANGUAGES.fr;
 
 const reply = {
   hint1: " Ir de un lugar a otro. ",
@@ -8,49 +12,62 @@ const reply = {
   hint3: "we went",
   lemma: "ir",
   partOfSpeech: "verb",
-  verb: { mood: "indicative", tense: "Preterite", person: 1, number: "plural" },
+  gender: null,
+  verb: { form: "ind_preterite", person: 1, number: "plural" },
 };
 
 test("a good reply becomes a trimmed HintResult", () => {
-  assert.deepEqual(toHintResult(reply), {
+  assert.deepEqual(toHintResult(reply, es), {
     hint1: "Ir de un lugar a otro.",
     hint2: ["marcharse", "dirigirse"],
     hint3: "we went",
     lemma: "ir",
     partOfSpeech: "verb",
-    verb: { mood: "indicative", tense: "preterite", person: 1, number: "plural" },
+    gender: null,
+    verb: { form: "ind_preterite", person: 1, number: "plural" },
   });
 });
 
-test("non-finite verb forms drop tense, person and number", () => {
-  const r = toHintResult({ ...reply, verb: { mood: "gerund", tense: "present", person: 3, number: "singular" } });
-  assert.deepEqual(r.verb, { mood: "gerund", tense: null, person: null, number: null });
+test("forms without person drop person and number", () => {
+  const r = toHintResult({ ...reply, verb: { form: "gerund", person: 3, number: "singular" } }, es);
+  assert.deepEqual(r.verb, { form: "gerund", person: null, number: null });
 });
 
-test("verb details are dropped for words that are not verbs", () => {
-  const r = toHintResult({ ...reply, partOfSpeech: "noun" });
-  assert.equal(r.verb, null);
+test("a verb form from another language's table is dropped", () => {
+  // cond_present exists in French only; Spanish puts the conditional in the indicative.
+  assert.equal(toHintResult({ ...reply, verb: { form: "cond_present", person: 3, number: "plural" } }, es).verb, null);
+  assert.equal(
+    toHintResult({ ...reply, verb: { form: "cond_present", person: 3, number: "plural" } }, fr).verb?.form,
+    "cond_present",
+  );
+});
+
+test("verb details are dropped for words that are not verbs, and gender kept for nouns only", () => {
+  const noun = toHintResult({ ...reply, partOfSpeech: "noun", gender: "feminine" }, es);
+  assert.equal(noun.verb, null);
+  assert.equal(noun.gender, "feminine");
+  assert.equal(toHintResult({ ...reply, gender: "feminine" }, es).gender, null);
 });
 
 test("a phrase keeps the details of its verb", () => {
-  const r = toHintResult({ ...reply, lemma: "echar de menos", partOfSpeech: "phrase" });
+  const r = toHintResult({ ...reply, lemma: "echar de menos", partOfSpeech: "phrase" }, es);
   assert.equal(r.partOfSpeech, "phrase");
-  assert.deepEqual(r.verb, { mood: "indicative", tense: "preterite", person: 1, number: "plural" });
+  assert.deepEqual(r.verb, { form: "ind_preterite", person: 1, number: "plural" });
 });
 
 test("quotes around the dictionary form are removed", () => {
-  assert.equal(toHintResult({ ...reply, lemma: '"a lo mejor"' }).lemma, "a lo mejor");
-  assert.equal(toHintResult({ ...reply, lemma: "«echar de menos»" }).lemma, "echar de menos");
+  assert.equal(toHintResult({ ...reply, lemma: '"a lo mejor"' }, es).lemma, "a lo mejor");
+  assert.equal(toHintResult({ ...reply, lemma: "«au fur et à mesure»" }, fr).lemma, "au fur et à mesure");
 });
 
 test("an unknown part of speech becomes other", () => {
-  assert.equal(toHintResult({ ...reply, partOfSpeech: "particle" }).partOfSpeech, "other");
+  assert.equal(toHintResult({ ...reply, partOfSpeech: "particle" }, es).partOfSpeech, "other");
 });
 
 test("a reply without hints is refused", () => {
-  assert.throws(() => toHintResult({ ...reply, hint1: "  " }));
-  assert.throws(() => toHintResult({ ...reply, hint2: "no list" }));
-  assert.throws(() => toHintResult(null));
+  assert.throws(() => toHintResult({ ...reply, hint1: "  " }, es));
+  assert.throws(() => toHintResult({ ...reply, hint2: "no list" }, es));
+  assert.throws(() => toHintResult(null, es));
 });
 
 test("the user message carries every field, and the level defaults to B1", () => {
@@ -70,6 +87,11 @@ test("the user message carries every field, and the level defaults to B1", () =>
   assert.doesNotMatch(msg, /<heading>/); // left out when empty
 });
 
-test("the schema requires every HintResult field", () => {
-  assert.deepEqual([...HINT_SCHEMA.required].sort(), ["hint1", "hint2", "hint3", "lemma", "partOfSpeech", "verb"]);
+test("each language gets its own prompt and verb form codes", () => {
+  assert.match(buildSystemPrompt(fr), /hint1: a short explanation in French/);
+  assert.match(buildSystemPrompt(fr), /cond_present: Conditionnel présent/);
+  assert.match(buildSystemPrompt(es), /ind_preterite: Indicativo pretérito perfecto simple/);
+  const schema = hintSchema(es);
+  assert.deepEqual([...schema.required].sort(), ["gender", "hint1", "hint2", "hint3", "lemma", "partOfSpeech", "verb"]);
+  assert.ok(schema.properties.verb.anyOf[0].properties.form.enum.includes("subj_pluperfect"));
 });

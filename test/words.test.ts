@@ -12,6 +12,7 @@ function rec(lemma: string, at: string, hintsShown: 1 | 2 | 3, formSeen = lemma)
     formSeen,
     lemma,
     partOfSpeech: "verb",
+    gender: null,
     verb: null,
     sentence: "",
     hintsShown,

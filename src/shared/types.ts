@@ -19,13 +19,16 @@ export type PartOfSpeech =
 /** Conjugation details of the form actually seen (for a phrase, of its verb).
  *  Recorded from the start: it cannot be reconstructed later. */
 export interface VerbDetails {
-  mood: "indicative" | "subjunctive" | "imperative" | "infinitive" | "gerund" | "participle";
-  /** e.g. "present", "preterite", "imperfect", "future", "conditional",
-   *  "present perfect"...; null for non-finite forms. */
-  tense: string | null;
+  /** Code of the verb form in the language's table (src/shared/languages.ts),
+   *  e.g. "ind_preterite"; the full name in that language comes from the table. */
+  form: string;
+  /** Null for forms without person: infinitive, gerund, participle. */
   person: 1 | 2 | 3 | null;
   number: "singular" | "plural" | null;
 }
+
+/** Grammatical gender of a noun; "both" for nouns used with either (el/la periodista). */
+export type Gender = "masculine" | "feminine" | "both";
 
 /** What the hint engine returns for one lookup (one Claude call). */
 export interface HintResult {
@@ -37,6 +40,8 @@ export interface HintResult {
   hint3: string;
   lemma: string;
   partOfSpeech: PartOfSpeech;
+  /** For nouns only, otherwise null. */
+  gender: Gender | null;
   verb: VerbDetails | null;
 }
 
@@ -49,8 +54,9 @@ export interface LookupRequest {
   /** The page's title, and the nearest heading before the selection ("" if none). */
   pageTitle: string;
   heading: string;
-  language: string; // BCP 47, e.g. "es"
-  level: string; // self-chosen CEFR level, e.g. "B1"
+  /** The language the text is in, detected in the page: "es" or "fr". */
+  language: string;
+  level: string; // self-chosen CEFR level for that language, e.g. "B1"
 }
 
 export type HintDepth = 1 | 2 | 3;
@@ -63,6 +69,7 @@ export interface LookupRecord {
   formSeen: string;
   lemma: string;
   partOfSpeech: PartOfSpeech;
+  gender: Gender | null;
   verb: VerbDetails | null;
   sentence: string;
   /** Deepest hint shown; updated as the user presses "More". */

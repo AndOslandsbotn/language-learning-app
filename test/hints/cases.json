@@ -1,5 +1,5 @@
 {
-  "note": "First small set. These sentences were written for testing in the style of Spanish news; they are not quoted from real articles. Replace or extend them with real sentences from articles you read.",
+  "note": "Small test set in Spanish and French. These sentences were written for testing in the style of news; they are not quoted from real articles. Replace or extend them with real sentences from pages you read.",
   "cases": [
     {
       "sentence": "El Gobierno echó en falta una respuesta más contundente de la oposición.",
@@ -8,11 +8,12 @@
       "lemma": "echar",
       "partOfSpeech": "verb",
       "verb": {
-        "mood": "indicative",
-        "tense": "preterite",
+        "form": "ind_preterite",
         "person": 3,
         "number": "singular"
-      }
+      },
+      "language": "es",
+      "gender": null
     },
     {
       "sentence": "Los vecinos se quejaron de que el ayuntamiento no hubiera previsto las inundaciones.",
@@ -21,11 +22,12 @@
       "lemma": "prever",
       "partOfSpeech": "verb",
       "verb": {
-        "mood": "subjunctive",
-        "tense": "pluperfect",
+        "form": "subj_pluperfect",
         "person": 3,
         "number": "singular"
-      }
+      },
+      "language": "es",
+      "gender": null
     },
     {
       "sentence": "La empresa planea despedir a 300 trabajadores antes de que acabe el año.",
@@ -34,11 +36,12 @@
       "lemma": "acabar",
       "partOfSpeech": "verb",
       "verb": {
-        "mood": "subjunctive",
-        "tense": "present",
+        "form": "subj_present",
         "person": 3,
         "number": "singular"
-      }
+      },
+      "language": "es",
+      "gender": null
     },
     {
       "sentence": "El ministro se acordó de las víctimas durante su discurso.",
@@ -47,11 +50,12 @@
       "lemma": "acordarse",
       "partOfSpeech": "verb",
       "verb": {
-        "mood": "indicative",
-        "tense": "preterite",
+        "form": "ind_preterite",
         "person": 3,
         "number": "singular"
-      }
+      },
+      "language": "es",
+      "gender": null
     },
     {
       "sentence": "La crisis ha puesto de manifiesto las carencias del sistema sanitario.",
@@ -59,7 +63,9 @@
       "why": "less common noun, plural",
       "lemma": "carencia",
       "partOfSpeech": "noun",
-      "verb": null
+      "verb": null,
+      "language": "es",
+      "gender": "feminine"
     },
     {
       "sentence": "Tras el partido, el entrenador reconoció que el equipo no estuvo a la altura.",
@@ -67,7 +73,9 @@
       "why": "idiom: estar a la altura",
       "lemma": "altura",
       "partOfSpeech": "noun",
-      "verb": null
+      "verb": null,
+      "language": "es",
+      "gender": "feminine"
     },
     {
       "sentence": "El banco central subirá los tipos de interés el próximo mes.",
@@ -75,7 +83,9 @@
       "why": "meaning depends on context: tipos de interés = interest rates",
       "lemma": "tipo",
       "partOfSpeech": "noun",
-      "verb": null
+      "verb": null,
+      "language": "es",
+      "gender": "masculine"
     },
     {
       "sentence": "«Dímelo claramente», pidió la jueza al testigo.",
@@ -84,11 +94,12 @@
       "lemma": "decir",
       "partOfSpeech": "verb",
       "verb": {
-        "mood": "imperative",
-        "tense": "present",
+        "form": "imperative",
         "person": 2,
         "number": "singular"
-      }
+      },
+      "language": "es",
+      "gender": null
     },
     {
       "sentence": "Los manifestantes cortaron la carretera durante varias horas.",
@@ -97,11 +108,12 @@
       "lemma": "cortar",
       "partOfSpeech": "verb",
       "verb": {
-        "mood": "indicative",
-        "tense": "preterite",
+        "form": "ind_preterite",
         "person": 3,
         "number": "plural"
-      }
+      },
+      "language": "es",
+      "gender": null
     },
     {
       "sentence": "Según fuentes del partido, el candidato fue cesado sin previo aviso.",
@@ -110,11 +122,12 @@
       "lemma": "cesar",
       "partOfSpeech": "verb",
       "verb": {
-        "mood": "participle",
-        "tense": null,
+        "form": "participle",
         "person": null,
         "number": null
-      }
+      },
+      "language": "es",
+      "gender": null
     },
     {
       "sentence": "Muchos emigrantes echamos de menos la comida de nuestro país.",
@@ -123,11 +136,12 @@
       "lemma": "echar de menos",
       "partOfSpeech": "phrase",
       "verb": {
-        "mood": "indicative",
-        "tense": "present",
+        "form": "ind_present",
         "person": 1,
         "number": "plural"
-      }
+      },
+      "language": "es",
+      "gender": null
     },
     {
       "sentence": "A lo mejor el Gobierno adelanta las elecciones a la primavera.",
@@ -135,20 +149,19 @@
       "why": "fixed expression without a verb",
       "lemma": "a lo mejor",
       "partOfSpeech": "phrase",
-      "verb": null
+      "verb": null,
+      "language": "es",
+      "gender": null
     },
     {
       "sentence": "El Gobierno echó en falta una respuesta más contundente de la oposición.",
       "word": "en falta",
-      "why": "only part of the idiom echar en falta selected",
+      "why": "only part of the idiom echar en falta selected; the selection itself has no verb",
       "lemma": "echar en falta",
       "partOfSpeech": "phrase",
-      "verb": {
-        "mood": "indicative",
-        "tense": "preterite",
-        "person": 3,
-        "number": "singular"
-      }
+      "verb": null,
+      "language": "es",
+      "gender": null
     },
     {
       "sentence": "La crisis ha puesto de manifiesto las carencias del sistema sanitario.",
@@ -157,11 +170,140 @@
       "lemma": "poner de manifiesto",
       "partOfSpeech": "phrase",
       "verb": {
-        "mood": "indicative",
-        "tense": "present perfect",
+        "form": "ind_present_perfect",
+        "person": 3,
+        "number": "singular"
+      },
+      "language": "es",
+      "gender": null
+    },
+    {
+      "language": "fr",
+      "sentence": "Le gouvernement a pris des mesures pour freiner l'inflation.",
+      "word": "freiner",
+      "why": "verb in the infinitive; freiner l'inflation = to curb inflation",
+      "lemma": "freiner",
+      "partOfSpeech": "verb",
+      "gender": null,
+      "verb": {
+        "form": "infinitive",
+        "person": null,
+        "number": null
+      }
+    },
+    {
+      "language": "fr",
+      "sentence": "Il faut que les députés votent la loi avant la fin du mois.",
+      "word": "votent",
+      "why": "present subjunctive after il faut que",
+      "lemma": "voter",
+      "partOfSpeech": "verb",
+      "gender": null,
+      "verb": {
+        "form": "subj_present",
+        "person": 3,
+        "number": "plural"
+      }
+    },
+    {
+      "language": "fr",
+      "sentence": "Les manifestants se sont rendus devant le ministère.",
+      "word": "rendus",
+      "why": "pronominal verb with its own meaning (se rendre = to go), compound tense with être",
+      "lemma": "se rendre",
+      "partOfSpeech": "verb",
+      "gender": null,
+      "verb": {
+        "form": "ind_present_perfect",
+        "person": 3,
+        "number": "plural"
+      }
+    },
+    {
+      "language": "fr",
+      "sentence": "Les négociations ont abouti à un accord.",
+      "word": "abouti",
+      "why": "participle in a compound tense; aboutir à = to result in",
+      "lemma": "aboutir",
+      "partOfSpeech": "verb",
+      "gender": null,
+      "verb": {
+        "form": "ind_present_perfect",
+        "person": 3,
+        "number": "plural"
+      }
+    },
+    {
+      "language": "fr",
+      "sentence": "Le chômage a baissé, mais la précarité reste élevée.",
+      "word": "précarité",
+      "why": "less common noun",
+      "lemma": "précarité",
+      "partOfSpeech": "noun",
+      "gender": "feminine",
+      "verb": null
+    },
+    {
+      "language": "fr",
+      "sentence": "Le président fit un long discours devant l'Assemblée.",
+      "word": "fit",
+      "why": "passé simple of an irregular verb",
+      "lemma": "faire",
+      "partOfSpeech": "verb",
+      "gender": null,
+      "verb": {
+        "form": "ind_preterite",
         "person": 3,
         "number": "singular"
       }
+    },
+    {
+      "language": "fr",
+      "sentence": "Les entreprises pourraient bénéficier d'aides supplémentaires.",
+      "word": "pourraient",
+      "why": "conditionnel présent",
+      "lemma": "pouvoir",
+      "partOfSpeech": "verb",
+      "gender": null,
+      "verb": {
+        "form": "cond_present",
+        "person": 3,
+        "number": "plural"
+      }
+    },
+    {
+      "language": "fr",
+      "sentence": "La ministre a tenu à rappeler que rien n'était décidé.",
+      "word": "tenu à",
+      "why": "part of a verb expression: tenir à = to insist on",
+      "lemma": "tenir à",
+      "partOfSpeech": "phrase",
+      "gender": null,
+      "verb": {
+        "form": "ind_present_perfect",
+        "person": 3,
+        "number": "singular"
+      }
+    },
+    {
+      "language": "fr",
+      "sentence": "Au fur et à mesure que les données arrivent, le modèle s'améliore.",
+      "word": "Au fur et à mesure",
+      "why": "fixed expression without a verb",
+      "lemma": "au fur et à mesure",
+      "partOfSpeech": "phrase",
+      "gender": null,
+      "verb": null
+    },
+    {
+      "language": "fr",
+      "sentence": "Le maire a beau promettre, les habitants restent sceptiques.",
+      "word": "beau",
+      "why": "single word inside the idiom avoir beau",
+      "lemma": "beau",
+      "partOfSpeech": "adjective",
+      "gender": null,
+      "verb": null
     }
   ]
 }

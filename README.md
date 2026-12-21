@@ -1,14 +1,17 @@
 # Language-learning reader
 
-A browser extension (Chrome and Firefox) for reading Spanish news. Select a word you
-don't know and get hints in three steps:
+A browser extension (Chrome and Firefox) for reading web pages in Spanish and French.
+Select a word or phrase you don't know and get hints in three steps:
 
-1. An explanation in Spanish.
-2. Spanish synonyms.
+1. An explanation in the page's language.
+2. Synonyms in the page's language.
 3. The English translation.
 
-Every lookup is saved, and the home page shows the words you've looked up and how many
-hints each one needed.
+The grammar is shown at once: word type, dictionary form, gender of nouns and the full
+name of the verb form ("Subjuntivo presente, 3.ª persona del singular").
+
+Every lookup is saved in the vocabulary of its language. The home page has a page per
+language, written in that language, with your words and how many hints each needed.
 
 **Status:** first working version. Hints come from Claude (Haiku 5.5 by default); add
 your API key on the home page.
@@ -28,9 +31,13 @@ npm run build
 - **Firefox:** go to `about:debugging#/runtime/this-firefox`, click "Load Temporary
   Add-on" and choose `dist/manifest.json`.
 
-Double-click a word on any page, or drag to select a phrase of up to 8 words. Click the
-toolbar button to open the home page, where the settings are (API key, model, level and
-spending limit).
+Reader works only on sites you turn on. Open a site, click the Reader button in the
+toolbar and choose **Turn on for this site**; Chrome asks to allow it. Then select a word
+or a phrase of up to 8 words and click the **?** button next to it. Nothing is sent until
+you click it.
+
+The toolbar popup also opens the home page, with your words, your sites and the settings
+(API key, model, your languages and level in each, and spending limit).
 
 ## Cost
 

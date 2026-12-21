@@ -1,5 +1,5 @@
 // Computes the word list from lookup records. Pure functions: easy to test.
-import type { HintDepth, LookupRecord, PartOfSpeech } from "./types.ts";
+import type { Gender, HintDepth, LookupRecord, PartOfSpeech } from "./types.ts";
 
 export type WordStatus = "new" | "learning" | "known";
 
@@ -7,6 +7,8 @@ export interface WordEntry {
   lemma: string;
   language: string;
   partOfSpeech: PartOfSpeech;
+  /** From the latest lookup; null for words that are not nouns. */
+  gender: Gender | null;
   firstSeen: string;
   lookups: number;
   depths: HintDepth[]; // oldest first
@@ -33,6 +35,7 @@ export function wordList(records: LookupRecord[]): WordEntry[] {
         lemma: r.lemma,
         language: r.language,
         partOfSpeech: r.partOfSpeech,
+        gender: null,
         firstSeen: r.at,
         lookups: 0,
         depths: [],
@@ -41,6 +44,7 @@ export function wordList(records: LookupRecord[]): WordEntry[] {
       byKey.set(key, e);
     }
     e.lookups++;
+    e.gender = r.gender ?? e.gender;
     e.depths.push(r.hintsShown);
   }
   const list = [...byKey.values()];

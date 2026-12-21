@@ -8,6 +8,7 @@ import {
   getCachedHint,
   getSettings,
   getSpent,
+  migrateStorage,
   putCachedHint,
   setHintDepth,
   type Settings,
@@ -16,6 +17,8 @@ import type { LookupReply, Request } from "./shared/messages.ts";
 import { HintError, type HintProvider } from "./hints/provider.ts";
 import { claudeProvider } from "./hints/claude.ts";
 import type { HintResult, LookupRequest } from "./shared/types.ts";
+import { pageOrigins } from "./shared/sites.ts";
+import { isLangCode } from "./shared/languages.ts";
 
 /** Picks the provider from the settings; null when no API key is set. */
 function provider(settings: Settings): HintProvider | null {
@@ -40,6 +43,7 @@ async function save(req: LookupRequest, url: string, result: HintResult): Promis
     formSeen: req.word,
     lemma: result.lemma,
     partOfSpeech: result.partOfSpeech,
+    gender: result.gender,
     verb: result.verb,
     sentence: req.sentence,
     hintsShown: 1,
@@ -49,7 +53,11 @@ async function save(req: LookupRequest, url: string, result: HintResult): Promis
 
 async function lookup(input: LookupRequest, url: string): Promise<LookupReply> {
   const settings = await getSettings();
-  const req: LookupRequest = { ...input, level: settings.level };
+  const profile = isLangCode(input.language) ? settings.languages[input.language] : undefined;
+  if (!profile) {
+    return { ok: false, error: "failed", message: `"${input.language}" is not one of your languages.` };
+  }
+  const req: LookupRequest = { ...input, level: profile.level };
   const p = provider(settings);
   if (!p) return { ok: false, error: "no_api_key", message: "" };
 
@@ -92,9 +100,64 @@ async function lookup(input: LookupRequest, url: string): Promise<LookupReply> {
   }
 }
 
+/** True if the user has turned the extension on for this page's site. */
+async function allowed(url: string): Promise<boolean> {
+  try {
+    return await ext.permissions.contains({ origins: [`${new URL(url).origin}/*`] });
+  } catch {
+    return false;
+  }
+}
+
+const SCRIPT_ID = "reader";
+
+/** Runs the content script on exactly the sites the user has turned on. */
+async function syncContentScripts(): Promise<void> {
+  const { origins = [] } = await ext.permissions.getAll();
+  const matches = pageOrigins(origins);
+  const existing = await ext.scripting.getRegisteredContentScripts({ ids: [SCRIPT_ID] });
+  if (!matches.length) {
+    if (existing.length) await ext.scripting.unregisterContentScripts({ ids: [SCRIPT_ID] });
+    return;
+  }
+  const script = { id: SCRIPT_ID, js: ["content.js"], matches, runAt: "document_idle" as const };
+  if (existing.length) await ext.scripting.updateContentScripts([script]);
+  else await ext.scripting.registerContentScripts([script]);
+}
+
+/** A site was just turned on: start the content script in its open tabs,
+ *  so the page does not need a reload. */
+async function startInOpenTabs(origins: string[]): Promise<void> {
+  const tabs = await ext.tabs.query({ url: pageOrigins(origins) });
+  for (const tab of tabs) {
+    if (tab.id === undefined) continue;
+    // The content script ignores a second start in the same page.
+    await ext.scripting.executeScript({ target: { tabId: tab.id }, files: ["content.js"] }).catch(() => {});
+  }
+}
+
+ext.permissions.onAdded.addListener(async ({ origins = [] }) => {
+  await syncContentScripts();
+  await startInOpenTabs(origins);
+});
+ext.permissions.onRemoved.addListener(() => void syncContentScripts());
+ext.runtime.onInstalled.addListener(() => void migrateStorage().then(syncContentScripts));
+ext.runtime.onStartup.addListener(() => void syncContentScripts());
+
 ext.runtime.onMessage.addListener((msg: Request, sender, sendResponse) => {
   if (msg.type === "lookup") {
-    lookup(msg.request, sender.tab?.url ?? msg.url).then(sendResponse);
+    const url = sender.tab?.url ?? msg.url;
+    allowed(url)
+      .then((ok) =>
+        ok
+          ? lookup(msg.request, url)
+          : ({
+              ok: false,
+              error: "failed",
+              message: "Reader is turned off for this site. Turn it on with the toolbar button.",
+            } satisfies LookupReply),
+      )
+      .then(sendResponse);
     return true; // keep the channel open for the async reply
   }
   if (msg.type === "hintDepth") {
@@ -105,8 +168,4 @@ ext.runtime.onMessage.addListener((msg: Request, sender, sendResponse) => {
     ext.tabs.create({ url: ext.runtime.getURL("home.html") });
   }
   return false;
-});
-
-ext.action.onClicked.addListener(() => {
-  ext.tabs.create({ url: ext.runtime.getURL("home.html") });
 });

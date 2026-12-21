@@ -1,7 +1,8 @@
 # Language-learning reader
 
-A browser extension for reading Spanish news. Select a word you don't know and get
-hints in three steps; every lookup is remembered, so the app learns your vocabulary.
+A browser extension for reading web pages in Spanish and French. Select a word you
+don't know and get hints in three steps; every lookup is remembered, so the app learns
+your vocabulary, kept separately per language.
 It is for one user (Andreas) first.
 
 ## Hints: the product
@@ -9,26 +10,49 @@ It is for one user (Andreas) first.
 One Claude call per lookup returns all three hints plus grammar data, as JSON
 (`HintResult` in `src/shared/types.ts`). The popup reveals them one at a time.
 
-- **Hint 1:** an explanation in Spanish. No English, and no form of the word itself.
-- **Hint 2:** Spanish synonyms.
+- **Hint 1:** an explanation in the text's language (Spanish or French). No English,
+  no form of the word itself, and no grammar talk.
+- **Hint 2:** synonyms in the text's language.
 - **Hint 3:** the English translation that fits *this* sentence.
-- Also returned: the dictionary form (lemma), part of speech and, for verbs, mood,
-  tense, person and number of the form seen.
+- Also returned, and shown at once under the word: the dictionary form (lemma), the part
+  of speech, the gender of nouns and, for verbs, the form seen as a code from the
+  language's table plus person and number. The app turns codes into full names in that
+  language ("Indicativo pretérito perfecto simple", "Conditionnel présent") from the
+  tables in `src/shared/languages.ts`; Claude never writes those names itself.
 
 The meaning must fit the sentence, not just be the most common meaning.
 
 ## Decisions
 
-- **MVP:** a desktop browser extension for webpages, in Spanish only. It should run on
-  Chrome and Firefox from one codebase (Manifest V3).
+- **MVP:** a desktop browser extension for webpages, in Spanish and French. It should run
+  on Chrome and Firefox from one codebase (Manifest V3).
+- **Languages:** everything that differs per language lives in `src/shared/languages.ts`:
+  verb form tables, part-of-speech and gender names, the popup and home page text, and
+  prompt notes. Adding a language means adding an entry there and test sentences.
+- **Language detection:** when **?** is clicked, the browser's own detector
+  (`i18n.detectLanguage`) reads the paragraph, with the page's `lang` attribute as
+  fallback (`chooseLanguage`). Text in a language the user is not learning is not sent;
+  the popup offers to treat it as one of their languages instead.
+- **Home page:** a flag button per language. Each language's page is written entirely
+  in that language. Settings (spending, sites, languages and levels, API key) are shared
+  and in English. Each language has its own CEFR level.
 - **Claude access:** an Anthropic API key, entered in the extension's settings.
   Providers sit behind `HintProvider` (`src/hints/provider.ts`) so they can be swapped.
-- **Model:** Haiku 5.5 by default, at low effort: about 1.5 s and $0.0002 a lookup. Sonnet
-  5.5 can be picked on the home page: about 2.4 s and $0.005, with slightly richer hints.
+- **Model:** Haiku 5.5 by default, at low effort: about 1.2 s and $0.0004 a lookup, 19-20 of
+  24 test sentences right. Sonnet 5.5 can be picked in settings: about 2.6 s and $0.007,
+  23 of 24 right; it is clearly better at the grammar of compound tenses.
+- **Stored data** has a version (`migrateStorage` in `src/shared/storage.ts`). Version 2
+  dropped the version 1 test lookups.
 - **Store the dictionary form** with the form seen. **Record verb details on every verb
   lookup**: they cannot be added back later.
 - **"Learned" is measured by hint depth** for now (`src/shared/words.ts`). Keep the raw
   records, so a better model can be built later.
+- **Sites:** the extension has no access to web pages by default. The user turns a site
+  on from the toolbar popup, which requests that site as an optional host permission;
+  the background registers the content script for the granted sites only
+  (`src/shared/sites.ts`, `syncContentScripts`) and refuses lookups from other pages.
+- **Lookups start on a click:** selecting text shows a small **?** button; nothing is
+  sent until it is clicked.
 - **Phrases:** a selection of up to 8 words is looked up as a phrase. A fixed expression
   is stored under its dictionary form (echamos de menos -> echar de menos) with part of
   speech `phrase`, and keeps the verb details of the form seen. A single word is always
@@ -57,7 +81,8 @@ The meaning must fit the sentence, not just be the most common meaning.
 static/            manifest.json, home.html, home.css (copied into dist/)
 src/background.ts  messages, provider choice, spending guard, storage writes
 src/content.ts     selection -> popup with step-by-step hints (closed shadow DOM)
-src/home/home.ts   home page: spending, weekly totals, word list, settings
+src/home/home.ts   home page: spending, weekly totals, word list, sites, settings
+src/popup/         toolbar popup: turn Reader on or off for the current site
 src/hints/         HintProvider interface; prompt.ts (prompt, schema, reply check);
                    claude.ts (the Claude provider)
 src/shared/        types, budget, storage, word list, text helpers, ext shim

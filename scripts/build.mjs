@@ -13,6 +13,7 @@ const options = {
     background: "src/background.ts",
     content: "src/content.ts",
     home: "src/home/home.ts",
+    popup: "src/popup/popup.ts",
   },
   outdir: "dist",
   bundle: true,

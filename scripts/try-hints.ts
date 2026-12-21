@@ -8,13 +8,16 @@ import { readFile } from "node:fs/promises";
 import { claudeProvider, type ClaudeModel, type Effort } from "../src/hints/claude.ts";
 import { costUsd } from "../src/shared/budget.ts";
 import type { HintResult, VerbDetails } from "../src/shared/types.ts";
+import { grammarLine, LANGUAGES, type LangCode } from "../src/shared/languages.ts";
 
 interface Case {
+  language: LangCode;
   sentence: string;
   word: string;
   why: string;
   lemma: string;
   partOfSpeech: string;
+  gender: string | null;
   verb: VerbDetails | null;
 }
 
@@ -56,6 +59,7 @@ function checks(c: Case, r: HintResult): string[] {
   }
   if (fold(r.lemma) !== fold(c.lemma)) failed.push(`lemma ${r.lemma}, expected ${c.lemma}`);
   if (r.partOfSpeech !== c.partOfSpeech) failed.push(`part of speech ${r.partOfSpeech}, expected ${c.partOfSpeech}`);
+  if ((r.gender ?? null) !== (c.gender ?? null)) failed.push(`gender ${r.gender}, expected ${c.gender}`);
   const got = JSON.stringify(r.verb);
   const want = JSON.stringify(c.verb);
   if (got !== want) failed.push(`verb ${got}, expected ${want}`);
@@ -79,7 +83,7 @@ for (const model of models) {
         paragraph: c.sentence,
         pageTitle: "",
         heading: "",
-        language: "es",
+        language: c.language,
         level: "B1",
       });
       const ms = performance.now() - started;
@@ -89,12 +93,12 @@ for (const model of models) {
       maxInput = Math.max(maxInput, usage?.inputTokens ?? 0);
       const failed = checks(c, result);
       if (!failed.length) passed++;
-      console.log(`\n${c.word}  (${c.why})`);
+      console.log(`\n[${c.language}] ${c.word}  (${c.why})`);
       console.log(`  ${c.sentence}`);
       console.log(`  1: ${result.hint1}`);
       console.log(`  2: ${result.hint2.join(", ")}`);
       console.log(`  3: ${result.hint3}`);
-      console.log(`  ${result.lemma}, ${result.partOfSpeech}${result.verb ? ", " + JSON.stringify(result.verb) : ""}`);
+      console.log(`  ${grammarLine(LANGUAGES[c.language], result)}`);
       console.log(
         `  ${(ms / 1000).toFixed(1)} s, ${usage?.inputTokens} in / ${usage?.outputTokens} out, $${usd.toFixed(5)}`,
       );

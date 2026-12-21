@@ -5,6 +5,17 @@ import { ext } from "./shared/ext.ts";
 import type { LookupReply, Request } from "./shared/messages.ts";
 import type { HintDepth, HintResult, LookupRequest } from "./shared/types.ts";
 import { cleanSelection, MAX_CONTEXT_LINE_CHARS, oneLine, sentenceAround } from "./shared/text.ts";
+import {
+  chooseLanguage,
+  grammarLine,
+  isLangCode,
+  LANGUAGE_CODES,
+  LANGUAGES,
+  type Detection,
+  type LangCode,
+  type Language,
+} from "./shared/languages.ts";
+import { getSettings } from "./shared/storage.ts";
 
 /** The one element we add to the page: holds either the button or the popup. */
 let host: HTMLElement | null = null;
@@ -70,11 +81,11 @@ function readSelection(): { req: LookupRequest; rect: DOMRect } | null {
   return {
     req: {
       word,
-      sentence: sentenceAround(text, offset, "es"),
+      sentence: sentenceAround(text, offset, document.documentElement.lang || "es"),
       paragraph: oneLine(text, 2000),
       pageTitle,
       heading: heading === pageTitle ? "" : heading,
-      language: "es", // Spanish only for the MVP
+      language: "", // detected when the ? button is clicked
       level: "", // filled in by the background from settings
     },
     rect: range.getBoundingClientRect(),
@@ -86,7 +97,8 @@ const STYLE = `
   .box { position: fixed; z-index: 2147483647; max-width: 340px; padding: 10px 12px;
     font: 14px/1.45 system-ui, sans-serif; color: #1a1a1a; background: #fff;
     border: 1px solid #ccc; border-radius: 8px; box-shadow: 0 4px 16px rgba(0,0,0,.15); }
-  .word { font-weight: 600; margin-bottom: 6px; }
+  .word { font-weight: 600; margin-bottom: 2px; }
+  .grammar { font-size: 12px; color: #555; margin-bottom: 8px; }
   .hint { margin: 2px 0 6px; }
   .label { font-size: 11px; color: #666; text-transform: uppercase; letter-spacing: .04em; }
   .note { font-size: 12px; color: #8a5a00; margin-top: 6px; }
@@ -122,15 +134,20 @@ function showPopup(rect: DOMRect, word: string): HTMLElement {
   return body;
 }
 
-function renderHints(body: HTMLElement, id: string | null, result: HintResult, notes: string[]) {
+function renderHints(body: HTMLElement, lang: Language, id: string | null, result: HintResult, notes: string[]) {
+  const ui = lang.ui;
   let depth: HintDepth = 1;
   const draw = () => {
-    body.replaceChildren(el("div", "label", "Pista"), el("div", "hint", result.hint1));
-    if (depth >= 2) body.append(el("div", "label", "Sinónimos"), el("div", "hint", result.hint2.join(", ")));
-    if (depth >= 3) body.append(el("div", "label", "English"), el("div", "hint", result.hint3));
+    body.replaceChildren(
+      el("div", "grammar", grammarLine(lang, result)),
+      el("div", "label", ui.hint),
+      el("div", "hint", result.hint1),
+    );
+    if (depth >= 2) body.append(el("div", "label", ui.synonyms), el("div", "hint", result.hint2.join(", ")));
+    if (depth >= 3) body.append(el("div", "label", ui.english), el("div", "hint", result.hint3));
     for (const n of notes) body.append(el("div", "note", n));
     if (depth < 3) {
-      const more = el("button", "", "Más");
+      const more = el("button", "", ui.more);
       more.addEventListener("click", (ev) => {
         ev.stopPropagation();
         depth = (depth + 1) as HintDepth;
@@ -143,6 +160,28 @@ function renderHints(body: HTMLElement, id: string | null, result: HintResult, n
     }
   };
   draw();
+}
+
+/** The language of the selected text: the browser's own detector on the
+ *  paragraph, with the page's lang attribute as fallback. */
+async function detectLanguage(text: string): Promise<string | null> {
+  let detected: Detection | null = null;
+  try {
+    detected = (await ext.i18n.detectLanguage(text)) as Detection;
+  } catch {
+    // Detection unavailable: fall back to the page's language.
+  }
+  return chooseLanguage(detected, document.documentElement.lang || null);
+}
+
+/** English name of a language code, for the "not one of your languages" note. */
+function languageName(code: string | null): string {
+  if (!code) return "an unknown language";
+  try {
+    return new Intl.DisplayNames(["en"], { type: "language" }).of(code) ?? code;
+  } catch {
+    return code;
+  }
 }
 
 function errorText(reply: Exclude<LookupReply, { ok: true }>): string {
@@ -178,14 +217,38 @@ function showButton(found: Found) {
   root.append(btn);
 }
 
-/** Sends the lookup and shows the hints. Runs only after a click on the button. */
-async function lookUp(found: Found) {
+/** Sends the lookup and shows the hints. Runs only after a click on the button.
+ *  `forced` is set when the user corrected the detected language. */
+async function lookUp(found: Found, forced?: LangCode) {
   const body = showPopup(found.rect, found.req.word);
   let reply: LookupReply;
+  let lang: Language | null = null;
   try {
+    const settings = await getSettings();
+    const mine = LANGUAGE_CODES.filter((c) => settings.languages[c]);
+    const detected = forced ?? (await detectLanguage(found.req.paragraph || found.req.sentence));
+    if (!isLangCode(detected) || !mine.includes(detected)) {
+      // Not a language the user is learning: send nothing, offer a correction.
+      body.replaceChildren(
+        el("div", "note", `This text looks like ${languageName(detected)}. Reader is set up for:`),
+      );
+      const row = el("div", "row", "");
+      for (const code of mine) {
+        const b = el("button", "", LANGUAGES[code].name);
+        b.addEventListener("click", (ev) => {
+          ev.stopPropagation();
+          void lookUp(found, code);
+        });
+        row.append(b);
+      }
+      body.append(row);
+      return;
+    }
+    lang = LANGUAGES[detected];
+    body.closest(".box")?.setAttribute("lang", lang.code);
     reply = await ext.runtime.sendMessage({
       type: "lookup",
-      request: found.req,
+      request: { ...found.req, language: lang.code },
       url: location.href,
     } satisfies Request);
   } catch (err) {
@@ -197,39 +260,49 @@ async function lookUp(found: Found) {
       : { ok: false, error: "failed", message: String(err) };
   }
   if (!body.isConnected) return; // popup was closed meanwhile
-  if (!reply.ok) {
-    body.replaceChildren(el("div", "err", errorText(reply)));
+  if (!reply.ok || !lang) {
+    body.replaceChildren(el("div", "err", reply.ok ? "Could not get hints." : errorText(reply)));
     return;
   }
   const notes: string[] = [];
   if (reply.budgetWarning) notes.push("Over 80% of your spending limit is used.");
-  renderHints(body, reply.id, reply.result, notes);
+  renderHints(body, lang, reply.id, reply.result, notes);
 }
 
-document.addEventListener("mouseup", (ev) => {
-  if (host && ev.composedPath().includes(host)) return;
-  // Let the selection settle (double-click selects on mouseup).
-  setTimeout(() => {
-    const found = readSelection();
-    if (found) showButton(found);
-  }, 10);
-});
+/** Hooks into the page. The background may start this script again in a page
+ *  where it already runs (when a site is turned on); only the first start counts. */
+function start() {
+  document.addEventListener("mouseup", (ev) => {
+    if (host && ev.composedPath().includes(host)) return;
+    // Let the selection settle (double-click selects on mouseup).
+    setTimeout(() => {
+      const found = readSelection();
+      if (found) showButton(found);
+    }, 10);
+  });
 
-document.addEventListener("mousedown", (ev) => {
-  if (host && !ev.composedPath().includes(host)) closePopup();
-});
-document.addEventListener("keydown", (ev) => {
-  if (ev.key === "Escape") closePopup();
-});
-// The button belongs to a selection: it goes when the selection goes, or when
-// the page scrolls away from it. The popup stays until closed.
-document.addEventListener("selectionchange", () => {
-  if (mode === "button" && window.getSelection()?.isCollapsed !== false) closePopup();
-});
-window.addEventListener(
-  "scroll",
-  () => {
-    if (mode === "button") closePopup();
-  },
-  { capture: true, passive: true },
-);
+  document.addEventListener("mousedown", (ev) => {
+    if (host && !ev.composedPath().includes(host)) closePopup();
+  });
+  document.addEventListener("keydown", (ev) => {
+    if (ev.key === "Escape") closePopup();
+  });
+  // The button belongs to a selection: it goes when the selection goes, or when
+  // the page scrolls away from it. The popup stays until closed.
+  document.addEventListener("selectionchange", () => {
+    if (mode === "button" && window.getSelection()?.isCollapsed !== false) closePopup();
+  });
+  window.addEventListener(
+    "scroll",
+    () => {
+      if (mode === "button") closePopup();
+    },
+    { capture: true, passive: true },
+  );
+}
+
+const flag = globalThis as { llrReaderStarted?: boolean };
+if (!flag.llrReaderStarted) {
+  flag.llrReaderStarted = true;
+  start();
+}

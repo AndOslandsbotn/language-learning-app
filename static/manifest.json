@@ -4,7 +4,9 @@
   "version": "0.1.0",
   "description": "Select a word or phrase you don't know while reading Spanish and get hints in three steps.",
   "permissions": [
-    "storage"
+    "storage",
+    "scripting",
+    "activeTab"
   ],
   "host_permissions": [
     "https://api.anthropic.com/*"
@@ -15,20 +17,9 @@
       "background.js"
     ]
   },
-  "content_scripts": [
-    {
-      "matches": [
-        "http://*/*",
-        "https://*/*"
-      ],
-      "js": [
-        "content.js"
-      ],
-      "run_at": "document_idle"
-    }
-  ],
   "action": {
-    "default_title": "Open the Reader home page"
+    "default_title": "Reader: turn it on or off for this site",
+    "default_popup": "popup.html"
   },
   "browser_specific_settings": {
     "gecko": {
@@ -40,5 +31,8 @@
         ]
       }
     }
-  }
+  },
+  "optional_host_permissions": [
+    "*://*/*"
+  ]
 }

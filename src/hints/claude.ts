@@ -4,13 +4,14 @@ import Anthropic from "@anthropic-ai/sdk";
 import { jsonSchemaOutputFormat } from "@anthropic-ai/sdk/helpers/json-schema";
 import type { Usage } from "../shared/budget.ts";
 import { HintError, type HintProvider } from "./provider.ts";
-import { buildUserMessage, HINT_SCHEMA, SYSTEM_PROMPT, toHintResult } from "./prompt.ts";
+import { buildSystemPrompt, buildUserMessage, hintSchema, toHintResult } from "./prompt.ts";
+import { isLangCode, LANGUAGES } from "../shared/languages.ts";
 
 /** Room for the JSON reply (about 200-400 tokens) plus any thinking. */
 const MAX_OUTPUT_TOKENS = 2048;
 /** System prompt plus the schema the API adds, rounded up. Measured with
- *  scripts/try-hints.ts: about 2,200 input tokens for a one-sentence lookup. */
-const FIXED_PROMPT_TOKENS = 2400;
+ *  scripts/try-hints.ts: about 2,900 input tokens for a one-sentence lookup. */
+const FIXED_PROMPT_TOKENS = 3100;
 
 export type ClaudeModel = "claude-haiku-5-5" | "claude-sonnet-5-5";
 
@@ -66,14 +67,16 @@ export function claudeProvider(apiKey: string, model: ClaudeModel, effort: Effor
     fixedPromptTokens: FIXED_PROMPT_TOKENS,
     placeholder: false,
     async getHints(req) {
+      if (!isLangCode(req.language)) throw new HintError("failed", `Language "${req.language}" is not supported.`);
+      const lang = LANGUAGES[req.language];
       let response;
       try {
         response = await client.messages.parse({
           model,
           max_tokens: MAX_OUTPUT_TOKENS,
           // Hints are short and must come fast: little thinking is needed.
-          output_config: { effort, format: jsonSchemaOutputFormat(HINT_SCHEMA) },
-          system: SYSTEM_PROMPT,
+          output_config: { effort, format: jsonSchemaOutputFormat(hintSchema(lang)) },
+          system: buildSystemPrompt(lang),
           messages: [{ role: "user", content: buildUserMessage(req) }],
         });
       } catch (err) {
@@ -87,7 +90,7 @@ export function claudeProvider(apiKey: string, model: ClaudeModel, effort: Effor
         throw new HintError("failed", "The reply was cut off. Try again.", usage);
       }
       try {
-        return { result: toHintResult(response.parsed_output), usage };
+        return { result: toHintResult(response.parsed_output, lang), usage };
       } catch (err) {
         throw new HintError("failed", err instanceof Error ? err.message : String(err), usage);
       }
