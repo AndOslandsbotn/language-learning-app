@@ -52,6 +52,8 @@ export interface SyncStatus {
   /** Must be allowed in Supabase: Authentication -> URL Configuration -> Redirect URLs. */
   redirectUrl: string;
   email: string | null;
+  /** First name from Google, for the greeting. */
+  firstName: string | null;
   lastSync: string | null;
   lastError: string | null;
   /** Changes on this device not yet sent. */
@@ -62,9 +64,12 @@ export async function syncStatus(): Promise<SyncStatus> {
   const state = await getState();
   const pending = (await getDirty()).length;
   const base = { redirectUrl: redirectUrl(), pending };
-  if (!syncConfigured()) return { ...base, configured: false, email: null, lastSync: null, lastError: null };
+  if (!syncConfigured()) return { ...base, configured: false, email: null, firstName: null, lastSync: null, lastError: null };
   const { data } = await db().auth.getSession();
-  return { ...base, configured: true, email: data.session?.user.email ?? null, ...state };
+  const user = data.session?.user;
+  const name: unknown = user?.user_metadata.full_name ?? user?.user_metadata.name;
+  const firstName = typeof name === "string" ? (name.trim().split(/\s+/)[0] ?? null) : null;
+  return { ...base, configured: true, email: user?.email ?? null, firstName: firstName || null, ...state };
 }
 
 /** Where Google's sign-in window returns to: a URL only this extension receives.
@@ -100,7 +105,9 @@ export async function signInWithGoogle(): Promise<void> {
 
 async function afterSignIn(): Promise<void> {
   // First sign-in on this device: send everything it has, and fetch everything.
-  // Settings wait for the first pull: an account's settings win over a new device's.
+  // Settings wait for the first pull: an account's settings win over a new device's,
+  // also when they were changed here before signing in (to enter the API key, say).
+  await clearDirty(["settings:settings"]);
   await markDirty(allKeys(await getSyncedData()).filter((k) => k !== "settings:settings"));
   await setState({ cursor: null, lastError: null });
   void syncNow();
@@ -138,16 +145,27 @@ async function runSync(): Promise<void> {
   if (!user) return;
   try {
     // 1. Push: changed records, in batches.
-    const dirty = await getDirty();
+    // Bulk-known words go last and by themselves: a database set up before they
+    // existed refuses them, and that must not hold back everything else.
+    const all = await getDirty();
+    const isKnown = (k: string) => k.startsWith("known:");
+    const batches: string[][] = [];
+    for (const group of [all.filter((k) => !isKnown(k)), all.filter(isKnown)]) {
+      for (let i = 0; i < group.length; i += 500) batches.push(group.slice(i, i + 500));
+    }
+    let refused: string | null = null;
     const local = await getSyncedData();
-    for (let i = 0; i < dirty.length; i += 500) {
-      const keys = dirty.slice(i, i + 500);
+    for (const keys of batches) {
       const rows = keys
         .map((k) => rowFor(local, k))
         .filter((r): r is SyncRow => r !== null)
         .map((r) => ({ user_id: user.id, kind: r.kind, id: r.id, data: r.data, deleted: r.deleted }));
       if (rows.length) {
         const { error } = await db().from("records").upsert(rows, { onConflict: "user_id,kind,id" });
+        if (error?.code === "23514" && isKnown(keys[0]!)) {
+          refused = "The database doesn't accept known words yet. Run supabase/schema.sql in Supabase again.";
+          break;
+        }
         if (error) throw new Error(error.message);
       }
       await clearDirty(keys);
@@ -172,7 +190,7 @@ async function runSync(): Promise<void> {
       if (page.length < PAGE) break;
     }
     if (rows.length) await mergeRemote(rows);
-    await setState({ cursor: newestTime(rows, state.cursor), lastSync: new Date().toISOString(), lastError: null });
+    await setState({ cursor: newestTime(rows, state.cursor), lastSync: new Date().toISOString(), lastError: refused });
     // A new account has no settings yet: this device's become the account's.
     if (!since && !rows.some((r) => r.kind === "settings")) await markDirty(["settings:settings"]);
   } catch (err) {

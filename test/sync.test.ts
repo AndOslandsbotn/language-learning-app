@@ -22,6 +22,7 @@ const flag = { id: "f1", at: "2026-12-21T10:00:00.000Z" } as FlagRecord;
 const base = (): LocalData => ({
   lookups: [lookup("a", "2026-12-21T10:00:00.000Z")],
   flags: [flag],
+  known: [{ id: "k1", at: "2026-12-21T10:00:00.000Z", language: "es", forms: ["casa", "sol"] }],
   verbTables: { "es:vencer": { infinitive: "vencer" } as never },
   spend: { s1: { usd: 0.01, at: "2026-12-21T10:00:00.000Z" } },
   settings: {
@@ -29,6 +30,9 @@ const base = (): LocalData => ({
     model: "claude-haiku-5-5",
     languages: { es: { level: "B1" } },
     limitUsd: 10,
+    profile: { name: "Ana", avatar: "owl" },
+    highlight: true,
+    newWords: true,
   },
 });
 
@@ -39,13 +43,13 @@ test("splitKey keeps colons in the id", () => {
 });
 
 test("allKeys lists every record and the settings", () => {
-  assert.deepEqual(allKeys(base()), ["lookup:a", "flag:f1", "verb:es:vencer", "spend:s1", "settings:settings"]);
+  assert.deepEqual(allKeys(base()), ["lookup:a", "flag:f1", "known:k1", "verb:es:vencer", "spend:s1", "settings:settings"]);
 });
 
 test("the API key never leaves the device", () => {
   const row = rowFor(base(), "settings:settings")!;
   assert.equal(JSON.stringify(row).includes("sk-ant"), false);
-  assert.deepEqual(row.data, { model: "claude-haiku-5-5", languages: { es: { level: "B1" } }, limitUsd: 10 });
+  assert.deepEqual(row.data, { model: "claude-haiku-5-5", languages: { es: { level: "B1" } }, limitUsd: 10, profile: { name: "Ana", avatar: "owl" } });
 });
 
 test("a deleted flag is sent as deleted; a missing lookup is not sent", () => {
@@ -92,6 +96,23 @@ test("synced settings keep this device's API key and ignore bad values", () => {
   assert.equal(out.limitUsd, 10);
   // Settings changed here and not yet sent win over the server's.
   assert.equal(applyRows(base(), [row], new Set(["settings:settings"])).settings.model, "claude-haiku-5-5");
+});
+
+test("bulk-known words add up between devices, and undoing drops them everywhere", () => {
+  const data = { id: "k2", at: "2026-12-20T10:00:00.000Z", language: "fr", forms: ["maison", 7] };
+  const added = applyRows(base(), [{ kind: "known", id: "k2", data, deleted: false }]);
+  assert.deepEqual(added.known.map((b) => b.forms), [["maison"], ["casa", "sol"]]);
+  const gone: SyncRow = { kind: "known", id: "k1", data: null, deleted: true };
+  assert.equal(applyRows(base(), [gone]).known.length, 0);
+  assert.deepEqual(rowFor({ ...base(), known: [] }, "known:k1"), gone);
+});
+
+test("the profile syncs; a missing or unknown one keeps this device's", () => {
+  const row = (profile: unknown): SyncRow => ({ kind: "settings", id: "settings", data: { profile }, deleted: false });
+  const after = (profile: unknown) => applyRows(base(), [row(profile)]).settings.profile;
+  assert.deepEqual(after({ name: "Bo", avatar: "crow" }), { name: "Bo", avatar: "crow" });
+  assert.deepEqual(after(undefined), { name: "Ana", avatar: "owl" });
+  assert.deepEqual(after({ name: "Bo", avatar: "dragon" }), { name: "Ana", avatar: "owl" });
 });
 
 test("malformed rows are ignored", () => {

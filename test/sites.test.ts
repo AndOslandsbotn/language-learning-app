@@ -26,7 +26,7 @@ test("only patterns made per site count as turned-on sites", () => {
   assert.deepEqual(sitesFromOrigins(origins), ["bbc.com", "elpais.com"]);
 });
 
-test("the content script runs on every granted page origin, never the API's", () => {
-  const origins = ["https://api.anthropic.com/*", "*://*.elpais.com/*", "https://example.org/*"];
+test("the content script runs on every granted page origin, never the APIs'", () => {
+  const origins = ["https://api.anthropic.com/*", "https://*.supabase.co/*", "*://*.elpais.com/*", "https://example.org/*"];
   assert.deepEqual(pageOrigins(origins), ["*://*.elpais.com/*", "https://example.org/*"]);
 });

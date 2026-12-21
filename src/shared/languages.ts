@@ -3,7 +3,7 @@
 // prompt needs. Claude answers with short codes from these tables; the app looks
 // up the names, so they are always written the same way.
 import type { FlagReason, Gender, HintResult, PartOfSpeech, VerbDetails } from "./types.ts";
-import type { WordStatus } from "./words.ts";
+import type { WordGroup, WordStatus } from "./words.ts";
 
 export const LANGUAGE_CODES = ["es", "fr"] as const;
 export type LangCode = (typeof LANGUAGE_CODES)[number];
@@ -50,11 +50,25 @@ export interface UiText {
     cancel: string;
     saved: string;
   };
+  /** The buttons on a highlighted word, and the check after "I know it". */
+  marked: { know: string; hints: string; oops: string };
+  /** Marking many words as known at once. */
+  many: { these: (n: number) => string; rest: (n: number) => string; saved: (n: number) => string; undo: string; close: string };
+  /** Flashcards; `clean` is the number known without a hint. */
+  cards: { title: string; next: string; done: (n: number, clean: number) => string };
   thisWeek: string;
   weekSummary: (lookups: number, firstHintOnly: number) => string;
-  words: string;
+  learnedThisWeek: (n: number) => string;
+  vocabulary: (n: number) => string;
+  /** Titles of the two word lists, and of the groups in them. */
+  learningWords: string;
+  knownWords: string;
+  groups: Record<WordGroup, string>;
   noLookups: string;
-  columns: { word: string; type: string; lookups: string; hintsNeeded: string; status: string };
+  noneLearning: string;
+  /** For a verb whose conjugation has to come from Claude, which costs money. */
+  getConjugation: { note: string; button: string };
+  columns: { word: string; lookups: string; hintsNeeded: string; status: string };
   status: Record<WordStatus, string>;
 }
 
@@ -172,14 +186,42 @@ const es: Language = {
       cancel: "Cancelar",
       saved: "Guardado. ¡Gracias!",
     },
+    marked: { know: "La conozco", hints: "Ver pistas", oops: "Ups, no la sabía" },
+    many: {
+      these: (n) => (n === 1 ? "Conozco esta palabra" : `Conozco estas ${n} palabras`),
+      rest: (n) => (n === 1 ? "Conozco la palabra que queda" : `Conozco todas las demás (${n})`),
+      saved: (n) => (n === 1 ? "1 palabra marcada como conocida" : `${n} palabras marcadas como conocidas`),
+      undo: "Deshacer",
+      close: "Cerrar",
+    },
+    cards: {
+      title: "Tarjetas",
+      next: "Siguiente",
+      done: (n, k) => `Has repasado ${n} ${n === 1 ? "tarjeta" : "tarjetas"}, ${k} sin pistas.`,
+    },
     thisWeek: "Esta semana",
     weekSummary: (n, k) =>
       `${n} ${n === 1 ? "consulta" : "consultas"}; ${k} solo ${k === 1 ? "necesitó" : "necesitaron"} la primera pista.`,
-    words: "Palabras",
+    learnedThisWeek: (n) => `${n} ${n === 1 ? "palabra aprendida" : "palabras aprendidas"}.`,
+    vocabulary: (n) => `Conoces ${n} ${n === 1 ? "palabra" : "palabras"} en total.`,
+    learningWords: "Palabras en aprendizaje",
+    knownWords: "Palabras aprendidas",
+    groups: {
+      verb: "Verbos",
+      noun: "Sustantivos",
+      adjective: "Adjetivos",
+      adverb: "Adverbios",
+      phrase: "Expresiones",
+      other: "Otras palabras",
+    },
     noLookups: "Todavía no hay consultas.",
+    noneLearning: "No hay palabras en aprendizaje.",
+    getConjugation: {
+      note: "La conjugación de este verbo no está incluida. Pedírsela a Claude cuesta menos de 0,01 $, una sola vez.",
+      button: "Pedir la conjugación",
+    },
     columns: {
       word: "Palabra",
-      type: "Tipo",
       lookups: "Consultas",
       hintsNeeded: "Pistas necesarias",
       status: "Estado",
@@ -289,14 +331,42 @@ const fr: Language = {
       cancel: "Annuler",
       saved: "Enregistré. Merci !",
     },
+    marked: { know: "Je le connais", hints: "Voir les indices", oops: "Oups, je ne le savais pas" },
+    many: {
+      these: (n) => (n === 1 ? "Je connais ce mot" : `Je connais ces ${n} mots`),
+      rest: (n) => (n === 1 ? "Je connais le mot qui reste" : `Je connais tous les autres (${n})`),
+      saved: (n) => (n === 1 ? "1 mot marqué comme connu" : `${n} mots marqués comme connus`),
+      undo: "Annuler",
+      close: "Fermer",
+    },
+    cards: {
+      title: "Cartes",
+      next: "Suivante",
+      done: (n, k) => `Vous avez révisé ${n} ${n === 1 ? "carte" : "cartes"}, dont ${k} sans indice.`,
+    },
     thisWeek: "Cette semaine",
     weekSummary: (n, k) =>
       `${n} ${n === 1 ? "recherche" : "recherches"} ; ${k} ${k === 1 ? "n'a demandé" : "n'ont demandé"} que le premier indice.`,
-    words: "Mots",
+    learnedThisWeek: (n) => `${n} ${n === 1 ? "mot appris" : "mots appris"}.`,
+    vocabulary: (n) => `Vous connaissez ${n} ${n === 1 ? "mot" : "mots"} au total.`,
+    learningWords: "Mots en cours d'apprentissage",
+    knownWords: "Mots appris",
+    groups: {
+      verb: "Verbes",
+      noun: "Noms",
+      adjective: "Adjectifs",
+      adverb: "Adverbes",
+      phrase: "Expressions",
+      other: "Autres mots",
+    },
     noLookups: "Aucune recherche pour l'instant.",
+    noneLearning: "Aucun mot en cours d'apprentissage.",
+    getConjugation: {
+      note: "La conjugaison de ce verbe n'est pas incluse. La demander à Claude coûte moins de 0,01 $, une seule fois.",
+      button: "Demander la conjugaison",
+    },
     columns: {
       word: "Mot",
-      type: "Type",
       lookups: "Recherches",
       hintsNeeded: "Indices nécessaires",
       status: "Statut",

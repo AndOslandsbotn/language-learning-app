@@ -3,6 +3,7 @@
 // then starts the content script there (see permissions.onAdded).
 import { ext } from "../shared/ext.ts";
 import { patternFor, siteOf } from "../shared/sites.ts";
+import { getSettings, saveSettings } from "../shared/storage.ts";
 
 const $ = <T extends HTMLElement>(id: string) => document.getElementById(id) as T;
 
@@ -52,5 +53,15 @@ $("home").addEventListener("click", () => {
   void ext.tabs.create({ url: ext.runtime.getURL("home.html") });
   window.close();
 });
+
+// Open pages listen for these settings and change at once.
+const highlight = $<HTMLInputElement>("highlight");
+const newWords = $<HTMLInputElement>("new-words");
+void getSettings().then((s) => {
+  highlight.checked = s.highlight;
+  newWords.checked = s.newWords;
+});
+highlight.addEventListener("change", () => void saveSettings({ highlight: highlight.checked }));
+newWords.addEventListener("change", () => void saveSettings({ newWords: newWords.checked }));
 
 void render();

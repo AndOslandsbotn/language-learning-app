@@ -9,26 +9,64 @@
 <body>
   <header class="top">
     <div class="top-inner">
-      <span class="brand">Ainos</span>
+      <a class="brand" href="#home">Ainos</a>
       <nav id="tabs" aria-label="Languages and settings"></nav>
     </div>
   </header>
 
   <main>
+    <!-- The user's own page: shared by all languages, in English. -->
+    <div id="home-view" hidden>
+      <div class="hello">
+        <div id="avatar"></div>
+        <div>
+          <h1 id="greeting"></h1>
+          <p id="week-line"></p>
+          <p id="learned-line"></p>
+          <p id="outfit" class="hint"></p>
+        </div>
+      </div>
+      <details id="profile">
+        <summary>Change name or avatar</summary>
+        <form id="profile-form">
+          <label>Name
+            <input type="text" name="name" maxlength="40" autocomplete="given-name">
+          </label>
+          <fieldset>
+            <legend>Avatar</legend>
+            <div id="avatar-choices"></div>
+          </fieldset>
+          <button type="submit">Save</button> <span id="profile-saved" class="hint" role="status"></span>
+        </form>
+      </details>
+
+      <h2>Your languages</h2>
+      <div id="lang-cards"></div>
+
+      <h2>Words you keep looking up</h2>
+      <section id="sticky"></section>
+    </div>
+
+    <dialog id="cards"></dialog>
+
     <!-- One language: everything here is written in that language. -->
     <div id="lang-view" hidden>
       <h1 id="lang-title"></h1>
       <section>
         <h2 id="week-title"></h2>
         <p id="week-text"></p>
+        <p id="learned-text"></p>
+        <p id="vocabulary-text" class="hint"></p>
       </section>
       <section>
         <h2 id="words-title"></h2>
-        <table>
-          <thead><tr id="word-head"></tr></thead>
-          <tbody id="word-rows"></tbody>
-        </table>
+        <p id="words-none" class="hint"></p>
+        <table id="words-learning" class="words"></table>
       </section>
+      <details id="known-section">
+        <summary id="known-title"></summary>
+        <table id="words-known" class="words"></table>
+      </details>
     </div>
 
     <!-- Settings: shared by all languages, in English. -->

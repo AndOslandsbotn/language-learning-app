@@ -40,6 +40,11 @@ toolbar and choose **Turn on for this site**; Chrome asks to allow it. Then sele
 or a phrase of up to 8 words and click the **?** button next to it. Nothing is sent until
 you click it.
 
+Words you have looked up are marked on the pages you read, and words that are new to you
+get a dotted line. Rest the mouse on one to say you know it (✓) or get hints (?). To mark
+many at once, select a paragraph, or use the button at the end of an article. All of this
+is free and stays in your browser.
+
 The toolbar popup also opens the home page, with your words, your sites and the settings
 (API key, model, your languages and level in each, and spending limit).
 

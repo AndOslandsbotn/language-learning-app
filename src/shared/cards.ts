@@ -1,0 +1,70 @@
+// The hints saved with each lookup, shown again on the home page and as
+// flashcards. Pure functions; the dialog is in src/home/cards.ts.
+import { itemKey, wordKey, type Item } from "./strength.ts";
+import type { HintDepth, HintResult, LookupRecord } from "./types.ts";
+import type { WordEntry } from "./words.ts";
+
+/** One hint of a saved lookup, in the order of the popup. */
+export interface SavedHint {
+  kind: "hint" | "synonyms" | "english";
+  /** What seeing it counts as, on a flashcard. */
+  depth: HintDepth;
+  text: string;
+}
+
+export function hintsOf(r: LookupRecord): SavedHint[] {
+  const all: SavedHint[] = [
+    { kind: "hint", depth: 1, text: r.explanation ?? "" },
+    { kind: "synonyms", depth: 2, text: (r.synonyms ?? []).join(", ") },
+    { kind: "english", depth: 3, text: r.translation ?? "" },
+  ];
+  return all.filter((h) => h.text);
+}
+
+/** The latest of these lookups with an explanation, or else with a translation. */
+export function latestWithHints(records: readonly LookupRecord[]): LookupRecord | null {
+  const latest = (list: LookupRecord[]) => list.reduce<LookupRecord | null>((a, b) => (a && a.at > b.at ? a : b), null);
+  return latest(records.filter((r) => r.explanation)) ?? latest(records.filter((r) => r.translation));
+}
+
+/** The saved lookup to show for a word of the word list. */
+export const savedFor = (word: WordEntry, records: readonly LookupRecord[]): LookupRecord | null =>
+  latestWithHints(records.filter((r) => wordKey(r) === wordKey(word)));
+
+/** A flashcard per item of these words that is not known yet: a verb gives one card
+ *  for each form being learned. Items without saved hints have nothing to show. */
+export function makeDeck(
+  words: readonly WordEntry[],
+  records: readonly LookupRecord[],
+  random: () => number = Math.random,
+): LookupRecord[] {
+  const items: Item[] = words.flatMap((w) => w.items).filter((i) => !i.known);
+  const deck = items
+    .map((i) => latestWithHints(records.filter((r) => itemKey(r) === i.key)))
+    .filter((r) => r !== null);
+  for (let i = deck.length - 1; i > 0; i--) {
+    const j = Math.floor(random() * (i + 1));
+    [deck[i], deck[j]] = [deck[j]!, deck[i]!];
+  }
+  return deck;
+}
+
+/** A sentence cut around the word in it, or null when the word is not there. */
+export function aroundWord(sentence: string, form: string): [string, string, string] | null {
+  const letter = "[\\p{L}\\p{M}]";
+  const source = form.trim().replace(/[.*+?^${}()|[\]\\]/g, "\\$&").replace(/\s+/g, "\\s+");
+  const m = source && new RegExp(`(?<!${letter})${source}(?!${letter})`, "iu").exec(sentence);
+  return m ? [sentence.slice(0, m.index), m[0], sentence.slice(m.index + m[0].length)] : null;
+}
+
+/** Copies hints from the reply cache into lookups made before they were saved with
+ *  the lookup. Returns the lookups that changed. The cache key is
+ *  [model, level, language, word, sentence], see `cacheKey` in src/background.ts. */
+export function fillHints(records: readonly LookupRecord[], cache: Record<string, HintResult>): LookupRecord[] {
+  const byWord = new Map(Object.entries(cache).map(([k, v]) => [k.split("\u0000").slice(2).join("\u0000"), v]));
+  return records.flatMap((r) => {
+    const hit = byWord.get([r.language, r.formSeen.toLowerCase(), r.sentence].join("\u0000"));
+    if (!hit || r.explanation || r.hintsShown === 0 || hit.lemma !== r.lemma) return [];
+    return [{ ...r, explanation: hit.hint1, synonyms: hit.hint2, translation: r.translation ?? hit.hint3 }];
+  });
+}

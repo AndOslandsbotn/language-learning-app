@@ -1,9 +1,11 @@
 import { ext } from "./ext.ts";
 import { DEFAULT_LIMIT_USD } from "./budget.ts";
-import type { FlagRecord, HintDepth, HintResult, LookupRecord } from "./types.ts";
+import { fillHints } from "./cards.ts";
+import type { FlagRecord, HintDepth, HintResult, KnownBatch, LookupRecord } from "./types.ts";
 import type { LangCode } from "./languages.ts";
 import type { PackedTable } from "./conjugate.ts";
 import { applyRows, type LocalData, type SyncRow } from "./sync.ts";
+import type { AvatarId } from "./avatar.ts";
 
 // Writes in one context (the background, mostly) run one at a time, so a sync
 // merging server data can never drop a lookup saved at the same moment.
@@ -19,6 +21,12 @@ export interface LanguageProfile {
   level: string;
 }
 
+export interface Profile {
+  /** The name on the home page; empty means the first name from Google. */
+  name: string;
+  avatar: AvatarId;
+}
+
 export interface Settings {
   /** Anthropic API key. Stored only in this browser's extension storage. */
   apiKey: string;
@@ -26,6 +34,11 @@ export interface Settings {
   /** The languages the user is learning; lookups in other languages are refused. */
   languages: Partial<Record<LangCode, LanguageProfile>>;
   limitUsd: number;
+  profile: Profile;
+  /** Mark the user's words on pages. Per device: not synced. */
+  highlight: boolean;
+  /** Also mark words that are new to the user. Per device: not synced. */
+  newWords: boolean;
 }
 
 export const DEFAULT_SETTINGS: Settings = {
@@ -33,11 +46,15 @@ export const DEFAULT_SETTINGS: Settings = {
   model: "claude-haiku-5-5",
   languages: { es: { level: "B1" }, fr: { level: "B1" } },
   limitUsd: DEFAULT_LIMIT_USD,
+  profile: { name: "", avatar: "fox" },
+  highlight: true,
+  newWords: true,
 };
 
 /** Version of the stored data. 2: lookups per language, verb forms as codes,
- *  a level per language. 3: spending kept as separate records, so it can sync. */
-const DATA_VERSION = 3;
+ *  a level per language. 3: spending kept as separate records, so it can sync.
+ *  4: hints 1 and 2 kept with each lookup. */
+const DATA_VERSION = 4;
 
 /** Brings stored data up to DATA_VERSION. Version 1 lookups and cached hints are
  *  dropped (they used the old verb format and were all marked Spanish); the
@@ -54,9 +71,18 @@ export async function migrateStorage(): Promise<void> {
     const { spentUsd } = (await ext.storage.local.get("spentUsd")) as { spentUsd?: number };
     const spend: Record<string, SpendRecord> = {};
     if (spentUsd) spend[crypto.randomUUID()] = { usd: spentUsd, at: new Date().toISOString() };
-    await ext.storage.local.set({ spend, dataVersion: DATA_VERSION });
+    await ext.storage.local.set({ spend, dataVersion: 3 });
     await ext.storage.local.remove("spentUsd");
     await markDirty(Object.keys(spend).map((id) => `spend:${id}`));
+  }
+  if (version >= 2) {
+    // 3 -> 4: the hints of earlier lookups are still in the reply cache.
+    await locked(async () => {
+      const lookups = await getLookups();
+      const filled = new Map(fillHints(lookups, await getHintCache()).map((l) => [l.id, l]));
+      await ext.storage.local.set({ lookups: lookups.map((l) => filled.get(l.id) ?? l), dataVersion: DATA_VERSION });
+      await addDirty([...filled.keys()].map((id) => `lookup:${id}`));
+    });
     return;
   }
   const next: Partial<Settings> = {};
@@ -91,6 +117,8 @@ interface Stored {
   verbTables: Record<string, PackedTable>;
   /** Hints the user flagged as bad, oldest first. */
   flags: FlagRecord[];
+  /** Words marked as known in bulk, oldest first. */
+  known: KnownBatch[];
 }
 
 export async function getSettings(): Promise<Settings> {
@@ -104,8 +132,8 @@ export function saveSettings(patch: Partial<Settings>): Promise<Settings> {
   return locked(async () => {
     const next = { ...(await getSettings()), ...patch };
     await ext.storage.local.set({ settings: next });
-    // Everything but the API key syncs; the key stays on this device.
-    if (Object.keys(patch).some((k) => k !== "apiKey")) await addDirty(["settings:settings"]);
+    // The API key and the highlight switches stay on this device; the rest syncs.
+    if (Object.keys(patch).some((k) => !["apiKey", "highlight", "newWords"].includes(k))) await addDirty(["settings:settings"]);
     return next;
   });
 }
@@ -140,10 +168,11 @@ export function clearDirty(keys: DirtyKey[]): Promise<void> {
 
 /** The synced part of this device's data. */
 export async function getSyncedData(): Promise<LocalData> {
-  const got = (await ext.storage.local.get(["lookups", "flags", "verbTables", "spend"])) as Partial<Stored>;
+  const got = (await ext.storage.local.get(["lookups", "flags", "known", "verbTables", "spend"])) as Partial<Stored>;
   return {
     lookups: got.lookups ?? [],
     flags: got.flags ?? [],
+    known: got.known ?? [],
     verbTables: got.verbTables ?? {},
     spend: got.spend ?? {},
     settings: await getSettings(),
@@ -232,6 +261,26 @@ export function saveVerb(language: string, lemma: string, table: PackedTable): P
     verbTables[`${language}:${lemma}`] = table;
     await ext.storage.local.set({ verbTables });
     await addDirty([`verb:${language}:${lemma}`]);
+  });
+}
+
+export async function getKnown(): Promise<KnownBatch[]> {
+  const { known } = (await ext.storage.local.get("known")) as Partial<Stored>;
+  return known ?? [];
+}
+
+export function addKnown(batches: KnownBatch[]): Promise<void> {
+  return locked(async () => {
+    await ext.storage.local.set({ known: [...(await getKnown()), ...batches] });
+    await addDirty(batches.map((b) => `known:${b.id}`));
+  });
+}
+
+/** Undoes bulk marking. Sent as deleted, so other devices drop it too. */
+export function deleteKnown(ids: string[]): Promise<void> {
+  return locked(async () => {
+    await ext.storage.local.set({ known: (await getKnown()).filter((b) => !ids.includes(b.id)) });
+    await addDirty(ids.map((id) => `known:${id}`));
   });
 }
 

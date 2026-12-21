@@ -5,14 +5,16 @@
 // - lookups, flags, saved verbs and spending are separate records with their own
 //   ids, so devices never overwrite each other: every record from every device is kept;
 // - a lookup's hint depth only goes up: the deepest hint shown anywhere wins;
-// - a deleted flag is sent as deleted, so other devices drop it too;
+// - words marked as known in bulk are one record per click, so devices add up;
+// - a deleted flag, or bulk marking undone, is sent as deleted, so other devices drop it too;
 // - settings: the last device to change them wins. The API key never syncs.
 import type { PackedTable } from "./conjugate.ts";
 import type { Settings, SpendRecord } from "./storage.ts";
-import type { FlagRecord, HintDepth, LookupRecord } from "./types.ts";
+import { isAvatarId } from "./avatar.ts";
+import type { FlagRecord, HintDepth, KnownBatch, LookupRecord } from "./types.ts";
 
-export type SyncKind = "lookup" | "flag" | "verb" | "spend" | "settings";
-export const SYNC_KINDS: readonly SyncKind[] = ["lookup", "flag", "verb", "spend", "settings"];
+export type SyncKind = "lookup" | "flag" | "verb" | "spend" | "settings" | "known";
+export const SYNC_KINDS: readonly SyncKind[] = ["lookup", "flag", "verb", "spend", "settings", "known"];
 
 /** A row of the server's records table (supabase/schema.sql). */
 export interface SyncRow {
@@ -27,13 +29,14 @@ export interface SyncRow {
 export interface LocalData {
   lookups: LookupRecord[];
   flags: FlagRecord[];
+  known: KnownBatch[];
   verbTables: Record<string, PackedTable>;
   spend: Record<string, SpendRecord>;
   settings: Settings;
 }
 
 /** The settings that sync: all but the API key. */
-type SyncedSettings = Pick<Settings, "model" | "languages" | "limitUsd">;
+type SyncedSettings = Pick<Settings, "model" | "languages" | "limitUsd" | "profile">;
 
 export function splitKey(key: string): { kind: SyncKind; id: string } | null {
   const i = key.indexOf(":");
@@ -46,6 +49,7 @@ export function allKeys(local: LocalData): string[] {
   return [
     ...local.lookups.map((l) => `lookup:${l.id}`),
     ...local.flags.map((f) => `flag:${f.id}`),
+    ...local.known.map((b) => `known:${b.id}`),
     ...Object.keys(local.verbTables).map((id) => `verb:${id}`),
     ...Object.keys(local.spend).map((id) => `spend:${id}`),
     "settings:settings",
@@ -53,7 +57,7 @@ export function allKeys(local: LocalData): string[] {
 }
 
 /** The row to send for a changed record. A record no longer on this device is
- *  sent as deleted (only flags can be deleted). */
+ *  sent as deleted (only flags and bulk-known words can be deleted). */
 export function rowFor(local: LocalData, key: string): SyncRow | null {
   const k = splitKey(key);
   if (!k) return null;
@@ -67,6 +71,10 @@ export function rowFor(local: LocalData, key: string): SyncRow | null {
       const f = local.flags.find((x) => x.id === k.id);
       return f ? { ...k, data: f, deleted: false } : gone;
     }
+    case "known": {
+      const b = local.known.find((x) => x.id === k.id);
+      return b ? { ...k, data: b, deleted: false } : gone;
+    }
     case "verb": {
       const v = local.verbTables[k.id];
       return v ? { ...k, data: v, deleted: false } : null;
@@ -76,15 +84,18 @@ export function rowFor(local: LocalData, key: string): SyncRow | null {
       return s ? { ...k, data: s, deleted: false } : null;
     }
     case "settings": {
-      const { model, languages, limitUsd } = local.settings;
-      const data: SyncedSettings = { model, languages, limitUsd };
+      const { model, languages, limitUsd, profile } = local.settings;
+      const data: SyncedSettings = { model, languages, limitUsd, profile };
       return { ...k, data, deleted: false };
     }
   }
 }
 
+/** Longest name shown on the home page. */
+export const NAME_MAX = 40;
+
 const isObj = (v: unknown): v is Record<string, unknown> => typeof v === "object" && v !== null;
-const depthOf = (v: unknown): HintDepth => (v === 2 || v === 3 ? v : 1);
+const depthOf = (v: unknown): HintDepth => (v === 0 || v === 2 || v === 3 ? v : 1);
 
 /** Applies rows from the server to this device's data. Records changed here
  *  and not yet sent (`pending`) keep their local version, except that a
@@ -92,6 +103,7 @@ const depthOf = (v: unknown): HintDepth => (v === 2 || v === 3 ? v : 1);
 export function applyRows(local: LocalData, rows: SyncRow[], pending: ReadonlySet<string> = new Set()): LocalData {
   const lookups = new Map(local.lookups.map((l) => [l.id, l]));
   const flags = new Map(local.flags.map((f) => [f.id, f]));
+  const known = new Map(local.known.map((b) => [b.id, b]));
   const verbTables = { ...local.verbTables };
   const spend = { ...local.spend };
   let settings = local.settings;
@@ -105,7 +117,7 @@ export function applyRows(local: LocalData, rows: SyncRow[], pending: ReadonlySe
         if (row.deleted || !isObj(d) || typeof d.id !== "string") break;
         const remote = d as unknown as LookupRecord;
         const have = lookups.get(row.id);
-        const depth = Math.max(depthOf(have?.hintsShown), depthOf(remote.hintsShown)) as HintDepth;
+        const depth = Math.max(have ? depthOf(have.hintsShown) : 0, depthOf(remote.hintsShown)) as HintDepth;
         lookups.set(row.id, { ...(have && mine ? have : remote), hintsShown: depth });
         break;
       }
@@ -113,6 +125,14 @@ export function applyRows(local: LocalData, rows: SyncRow[], pending: ReadonlySe
         if (mine) break;
         if (row.deleted) flags.delete(row.id);
         else if (isObj(d) && typeof d.id === "string") flags.set(row.id, d as unknown as FlagRecord);
+        break;
+      case "known":
+        if (mine) break;
+        if (row.deleted) known.delete(row.id);
+        else if (isObj(d) && typeof d.at === "string" && typeof d.language === "string" && Array.isArray(d.forms)) {
+          const forms = d.forms.filter((f): f is string => typeof f === "string");
+          known.set(row.id, { id: row.id, at: d.at, language: d.language, forms });
+        }
         break;
       case "verb":
         if (!row.deleted && isObj(d) && !mine) verbTables[row.id] = d as PackedTable;
@@ -130,6 +150,10 @@ export function applyRows(local: LocalData, rows: SyncRow[], pending: ReadonlySe
             ...(s.model === "claude-haiku-5-5" || s.model === "claude-sonnet-5-5" ? { model: s.model } : {}),
             ...(isObj(s.languages) ? { languages: s.languages } : {}),
             ...(typeof s.limitUsd === "number" && s.limitUsd >= 0 ? { limitUsd: s.limitUsd } : {}),
+            // Older versions of Ainos send no profile: keep this device's.
+            ...(isObj(s.profile) && typeof s.profile.name === "string" && isAvatarId(s.profile.avatar)
+              ? { profile: { name: s.profile.name.slice(0, NAME_MAX), avatar: s.profile.avatar } }
+              : {}),
           };
         }
         break;
@@ -139,6 +163,7 @@ export function applyRows(local: LocalData, rows: SyncRow[], pending: ReadonlySe
   return {
     lookups: [...lookups.values()].sort(byTime),
     flags: [...flags.values()].sort(byTime),
+    known: [...known.values()].sort(byTime),
     verbTables,
     spend,
     settings,

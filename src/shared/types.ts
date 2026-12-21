@@ -59,8 +59,11 @@ export interface LookupRequest {
   level: string; // self-chosen CEFR level for that language, e.g. "B1"
 }
 
-export type HintDepth = 1 | 2 | 3;
+/** Hints needed: 1 to 3 for a lookup, 0 when the user marked a highlighted word as
+ *  known without looking it up. */
+export type HintDepth = 0 | 1 | 2 | 3;
 
+/** One meeting with a word: a lookup, or a highlighted word marked as known. */
 export interface LookupRecord {
   id: string;
   at: string; // ISO 8601 timestamp
@@ -74,6 +77,24 @@ export interface LookupRecord {
   sentence: string;
   /** Deepest hint shown; updated as the user presses "More". */
   hintsShown: HintDepth;
+  /** English translation (Hint 3), to check against when the user says they know the
+   *  word. Missing on lookups made before December 2026. */
+  translation?: string;
+  /** Hints 1 and 2, to show again on the home page and on flashcards. */
+  explanation?: string;
+  synonyms?: string[];
+  /** True for a flashcard: counts for the strength, but is not a lookup. */
+  card?: boolean;
+}
+
+/** Words the user marked as known all at once, without looking them up: one record
+ *  per click, so it can be undone. The forms are as written, in lower case; there is
+ *  no dictionary form, because finding it would take a call to Claude. */
+export interface KnownBatch {
+  id: string;
+  at: string; // ISO 8601 timestamp
+  language: string;
+  forms: string[];
 }
 
 /** What the user says is wrong with a lookup's hints. */

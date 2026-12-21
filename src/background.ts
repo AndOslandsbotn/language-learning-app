@@ -4,9 +4,12 @@ import { ext } from "./shared/ext.ts";
 import { checkBudget, costUsd, estimateInputTokens, worstCaseUsd } from "./shared/budget.ts";
 import {
   addFlag,
+  addKnown,
   addLookup,
   addSpent,
+  deleteKnown,
   getCachedHint,
+  getLookups,
   getSettings,
   getSavedVerb,
   getSpent,
@@ -25,13 +28,14 @@ import {
   CONJUGATION_PROMPT_TOKENS,
   conjugateWithClaude,
 } from "./hints/claude.ts";
-import type { HintResult, LookupRequest } from "./shared/types.ts";
+import type { HintDepth, HintResult, LookupRequest } from "./shared/types.ts";
 import { pageOrigins } from "./shared/sites.ts";
 import { isLangCode, LANGUAGES } from "./shared/languages.ts";
 import { hasSeenForm, pack, unpack, AVOIR, ETRE, HABER, type PackedTable, type VerbTable } from "./shared/conjugate.ts";
 import { ruleTable } from "./shared/rules.ts";
 import { deleteAccount, signInWithGoogle, signOut, syncNow, syncSoon, syncStatus } from "./sync/client.ts";
-import type { AccountReply } from "./shared/messages.ts";
+import type { AccountReply, KnewReply, KnowAllReply } from "./shared/messages.ts";
+import { itemKey } from "./shared/strength.ts";
 import type { VerbDetails } from "./shared/types.ts";
 import { ES_VERBS } from "./shared/verbs/es.ts";
 import { FR_VERBS } from "./shared/verbs/fr.ts";
@@ -63,8 +67,59 @@ async function save(req: LookupRequest, url: string, result: HintResult): Promis
     verb: result.verb,
     sentence: req.sentence,
     hintsShown: 1,
+    translation: result.hint3,
+    explanation: result.hint1,
+    synonyms: result.hint2,
   });
   return id;
+}
+
+/** Records that the user knew a highlighted word. Free: no call to Claude. */
+async function knew(key: string, form: string, sentence: string, url: string): Promise<KnewReply> {
+  const same = (await getLookups()).filter((l) => itemKey(l) === key);
+  const last = same.at(-1);
+  if (!last) return { ok: false };
+  const id = crypto.randomUUID();
+  // Same word as the last lookup; the verb details belong to that exact form.
+  const { translation: _t, explanation: _e, synonyms: _s, card: _c, ...word } = last;
+  await addLookup({
+    ...word,
+    id,
+    at: new Date().toISOString(),
+    url,
+    // Outside nouns and adjectives the item is this one form: keep it as looked up.
+    formSeen: last.partOfSpeech === "noun" || last.partOfSpeech === "adjective" ? form.slice(0, 80) : last.formSeen,
+    sentence: sentence.slice(0, 2000),
+    hintsShown: 0,
+  });
+  return { ok: true, id, translation: same.filter((l) => l.translation).at(-1)?.translation ?? null };
+}
+
+/** Most words in one record: far below the database's 32 KB per record. */
+const KNOWN_PER_RECORD = 1000;
+
+/** Records words as known all at once. Free: no call to Claude. */
+async function knowAll(language: string, input: string[]): Promise<KnowAllReply> {
+  if (!isLangCode(language) || !Array.isArray(input)) return { ok: false };
+  const forms = [...new Set(input)].filter((f) => typeof f === "string" && /^[\p{L}\p{M}]{2,60}$/u.test(f)).slice(0, 20_000);
+  if (!forms.length) return { ok: false };
+  const at = new Date().toISOString();
+  const batches = [];
+  for (let i = 0; i < forms.length; i += KNOWN_PER_RECORD) {
+    batches.push({ id: crypto.randomUUID(), at, language, forms: forms.slice(i, i + KNOWN_PER_RECORD) });
+  }
+  await addKnown(batches);
+  return { ok: true, ids: batches.map((b) => b.id) };
+}
+
+/** Records a flashcard: the word was met again, with this many hints needed. */
+async function review(lookupId: string, depth: HintDepth): Promise<KnewReply> {
+  const from = (await getLookups()).find((l) => l.id === lookupId);
+  if (!from || ![0, 1, 2, 3].includes(depth)) return { ok: false };
+  const { translation, explanation: _e, synonyms: _s, ...word } = from;
+  const id = crypto.randomUUID();
+  await addLookup({ ...word, id, at: new Date().toISOString(), hintsShown: depth, card: true });
+  return { ok: true, id, translation: translation ?? null };
 }
 
 async function lookup(input: LookupRequest, url: string): Promise<LookupReply> {
@@ -131,6 +186,7 @@ async function conjugation(
   rawLemma: string,
   word: string,
   seen: VerbDetails | null,
+  freeOnly = false,
 ): Promise<ConjugationReply> {
   const lemma = rawLemma.trim().toLowerCase();
   if (!isLangCode(language) || !lemma || lemma.length > 40 || !/^[\p{L}' -]+$/u.test(lemma)) {
@@ -146,6 +202,8 @@ async function conjugation(
     const table = unpack(lemma, ruled);
     if (hasSeenForm(LANGUAGES[language], table, seen, word)) return { ok: true, table, budgetWarning: false };
   }
+
+  if (freeOnly) return { ok: false, error: "not_free", message: "" };
 
   const key = `${language}:${lemma}`;
   const running = conjugating.get(key);
@@ -191,6 +249,9 @@ async function conjugateNew(language: keyof typeof LANGUAGES, lemma: string): Pr
 }
 
 /** True if the user has turned the extension on for this page's site. */
+/** True for a message from our own home page. */
+const fromHome = (url: string | undefined) => url?.startsWith(ext.runtime.getURL("home.html")) ?? false;
+
 async function allowed(url: string): Promise<boolean> {
   try {
     return await ext.permissions.contains({ origins: [`${new URL(url).origin}/*`] });
@@ -210,7 +271,7 @@ async function syncContentScripts(): Promise<void> {
     if (existing.length) await ext.scripting.unregisterContentScripts({ ids: [SCRIPT_ID] });
     return;
   }
-  const script = { id: SCRIPT_ID, js: ["content.js"], matches, runAt: "document_idle" as const };
+  const script = { id: SCRIPT_ID, js: ["content.js"], css: ["content.css"], matches, runAt: "document_idle" as const };
   if (existing.length) await ext.scripting.updateContentScripts([script]);
   else await ext.scripting.registerContentScripts([script]);
 }
@@ -221,6 +282,7 @@ async function startInOpenTabs(origins: string[]): Promise<void> {
   const tabs = await ext.tabs.query({ url: pageOrigins(origins) });
   for (const tab of tabs) {
     if (tab.id === undefined) continue;
+    await ext.scripting.insertCSS({ target: { tabId: tab.id }, files: ["content.css"] }).catch(() => {});
     // The content script ignores a second start in the same page.
     await ext.scripting.executeScript({ target: { tabId: tab.id }, files: ["content.js"] }).catch(() => {});
   }
@@ -269,10 +331,11 @@ ext.runtime.onMessage.addListener((msg: Request, sender, sendResponse) => {
   }
   if (msg.type === "conjugation") {
     const url = sender.tab?.url ?? msg.url;
-    allowed(url)
+    // The home page asks too, for the verbs in the word list.
+    (fromHome(sender.url) ? Promise.resolve(true) : allowed(url))
       .then((ok) =>
         ok
-          ? conjugation(msg.language, msg.lemma, msg.word, msg.seen)
+          ? conjugation(msg.language, msg.lemma, msg.word, msg.seen, msg.freeOnly)
           : ({ ok: false, error: "failed", message: "Ainos is turned off for this site." } satisfies ConjugationReply),
       )
       .then(sendResponse);
@@ -296,6 +359,32 @@ ext.runtime.onMessage.addListener((msg: Request, sender, sendResponse) => {
       });
       sendResponse(true);
     })().catch(() => sendResponse(false));
+    return true;
+  }
+  if (msg.type === "knew") {
+    const url = sender.tab?.url ?? msg.url;
+    allowed(url)
+      .then((ok) => (ok ? knew(msg.item, msg.form, msg.sentence, url) : ({ ok: false } satisfies KnewReply)))
+      .catch((): KnewReply => ({ ok: false }))
+      .then(sendResponse);
+    return true;
+  }
+  if (msg.type === "knowAll" || msg.type === "undoKnowAll") {
+    allowed(sender.tab?.url ?? msg.url)
+      .then(async (ok): Promise<KnowAllReply> => {
+        if (!ok) return { ok: false };
+        if (msg.type === "knowAll") return knowAll(msg.language, msg.forms);
+        await deleteKnown(msg.ids);
+        return { ok: true, ids: [] };
+      })
+      .catch((): KnowAllReply => ({ ok: false }))
+      .then(sendResponse);
+    return true;
+  }
+  if (msg.type === "review") {
+    (fromHome(sender.url) ? review(msg.lookupId, msg.depth) : Promise.resolve<KnewReply>({ ok: false }))
+      .catch((): KnewReply => ({ ok: false }))
+      .then(sendResponse);
     return true;
   }
   if (msg.type === "hintDepth") {

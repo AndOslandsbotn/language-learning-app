@@ -33,9 +33,9 @@ export function sitesFromOrigins(origins: readonly string[]): string[] {
   return [...new Set(sites)].sort();
 }
 
-/** Origins granted for web pages: everything except the Anthropic API. These are
+/** Origins granted for web pages: everything except the APIs Ainos itself uses. These are
  *  the pages the content script runs on, including any the user granted through
  *  Chrome's own site-access menu. */
 export function pageOrigins(origins: readonly string[]): string[] {
-  return origins.filter((o) => !/^https:\/\/api\.anthropic\.com\//.test(o));
+  return origins.filter((o) => !/^https:\/\/(api\.anthropic\.com|\*\.supabase\.co)\//.test(o));
 }

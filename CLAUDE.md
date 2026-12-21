@@ -33,9 +33,30 @@ The meaning must fit the sentence, not just be the most common meaning.
   (`i18n.detectLanguage`) reads the paragraph, with the page's `lang` attribute as
   fallback (`chooseLanguage`). Text in a language the user is not learning is not sent;
   the popup offers to treat it as one of their languages instead.
+- **The user's own page** (`#home`, in English) opens first: avatar, greeting, a card per
+  language and the words looked up three times or more. The avatar is a fable animal
+  (`src/shared/avatar.ts`) that earns items for words **learned with Ainos** (looked up
+  once, known now), over all languages: book (10), glasses (50), bow tie (150), scholar's
+  coat (400), graduation hat (1,000). An item is lost only 20% below its number. Not tied
+  to CEFR levels, which differ per language. Name and avatar are part of the synced
+  settings (`profile`).
+- **Saved hints:** every lookup keeps all three hints (`explanation`, `synonyms`,
+  `translation`), so the home page shows them again for free. The front page lists the words
+  that don't stick per language; a word opens to its hints one at a time (not recorded).
+- **Flashcards** (`src/shared/cards.ts`, `src/home/cards.ts`): "Make flashcards" makes a deck
+  of one language's words on the front page, one card per item not known yet. A card shows the
+  word in its sentence; the hints needed are saved as a lookup record with `card: true`, so
+  they move the strength by the same rules, but are not counted as lookups.
+- **Extension ID:** fixed by `key` in the manifest (`kfelfgnmffjbhjiknljdinkdmjedmham`), so
+  the Google sign-in address is the same on every computer. Don't change it: Chrome would
+  treat Ainos as a new extension with empty storage.
 - **Home page:** a flag button per language. Each language's page is written entirely
-  in that language. Settings (spending, sites, languages and levels, API key) are shared
-  and in English. Each language has its own CEFR level.
+  in that language: this week, the words being learned and (closed) the words learned, both
+  grouped by type (`groupWords`). A verb opens to its forms and full conjugation, with the
+  forms met marked, green once known. That is free: the page asks with `freeOnly`, and a
+  verb that would need Claude gets a button that says what it costs. Settings (spending,
+  sites, languages and levels, API key) are shared and in English. Each language has its
+  own CEFR level.
 - **Claude access:** an Anthropic API key, entered in the extension's settings.
   Providers sit behind `HintProvider` (`src/hints/provider.ts`) so they can be swapped.
 - **Model:** Haiku 5.5 by default, at low effort: about 1.2 s and $0.0004 a lookup, 19-20 of
@@ -51,7 +72,7 @@ The meaning must fit the sentence, not just be the most common meaning.
   saved in storage for good. Sonnet made mistakes in regular tables, so rules come first.
 - **Stored data** has a version (`migrateStorage` in `src/shared/storage.ts`). Version 2
   dropped the version 1 test lookups. Version 3 keeps spending as separate records, so
-  the totals of several devices add up.
+  the totals of several devices add up. Version 4 copies hints 1 and 2 into older lookups.
 - **Sync (Supabase):** sign in with Google on the home page (Supabase OAuth with PKCE,
   opened with `identity.launchWebAuthFlow`; the extension's redirect URL must be allowed in
   Supabase), and lookups, flags,
@@ -68,8 +89,28 @@ The meaning must fit the sentence, not just be the most common meaning.
   users' lookups. A paid hosted hint service may come later, as another `HintProvider`.
 - **Store the dictionary form** with the form seen. **Record verb details on every verb
   lookup**: they cannot be added back later.
-- **"Learned" is measured by hint depth** for now (`src/shared/words.ts`). Keep the raw
-  records, so a better model can be built later.
+- **Word strength** (`src/shared/strength.ts`): 0 to 100, always worked out from the raw
+  records, never stored, so the rules can change. A noun or adjective is one item in all
+  its forms; a verb form, phrase or other word is one item per exact form. Each day counts
+  once, with the deepest hint needed. The result pulls the strength towards a target (knew
+  it 100, hint 1 75, hint 2 40, hint 3 0): half of the way up, a quarter of the way down.
+  Known from 75, and until it falls below 50. Hints alone never make a word known.
+- **Highlights** (`src/highlight.ts`): on the sites turned on, words from the vocabulary are
+  marked, fainter as they get stronger; known words are not marked. Verbs only in the form
+  looked up; nouns and adjectives also in plural and the other gender (`src/shared/forms.ts`,
+  by rule). Capitals are ignored, accents count. Matching is local and free. Resting the
+  mouse on a mark shows ✓ (I know it) and ? (hints). ✓ saves a lookup record with
+  `hintsShown: 0`, hides the mark for the day and shows the saved translation with a way
+  back ("Oops", recorded as hint 3). Turned off in the toolbar popup, per device.
+- **New words** (`findWords` with `names`): every other word in the text gets a dotted
+  line, free and local, with its own switch in the toolbar popup. Names, acronyms, numbers,
+  addresses, one-letter words, menus and side columns are left out.
+- **Marking many words as known:** ✓ on one new word, a selection longer than a lookup
+  ("I know these N words"), or a button in the corner at the end of an article ("I know
+  all the rest"). Never touches words being learned. One `KnownBatch` record per click, so
+  "Undo" deletes the record. These words are *assumed* known: they are stored as written
+  (no dictionary form, that would take a call), count in "You know N words" but never for
+  the avatar, and a word looked up later is simply being learned again.
 - **Sites:** the extension has no access to web pages by default. The user turns a site
   on from the toolbar popup, which requests that site as an optional host permission;
   the background registers the content script for the granted sites only
@@ -80,7 +121,9 @@ The meaning must fit the sentence, not just be the most common meaning.
   is stored under its dictionary form (echamos de menos -> echar de menos) with part of
   speech `phrase`, and keeps the verb details of the form seen. A single word is always
   stored as itself, even inside an idiom.
-- **Not in the MVP:** PDFs, Android, level estimation, review, the verb page (next
+- **Later: the user's own language.** The shared pages and Hint 3 are in English; someone
+  learning English from Norwegian or Spanish should be able to choose their own language.
+- **Not in the MVP:** PDFs, Android, level estimation, the verb page (next
   after the MVP).
 
 ## Spending cap ($10)
@@ -108,14 +151,19 @@ static/            manifest.json, home.html, home.css (copied into dist/)
 src/background.ts  messages, provider choice, spending guard, storage writes
 src/content.ts     selection -> popup with step-by-step hints (closed shadow DOM)
 src/home/home.ts   home page: spending, weekly totals, word list, sites, account, settings
+src/home/cards.ts  the flashcard dialog; dom.ts has the page's small helpers
 src/popup/         toolbar popup: turn Ainos on or off for the current site
 src/hints/         HintProvider interface; prompt.ts (prompt, schema, reply check);
                    claude.ts (the Claude provider)
 src/shared/        types, budget, storage, word list, text helpers, ext shim,
                    languages (per-language tables), conjugate.ts, rules.ts (regular
-                   verbs), verbs/ (built-in tables), sync.ts (merge rules), config.ts
+                   verbs), verbs/ (built-in tables), sync.ts (merge rules), config.ts,
+                   avatar.ts (the avatar drawings), strength.ts,
+                   forms.ts and match.ts (finding the user's words in text)
 src/sync/          client.ts: sign-in and sync with Supabase (background only)
 supabase/          schema.sql: the database table, access rules and account deletion
+src/conjugation-view.ts  draws conjugation tables, for the popup and the language pages
+src/highlight.ts   marks the user's words on the page (CSS Custom Highlight API)
 test/              unit tests (node:test, run on the .ts files directly)
 test/hints/        sentences for trying the prompt (scripts/try-hints.ts)
 ```

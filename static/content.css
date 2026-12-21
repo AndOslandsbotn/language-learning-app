@@ -1,0 +1,17 @@
+/* Marks on words from the user's vocabulary (src/highlight.ts). They are drawn by
+   the browser's highlight API, so the page's own elements are not changed. The
+   better a word is known, the fainter its mark. New words get a dotted line. */
+::highlight(llr-new) {
+  text-decoration: underline dotted 1.5px rgba(110, 110, 110, .75);
+}
+::highlight(llr-weak) {
+  background-color: rgba(255, 193, 61, .42);
+  text-decoration: underline 2px rgba(200, 125, 0, .95);
+}
+::highlight(llr-mid) {
+  background-color: rgba(255, 193, 61, .2);
+  text-decoration: underline 2px rgba(200, 125, 0, .6);
+}
+::highlight(llr-strong) {
+  text-decoration: underline 1.5px rgba(200, 125, 0, .5);
+}

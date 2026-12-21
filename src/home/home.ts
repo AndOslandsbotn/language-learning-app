@@ -1,4 +1,5 @@
-// Home page. A flag button per language opens that language's page, written in
+// Home page. The user's own page (#home, in English) has their avatar and a card
+// per language. A flag button per language opens that language's page, written in
 // that language: this week's numbers and the word list. Settings (spending,
 // sites, languages and levels, API key) are shared and in English.
 import { ext } from "../shared/ext.ts";
@@ -6,6 +7,7 @@ import { WARN_FRACTION } from "../shared/budget.ts";
 import {
   deleteFlags,
   getFlags,
+  getKnown,
   getLookups,
   getSettings,
   getSpent,
@@ -13,9 +15,35 @@ import {
   type Settings,
 } from "../shared/storage.ts";
 import { FLAG_REASON_NAMES, toTestCases } from "../shared/flags.ts";
-import type { AccountReply, Request as Message } from "../shared/messages.ts";
+import { errorText, type AccountReply, type ConjugationReply, type Request as Message } from "../shared/messages.ts";
+import type { LookupRecord } from "../shared/types.ts";
+import { fullTable, moodOf, personIndex } from "../shared/conjugate.ts";
+import { allTenses, type SeenForms } from "../conjugation-view.ts";
+import { hintsOf, makeDeck, savedFor } from "../shared/cards.ts";
+import { hintBlock, sentenceLine, startCards } from "./cards.ts";
+import { $, ask, make } from "./dom.ts";
 import type { SyncStatus } from "../sync/client.ts";
-import { wordList } from "../shared/words.ts";
+import {
+  groupWords,
+  isLookup,
+  learnedSince,
+  statusOf,
+  stickyWords,
+  vocabularySize,
+  wordList,
+  type WordEntry,
+  type WordStatus,
+} from "../shared/words.ts";
+import { itemKey, progress, track, type Item } from "../shared/strength.ts";
+import {
+  AVATAR_NAMES,
+  AVATARS,
+  avatarSvg,
+  isAvatarId,
+  itemsFor,
+  nextItem,
+  type AvatarId,
+} from "../shared/avatar.ts";
 import { pageOrigins, siteOfPattern } from "../shared/sites.ts";
 import {
   grammarLine,
@@ -25,17 +53,10 @@ import {
   LEVELS,
   typeName,
   type LangCode,
+  type Mood,
 } from "../shared/languages.ts";
 
-const $ = <T extends HTMLElement>(id: string) => document.getElementById(id) as T;
 const usd = (n: number) => `$${n.toFixed(2)}`;
-
-function make<K extends keyof HTMLElementTagNameMap>(tag: K, text = "", cls = ""): HTMLElementTagNameMap[K] {
-  const e = document.createElement(tag);
-  if (text) e.textContent = text;
-  if (cls) e.className = cls;
-  return e;
-}
 
 /** Small flag drawn as SVG (Windows does not draw flag emoji). */
 function flag(code: LangCode): SVGSVGElement {
@@ -60,20 +81,24 @@ function flag(code: LangCode): SVGSVGElement {
   return svg;
 }
 
-type View = LangCode | "settings";
+type View = LangCode | "home" | "settings";
 
-/** The page shown: from the address (#es, #fr, #settings). */
+/** The page shown: from the address (#home, #es, #fr, #settings). */
 function currentView(settings: Settings): View {
   const hash = location.hash.slice(1);
   const mine = LANGUAGE_CODES.filter((c) => settings.languages[c]);
-  if (hash === "settings") return "settings";
+  if (hash === "settings" || hash === "home") return hash;
   if (isLangCode(hash) && mine.includes(hash)) return hash;
   if (!settings.apiKey || !mine.length) return "settings";
-  return mine[0];
+  return "home";
 }
 
 function renderTabs(settings: Settings, view: View) {
   const tabs: HTMLAnchorElement[] = [];
+  const h = make("a", "Home", "tab");
+  h.href = "#home";
+  if (view === "home") h.setAttribute("aria-current", "page");
+  tabs.push(h);
   for (const code of LANGUAGE_CODES.filter((c) => settings.languages[c])) {
     const a = make("a", "", "tab");
     a.href = `#${code}`;
@@ -89,6 +114,183 @@ function renderTabs(settings: Settings, view: View) {
   $("tabs").replaceChildren(...tabs);
 }
 
+/** Our own drawing (never page text) as an element. */
+function drawAvatar(id: AvatarId, earned: number, title = ""): Element {
+  const doc = new DOMParser().parseFromString(avatarSvg(id, earned, title), "image/svg+xml");
+  return document.importNode(doc.documentElement, true);
+}
+
+const plural = (n: number, one: string, many = `${one}s`) => `${n} ${n === 1 ? one : many}`;
+const listOf = (items: string[]) =>
+  items.length < 2 ? items.join("") : `${items.slice(0, -1).join(", ")} and ${items[items.length - 1]}`;
+
+async function renderHome(settings: Settings) {
+  document.title = "Ainos";
+  const { name, avatar } = settings.profile;
+  const mine = LANGUAGE_CODES.filter((c) => settings.languages[c]);
+  const lookups = await getLookups();
+  const known = await getKnown();
+  const words = wordList(lookups);
+  const { items: tracked, learned, earned } = progress(lookups);
+  // The page still works if the background script cannot answer.
+  const status = await ask<SyncStatus>({ type: "syncStatus" }).catch(() => null);
+  const shown = name || status?.firstName || "";
+
+  $("greeting").textContent = shown ? `Hi, ${shown}` : "Hi";
+  const animal = AVATAR_NAMES[avatar].toLowerCase();
+  const items = itemsFor(earned);
+  $("avatar").replaceChildren(drawAvatar(avatar, earned, `Your avatar: ${animal}${items.length ? ` with ${listOf(items)}` : ""}`));
+  const next = nextItem(earned);
+  $("outfit").textContent =
+    `${plural(learned, "word")} learned with Ainos. ` +
+    (next ? `At ${next.words}, your ${animal} gets ${next.item}.` : `Your ${animal} has everything: ${listOf(items)}.`);
+
+  const weekAgo = new Date(Date.now() - 7 * 24 * 3600 * 1000).toISOString();
+  const week = lookups.filter((l) => l.at >= weekAgo && isLookup(l) && mine.some((c) => c === l.language));
+  const first = week.filter((l) => l.hintsShown === 1).length;
+  $("week-line").textContent = week.length
+    ? `${plural(week.length, "lookup")} this week, ${first} solved with the first hint.`
+    : "No lookups yet this week.";
+  const fresh = learnedSince(tracked.values(), weekAgo).filter((i) => mine.some((c) => c === i.language));
+  $("learned-line").textContent = fresh.length ? `${plural(fresh.length, "word")} learned this week.` : "";
+
+  const form = $("profile-form") as HTMLFormElement;
+  const nameBox = form.elements.namedItem("name") as HTMLInputElement;
+  nameBox.placeholder = status?.firstName ?? "";
+  // Don't undo what is being typed when lookups or sync redraw the page.
+  if (!$<HTMLDetailsElement>("profile").open) {
+    nameBox.value = name;
+    $("avatar-choices").replaceChildren(
+      ...AVATARS.map((id) => {
+        const label = make("label", "", "choice");
+        const radio = make("input");
+        radio.type = "radio";
+        radio.name = "avatar";
+        radio.value = id;
+        radio.checked = id === avatar;
+        label.append(radio, drawAvatar(id, earned), AVATAR_NAMES[id]);
+        return label;
+      }),
+    );
+  }
+
+  $("lang-cards").replaceChildren(
+    ...mine.map((code) => {
+      const own = words.filter((w) => w.language === code);
+      const count = (s: string) => own.filter((w) => w.status === s).length;
+      const card = make("a", "", "lang-card");
+      card.href = `#${code}`;
+      const head = make("p", "", "lang-head");
+      const langName = make("span", LANGUAGES[code].name);
+      langName.lang = code;
+      head.append(flag(code), langName, make("span", settings.languages[code]!.level, "level"));
+      card.append(head);
+      const size = vocabularySize(tracked.values(), known, code);
+      if (size) card.append(make("p", `You know ${plural(size, "word")}`));
+      if (!own.length) {
+        if (!size) card.append(make("p", "No words yet. Select one on a page you're reading.", "hint"));
+        return card;
+      }
+      const bar = make("div", "", "bar");
+      for (const s of ["known", "learning"] as const) {
+        const part = make("div", "", s);
+        part.style.width = `${(count(s) / own.length) * 100}%`;
+        bar.append(part);
+      }
+      const last = make("p", "Last word: ", "hint");
+      const latest = lookups.filter((l) => l.language === code).reduce((a, b) => (b.at > a.at ? b : a));
+      const word = make("span", latest.lemma);
+      word.lang = code;
+      last.append(word);
+      card.append(bar, make("p", `Looked up: ${count("known")} known, ${count("learning")} learning, ${count("new")} new`, "hint"), last);
+      return card;
+    }),
+  );
+  if (!mine.length) $("lang-cards").append(make("p", "No languages yet. Choose them in Settings.", "hint"));
+
+  const groups = mine
+    .map((code) => ({ code, words: stickyWords(words.filter((w) => w.language === code)) }))
+    .filter((g) => g.words.length);
+  $("sticky").replaceChildren(...groups.map((g) => stickyGroup(g.code, g.words, lookups)));
+  if (!groups.length) $("sticky").append(make("p", "Words you look up three times or more show up here.", "hint"));
+}
+
+/** Words of the front page that are open, with the number of hints shown. */
+const hintsOpen = new Map<string, number>();
+
+/** One language's words that don't stick: each opens to its saved hints, and all of
+ *  them together make a deck of flashcards. */
+function stickyGroup(code: LangCode, words: WordEntry[], lookups: LookupRecord[]): HTMLElement {
+  const lang = LANGUAGES[code];
+  const group = make("div", "", "sticky-group");
+  const head = make("div", "", "sticky-head");
+  const name = make("h3", lang.name);
+  name.lang = code;
+  const cards = make("button", "Make flashcards");
+  const size = makeDeck(words, lookups).length;
+  cards.disabled = !size;
+  if (!size) cards.title = "These words have no saved hints yet. Look one up again on a page.";
+  cards.addEventListener("click", () => startCards(lang, makeDeck(words, lookups)));
+  head.append(flag(code), name, cards);
+  const list = make("ul");
+  list.append(...words.map((w) => stickyWord(code, w, lookups)));
+  group.append(head, list);
+  return group;
+}
+
+function stickyWord(code: LangCode, w: WordEntry, lookups: LookupRecord[]): HTMLElement {
+  const lang = LANGUAGES[code];
+  const key = `${code}:${w.lemma}:${w.partOfSpeech}`;
+  const li = make("li");
+  const line = make("div", "", "sticky-line");
+  const word = make("button", w.lemma, "forms");
+  word.lang = code;
+  const detail = make("div", "", "sticky-detail");
+  const saved = savedFor(w, lookups);
+  const hints = saved ? hintsOf(saved) : [];
+  const draw = () => {
+    const shown = hintsOpen.get(key) ?? 0;
+    word.setAttribute("aria-expanded", String(shown > 0));
+    detail.hidden = !shown;
+    if (!shown) return;
+    if (!saved) {
+      detail.replaceChildren(make("p", "No saved hints for this word. Look it up again on a page to save them.", "hint"));
+      return;
+    }
+    const text = make("div");
+    text.lang = code;
+    text.append(...hints.slice(0, shown).map((h) => hintBlock(lang, h)), sentenceLine(saved));
+    detail.replaceChildren(text);
+    if (shown < hints.length) {
+      const more = make("button", hints[shown]!.kind === "english" ? "Show English" : "Show synonyms");
+      more.addEventListener("click", () => {
+        hintsOpen.set(key, shown + 1);
+        draw();
+      });
+      detail.append(more);
+    }
+  };
+  word.addEventListener("click", () => {
+    if (!hintsOpen.delete(key)) hintsOpen.set(key, 1);
+    draw();
+  });
+  draw();
+  line.append(word, make("span", `${w.lookups} times`, "hint"));
+  li.append(line, detail);
+  return li;
+}
+
+$("profile-form").addEventListener("submit", async (ev) => {
+  ev.preventDefault();
+  const data = new FormData(ev.target as HTMLFormElement);
+  const avatar = data.get("avatar");
+  await saveSettings({
+    profile: { name: String(data.get("name") ?? "").trim(), avatar: isAvatarId(avatar) ? avatar : "fox" },
+  });
+  $("profile-saved").textContent = "Saved.";
+});
+$("profile").addEventListener("toggle", () => ($("profile-saved").textContent = ""));
+
 /** One language's page, every word of it in that language. */
 async function renderLanguage(code: LangCode) {
   const lang = LANGUAGES[code];
@@ -100,38 +302,200 @@ async function renderLanguage(code: LangCode) {
   $("lang-title").replaceChildren(flag(code), ` ${lang.name}`);
 
   const weekAgo = new Date(Date.now() - 7 * 24 * 3600 * 1000).toISOString();
-  const week = lookups.filter((l) => l.at >= weekAgo);
+  const week = lookups.filter((l) => l.at >= weekAgo && isLookup(l));
   $("week-title").textContent = ui.thisWeek;
   $("week-text").textContent = ui.weekSummary(week.length, week.filter((l) => l.hintsShown === 1).length);
 
-  $("words-title").textContent = ui.words;
-  const c = ui.columns;
-  $("word-head").replaceChildren(
-    ...[c.word, c.type, c.lookups, c.hintsNeeded, c.status].map((t) => make("th", t)),
-  );
+  const items = [...track(lookups).values()];
+  $("learned-text").textContent = ui.learnedThisWeek(learnedSince(items, weekAgo).length);
+  $("vocabulary-text").textContent = ui.vocabulary(vocabularySize(items, await getKnown(), code));
+
   const words = wordList(lookups);
-  const rows = $("word-rows");
-  if (!words.length) {
-    const td = make("td", ui.noLookups, "hint");
-    td.colSpan = 5;
-    const tr = make("tr");
-    tr.append(td);
-    rows.replaceChildren(tr);
-    return;
-  }
-  rows.replaceChildren(
-    ...words.map((w) => {
-      const tr = make("tr");
-      tr.append(
-        make("td", w.lemma),
-        make("td", typeName(lang, w.partOfSpeech, w.gender)),
-        make("td", String(w.lookups), "num"),
-        make("td", w.depths.join(" "), "num"),
-        make("td", ui.status[w.status]),
+  const learning = words.filter((w) => w.status !== "known");
+  const learned = words.filter((w) => w.status === "known");
+  $("words-title").textContent = `${ui.learningWords}${learning.length ? ` (${learning.length})` : ""}`;
+  $("words-none").textContent = !words.length ? ui.noLookups : learning.length ? "" : ui.noneLearning;
+  drawWords($("words-learning"), code, learning, lookups, items);
+  $("known-section").hidden = !learned.length;
+  $("known-title").textContent = `${ui.knownWords} (${learned.length})`;
+  drawWords($("words-known"), code, learned, lookups, items);
+}
+
+/** Verbs that are open and groups that are closed; kept while the page redraws. */
+const openWords = new Set<string>();
+const closedGroups = new Set<string>();
+
+/** A button that opens and closes rows, remembered in `set` under `key`. */
+function opener(text: string, isOpen: boolean, set: Set<string>, key: string, show: (open: boolean) => void) {
+  const button = make("button", text, "forms");
+  const apply = (open: boolean) => {
+    button.setAttribute("aria-expanded", String(open));
+    show(open);
+  };
+  apply(isOpen);
+  button.addEventListener("click", () => {
+    if (!set.delete(key)) set.add(key);
+    apply(button.getAttribute("aria-expanded") !== "true");
+  });
+  return button;
+}
+
+/** A word table with a part per word type. */
+function drawWords(table: HTMLElement, code: LangCode, words: WordEntry[], lookups: LookupRecord[], items: Item[]) {
+  const ui = LANGUAGES[code].ui;
+  table.hidden = !words.length;
+  const c = ui.columns;
+  const head = make("thead");
+  const headRow = make("tr");
+  headRow.append(...[c.word, c.lookups, c.hintsNeeded, c.status].map((t) => make("th", t)));
+  head.append(headRow);
+  table.replaceChildren(
+    head,
+    ...groupWords(words).flatMap(({ group, words: own }) => {
+      const key = `${table.id}:${code}:${group}`;
+      const body = make("tbody");
+      body.append(...own.flatMap((w) => wordRows(code, w, lookups, items)));
+      const title = make("th", "", "group");
+      title.colSpan = 4;
+      title.scope = "rowgroup";
+      title.append(
+        opener(`${ui.groups[group]} (${own.length})`, !closedGroups.has(key), closedGroups, key, (open) => {
+          body.hidden = !open;
+        }),
       );
-      return tr;
+      const titleRow = make("tr");
+      titleRow.append(title);
+      const titleBody = make("tbody");
+      titleBody.append(titleRow);
+      return [titleBody, body];
     }),
   );
+}
+
+/** Forms named next to a verb before the rest become "…". */
+const MAX_FORMS = 4;
+
+/** A word's row. A verb opens to show the forms met and its conjugation. */
+function wordRows(code: LangCode, w: WordEntry, lookups: LookupRecord[], items: Item[]): HTMLTableRowElement[] {
+  const lang = LANGUAGES[code];
+  const word = make("td");
+  const more: HTMLTableRowElement[] = [];
+  if (w.partOfSpeech === "verb") {
+    const key = `${w.language}:${w.lemma}`;
+    const forms = w.items.map((i) => i.forms[0]!);
+    if (forms.length > 1) more.push(...w.items.map((i) => formRow(i, lang.ui.status)));
+    const cell = make("td", "", "conj");
+    cell.colSpan = 4;
+    const conjRow = make("tr", "", "form");
+    conjRow.append(cell);
+    more.push(conjRow);
+    let drawn = false;
+    word.append(
+      opener(w.lemma, openWords.has(key), openWords, key, (open) => {
+        for (const row of more) row.hidden = !open;
+        if (open && !drawn) {
+          drawn = true;
+          void drawConjugation(cell, code, w.lemma, lookups, items);
+        }
+      }),
+    );
+    if (forms.some((f) => f !== w.lemma)) {
+      const shown = forms.slice(0, MAX_FORMS).join(", ") + (forms.length > MAX_FORMS ? "…" : "");
+      word.append(make("span", ` (${shown})`, "hint"));
+    }
+  } else {
+    word.append(w.lemma);
+    // The group already says "noun": only its gender is left to say.
+    const detail =
+      w.partOfSpeech === "noun"
+        ? w.gender && lang.noun[w.gender].replace(/^\S+ /, "")
+        : groupWords([w])[0]!.group === "other"
+          ? typeName(lang, w.partOfSpeech, null)
+          : null;
+    if (detail) word.append(make("span", ` ${detail}`, "hint"));
+  }
+  const tr = make("tr");
+  tr.append(
+    word,
+    make("td", String(w.lookups), "num"),
+    make("td", w.depths.map((d) => d || "✓").join(" "), "num"),
+    statusCell(lang.ui.status[w.status], w.strength),
+  );
+  return [tr, ...more];
+}
+
+/** Conjugations already fetched, and the tab open in each; by language and verb. */
+const verbTables = new Map<string, Record<string, string[]>>();
+const verbTabs = new Map<string, Mood>();
+
+/** All tenses of a verb, with the forms the user has met marked: green when known.
+ *  Costs nothing, unless the user presses the button for a verb that has to come
+ *  from Claude. */
+async function drawConjugation(cell: HTMLElement, code: LangCode, lemma: string, lookups: LookupRecord[], items: Item[]) {
+  const lang = LANGUAGES[code];
+  const key = `${code}:${lemma}`;
+  const met = lookups.filter((l) => l.lemma === lemma && l.partOfSpeech === "verb" && l.verb);
+  const latest = met.at(-1) ?? null;
+  const known = new Set(items.filter((i) => i.known).map((i) => i.key));
+  const places = new Map(met.map((l) => [`${l.verb!.form}:${personIndex(l.verb)}`, known.has(itemKey(l))]));
+  const seen: SeenForms = {
+    tense: (form) => met.some((l) => l.verb!.form === form),
+    line: (form, person) => {
+      const isKnown = places.get(`${form}:${person}`);
+      return isKnown === undefined ? "" : isKnown ? "me known" : "me";
+    },
+  };
+  const draw = (full: Record<string, string[]>) => {
+    const tab = verbTabs.get(key) ?? moodOf(lang, latest?.verb?.form);
+    const onTab = (m: Mood) => {
+      verbTabs.set(key, m);
+      draw(full);
+    };
+    cell.replaceChildren(...allTenses({ lang, lemma, full }, tab, onTab, seen));
+  };
+  const load = async (freeOnly: boolean) => {
+    cell.replaceChildren(make("p", lang.ui.loading, "hint"));
+    const reply = await ask<ConjugationReply>({
+      type: "conjugation",
+      language: code,
+      lemma,
+      word: latest?.formSeen ?? "",
+      seen: latest?.verb ?? null,
+      url: location.href,
+      freeOnly,
+    }).catch((err): ConjugationReply => ({ ok: false, error: "failed", message: String(err) }));
+    if (reply.ok) {
+      const full = fullTable(lang, reply.table);
+      verbTables.set(key, full);
+      draw(full);
+      return;
+    }
+    const button = make("button", lang.ui.getConjugation.button);
+    button.addEventListener("click", () => void load(false));
+    const free = reply.error === "not_free";
+    cell.replaceChildren(make("p", free ? lang.ui.getConjugation.note : errorText(reply), "hint"), button);
+  };
+  const have = verbTables.get(key);
+  if (have) draw(have);
+  else await load(true);
+}
+
+function statusCell(status: string, strength: number): HTMLTableCellElement {
+  const td = make("td");
+  const bar = make("div", "", "strength");
+  const fill = make("div");
+  fill.style.width = `${Math.round(strength)}%`;
+  bar.append(fill);
+  td.append(`${status} `, make("span", String(Math.round(strength)), "hint"), bar);
+  return td;
+}
+
+function formRow(item: Item, status: Record<WordStatus, string>): HTMLTableRowElement {
+  const tr = make("tr", "", "form");
+  const name = make("td", item.forms[0]);
+  name.colSpan = 3;
+  tr.append(name, statusCell(status[statusOf([item])], item.strength));
+  return tr;
 }
 
 /** The sites Ainos is turned on for, each with a button to turn it off. */
@@ -206,8 +570,6 @@ $("flags-clear").addEventListener("click", () => {
 });
 
 // Account and sync. Sign-in runs in the background script; this page only asks.
-const ask = <T>(msg: Message) => ext.runtime.sendMessage(msg) as Promise<T>;
-
 function accountMessage(text: string) {
   $("account-msg").textContent = text;
 }
@@ -301,9 +663,11 @@ async function render() {
   const settings = await getSettings();
   const view = currentView(settings);
   renderTabs(settings, view);
-  $("lang-view").hidden = view === "settings";
+  $("home-view").hidden = view !== "home";
+  $("lang-view").hidden = view === "settings" || view === "home";
   $("settings-view").hidden = view !== "settings";
   if (view === "settings") await renderSettings(settings);
+  else if (view === "home") await renderHome(settings);
   else await renderLanguage(view);
 }
 
