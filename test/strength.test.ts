@@ -37,6 +37,15 @@ test("knowing a word on two days makes it known; hints alone never do", () => {
   assert.equal(after(...Array<HintDepth>(20).fill(1)).known, false);
 });
 
+test("choosing the right explanation takes three days to make a word known", () => {
+  const cards = (...depths: HintDepth[]) => only(depths.map((d, i) => rec(i + 1, d, { card: true, choice: true })));
+  assert.equal(cards(0, 0).known, false);
+  assert.equal(cards(0, 0, 0).known, true);
+  // Three times on one day is still one result.
+  assert.equal(only([rec(1, 0, { choice: true }), rec(1, 0, { choice: true }), rec(1, 0, { choice: true })]).strength, 45);
+  assert.equal(cards(0, 3).strength, 33.75);
+});
+
 test("a known word stays known after one bad day, not after two", () => {
   assert.equal(after(3, 0, 0, 3).strength, 56.25);
   assert.equal(after(3, 0, 0, 3).known, true);

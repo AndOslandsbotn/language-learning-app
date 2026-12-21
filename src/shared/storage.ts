@@ -228,6 +228,34 @@ export function setHintDepth(id: string, depth: HintDepth): Promise<void> {
   });
 }
 
+/** Adds new explanations, by lookup id, written for this level. */
+export function addPistas(texts: ReadonlyMap<string, string>, level: string): Promise<void> {
+  return locked(async () => {
+    const lookups = await getLookups();
+    const changed = lookups.filter((l) => texts.has(l.id));
+    for (const l of changed) {
+      const text = texts.get(l.id)!;
+      l.morePistas = [...new Set([...(l.morePistas ?? []), text])];
+      l.pistaLevels = { ...l.pistaLevels, [text]: level };
+    }
+    if (!changed.length) return;
+    await ext.storage.local.set({ lookups });
+    await addDirty(changed.map((l) => `lookup:${l.id}`));
+  });
+}
+
+/** Keeps an explanation off the flashcards from now on. */
+export function rejectPista(id: string, text: string): Promise<void> {
+  return locked(async () => {
+    const lookups = await getLookups();
+    const rec = lookups.find((l) => l.id === id);
+    if (!rec) return;
+    rec.badPistas = [...new Set([...(rec.badPistas ?? []), text])];
+    await ext.storage.local.set({ lookups });
+    await addDirty([`lookup:${id}`]);
+  });
+}
+
 /** Most hint replies kept for repeated lookups; the oldest go first. */
 const HINT_CACHE_MAX = 500;
 

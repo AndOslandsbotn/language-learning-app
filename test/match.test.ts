@@ -70,6 +70,7 @@ const now = new Date(2026, 11, 21, 12);
 const item = (language: string, lemma: string, partOfSpeech: PartOfSpeech, seen: string[], over: Partial<Item> = {}): Item => ({
   key: `${language}:${lemma}:${partOfSpeech}`,
   word: "",
+  chosen: false,
   language,
   lemma,
   partOfSpeech,

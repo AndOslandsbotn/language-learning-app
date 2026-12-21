@@ -20,6 +20,7 @@ import type { LookupRecord } from "../shared/types.ts";
 import { fullTable, moodOf, personIndex } from "../shared/conjugate.ts";
 import { allTenses, type SeenForms } from "../conjugation-view.ts";
 import { hintsOf, makeDeck, savedFor } from "../shared/cards.ts";
+import { atLevel } from "../shared/quiz.ts";
 import { hintBlock, startCards } from "./cards.ts";
 import { $, ask, make } from "./dom.ts";
 import type { SyncStatus } from "../sync/client.ts";
@@ -50,6 +51,7 @@ import {
   isLangCode,
   LANGUAGE_CODES,
   LANGUAGES,
+  LEVEL_NAMES,
   LEVELS,
   typeName,
   type LangCode,
@@ -211,7 +213,7 @@ async function renderHome(settings: Settings) {
   const groups = mine
     .map((code) => ({ code, words: stickyWords(words.filter((w) => w.language === code)) }))
     .filter((g) => g.words.length);
-  $("sticky").replaceChildren(...groups.map((g) => stickyGroup(g.code, g.words, lookups)));
+  $("sticky").replaceChildren(...groups.map((g) => stickyGroup(g.code, g.words, lookups, levelIn(settings, g.code))));
   if (!groups.length) $("sticky").append(make("p", "Words you look up three times or more show up here.", "hint"));
 }
 
@@ -220,7 +222,7 @@ const hintsOpen = new Map<string, number>();
 
 /** One language's words that don't stick: each opens to its saved hints, and all of
  *  them together make a deck of flashcards. */
-function stickyGroup(code: LangCode, words: WordEntry[], lookups: LookupRecord[]): HTMLElement {
+function stickyGroup(code: LangCode, words: WordEntry[], lookups: LookupRecord[], level: string): HTMLElement {
   const lang = LANGUAGES[code];
   const group = make("div", "", "sticky-group");
   const head = make("div", "", "sticky-head");
@@ -230,15 +232,15 @@ function stickyGroup(code: LangCode, words: WordEntry[], lookups: LookupRecord[]
   const size = makeDeck(words, lookups, new Date()).length;
   cards.disabled = !size;
   if (!size) cards.title = "These words have no saved hints yet. Look one up again on a page.";
-  cards.addEventListener("click", () => startCards(lang, makeDeck(words, lookups, new Date())));
+  cards.addEventListener("click", () => startCards(lang, makeDeck(words, lookups, new Date()), lookups, level));
   head.append(flag(code), name, cards);
   const list = make("ul");
-  list.append(...words.map((w) => stickyWord(code, w, lookups)));
+  list.append(...words.map((w) => stickyWord(code, w, lookups, level)));
   group.append(head, list);
   return group;
 }
 
-function stickyWord(code: LangCode, w: WordEntry, lookups: LookupRecord[]): HTMLElement {
+function stickyWord(code: LangCode, w: WordEntry, lookups: LookupRecord[], level: string): HTMLElement {
   const lang = LANGUAGES[code];
   const key = `${code}:${w.lemma}:${w.partOfSpeech}`;
   const li = make("li");
@@ -247,7 +249,7 @@ function stickyWord(code: LangCode, w: WordEntry, lookups: LookupRecord[]): HTML
   word.lang = code;
   const detail = make("div", "", "sticky-detail");
   const saved = savedFor(w, lookups);
-  const hints = saved ? hintsOf(saved) : [];
+  const hints = saved ? hintsOf(atLevel(saved, lookups, level)) : [];
   const draw = () => {
     const shown = hintsOpen.get(key) ?? 0;
     word.setAttribute("aria-expanded", String(shown > 0));
@@ -292,7 +294,29 @@ $("profile-form").addEventListener("submit", async (ev) => {
 $("profile").addEventListener("toggle", () => ($("profile-saved").textContent = ""));
 
 /** One language's page, every word of it in that language. */
-async function renderLanguage(code: LangCode) {
+/** The user's level in a language, B1 until they choose. */
+const levelIn = (settings: Settings, code: LangCode) => settings.languages[code]?.level ?? "B1";
+
+/** The choice of level on a language's page; saved at once. */
+function drawLevel(code: LangCode, level: string) {
+  const ui = LANGUAGES[code].ui.level;
+  const select = $<HTMLSelectElement>("lang-level");
+  // Only rebuilt for another language: a redraw must not close an open menu.
+  if (select.dataset.code !== code) {
+    select.dataset.code = code;
+    select.replaceChildren(...LEVELS.map((l) => new Option(`${l} · ${ui.names[l]}`, l)));
+    $("lang-level-label").textContent = ui.label;
+    $("lang-level-note").textContent = ui.note;
+    select.onchange = async () => {
+      const { languages } = await getSettings();
+      await saveSettings({ languages: { ...languages, [code]: { level: select.value } } });
+    };
+  }
+  select.value = level;
+}
+
+async function renderLanguage(code: LangCode, level: string) {
+  drawLevel(code, level);
   const lang = LANGUAGES[code];
   const ui = lang.ui;
   const lookups = (await getLookups()).filter((l) => l.language === code);
@@ -321,7 +345,7 @@ async function renderLanguage(code: LangCode) {
   cards.disabled = !size;
   cards.textContent = ui.cards.make(size);
   cards.title = size ? "" : ui.cards.none;
-  cards.onclick = () => startCards(lang, makeDeck(learning, lookups, new Date()));
+  cards.onclick = () => startCards(lang, makeDeck(learning, lookups, new Date()), lookups, level);
   drawWords($("words-learning"), code, learning, lookups, items);
   $("known-section").hidden = !learned.length;
   $("known-title").textContent = `${ui.knownWords} (${learned.length})`;
@@ -551,9 +575,11 @@ async function renderFlags() {
       );
       li.append(head);
       if (f.note) li.append(make("p", f.note, "flag-note"));
-      const sentence = make("p", f.request.sentence, "flag-sentence");
-      sentence.lang = f.request.language;
-      li.append(sentence);
+      if (f.request.sentence) {
+        const sentence = make("p", f.request.sentence, "flag-sentence");
+        sentence.lang = f.request.language;
+        li.append(sentence);
+      }
       const grammar = make("p", lang ? grammarLine(lang, f.result) : f.result.lemma, "hint");
       const hints = make("ol", "", "flag-hints");
       grammar.lang = hints.lang = f.request.language;
@@ -650,8 +676,8 @@ async function renderSettings(settings: Settings) {
       const level = make("select");
       level.name = `level-${code}`;
       level.setAttribute("aria-label", `Your level in ${LANGUAGES[code].englishName}`);
-      for (const l of LEVELS) level.append(new Option(l, l));
-      level.value = settings.languages[code]?.level ?? "B1";
+      for (const l of LEVELS) level.append(new Option(`${l} · ${LEVEL_NAMES[l]}`, l));
+      level.value = levelIn(settings, code);
       row.append(label, level);
       return row;
     }),
@@ -675,7 +701,7 @@ async function render() {
   $("settings-view").hidden = view !== "settings";
   if (view === "settings") await renderSettings(settings);
   else if (view === "home") await renderHome(settings);
-  else await renderLanguage(view);
+  else await renderLanguage(view, levelIn(settings, view));
 }
 
 $("settings-form").addEventListener("submit", async (ev) => {

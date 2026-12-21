@@ -97,6 +97,20 @@ button.google:hover { background: #f5f5f5; }
 .cards-word { margin: 26px 0 22px; font-size: 28px; font-weight: 700; text-align: center; overflow-wrap: anywhere; }
 .cards-row { display: flex; justify-content: flex-end; flex-wrap: wrap; gap: 8px; margin-top: 18px; }
 .cards-row .primary { background: #2b6cb0; border: 1px solid #1d5fa8; border-radius: 5px; color: #fff; }
+.cards-question { min-height: 1.5em; margin: -12px 0 12px; text-align: center; color: #555; }
+.cards-question.good { color: #2a7a2a; font-weight: 600; }
+.cards-question.bad { color: #a33; font-weight: 600; }
+.cards-options { display: grid; gap: 8px; margin-bottom: 14px; }
+.cards-options button { padding: 9px 12px; border: 1px solid #c8c8c8; border-radius: 7px; background: #fff; color: inherit;
+  text-align: left; font-size: 14.5px; line-height: 1.4; cursor: pointer; }
+.cards-options button:hover:enabled, .cards-options button:focus-visible { border-color: #2b6cb0; background: #eef5fc; }
+.cards-options button:disabled { color: #777; cursor: default; }
+.cards-options button.right { border-color: #2a7a2a; background: #e3f3e3; color: #1a1a1a; }
+.cards-options button.wrong { border-color: #c55; background: #fbeaea; color: #1a1a1a; }
+.cards-row .flag-pista { margin-right: auto; border: 0; background: none; color: #777; font-size: 13px; cursor: pointer; }
+.cards-row .flag-pista:hover { color: #a33; }
+.cards-row span.hint { margin-right: auto; align-self: center; }
+#cards:focus { outline: none; }
 .cards-done { margin: 28px 0; text-align: center; font-size: 17px; }
 .cards-error { color: #a00; }
 
@@ -129,3 +143,8 @@ tr.form td:first-child { padding-left: 1.6em; }
 .words-head { display: flex; align-items: center; gap: 12px; margin-bottom: 8px; }
 .words-head h2 { margin: 0; }
 .words-head button { margin-left: auto; font-size: 14px; }
+.lang-top { display: flex; flex-wrap: wrap; align-items: center; gap: 0 10px; margin-bottom: 16px; }
+.lang-top h1 { margin: 0 auto 0 0; }
+.lang-top label, .lang-top select { margin: 0; }
+.lang-top select { width: auto; padding: 6px 8px; font: inherit; font-size: 14px; }
+.lang-top p { flex-basis: 100%; margin: 4px 0 0; text-align: right; }

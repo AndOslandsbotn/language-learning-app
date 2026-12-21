@@ -3,6 +3,7 @@
 // (a few cents for both models). Reads the key from .env, never prints it.
 //
 // Usage: npm run try-hints -- [haiku|sonnet|both]
+//        LEVEL=A1 npm run try-hints -- haiku        (for a reader at that level)
 //        EFFORT=medium npm run try-hints -- haiku   (low is the default)
 import { readFile } from "node:fs/promises";
 import { claudeProvider, type ClaudeModel, type Effort } from "../src/hints/claude.ts";
@@ -78,7 +79,7 @@ for (const model of models) {
   let totalMs = 0;
   let totalUsd = 0;
   let maxInput = 0;
-  console.log(`\n=== ${model}, effort ${effort} ===`);
+  console.log(`\n=== ${model}, effort ${effort}, level ${process.env.LEVEL || "of each case, or B1"} ===`);
   for (const c of cases) {
     const started = performance.now();
     try {
@@ -89,7 +90,7 @@ for (const model of models) {
         pageTitle: c.pageTitle ?? "",
         heading: c.heading ?? "",
         language: c.language,
-        level: c.level || "B1",
+        level: process.env.LEVEL || c.level || "B1",
       });
       const ms = performance.now() - started;
       const usd = usage ? costUsd(model, usage) : 0;

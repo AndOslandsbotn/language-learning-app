@@ -121,7 +121,16 @@ export function applyRows(local: LocalData, rows: SyncRow[], pending: ReadonlySe
         const remote = withoutSentence(d as unknown as LookupRecord);
         const have = lookups.get(row.id);
         const depth = Math.max(have ? depthOf(have.hintsShown) : 0, depthOf(remote.hintsShown)) as HintDepth;
-        lookups.set(row.id, { ...(have && mine ? have : remote), hintsShown: depth });
+        const next: LookupRecord = { ...(have && mine ? have : remote), hintsShown: depth };
+        // Explanations added on another device meanwhile are not lost.
+        for (const k of ["morePistas", "badPistas"] as const) {
+          const all = [have?.[k], remote[k]].flatMap((v) => (Array.isArray(v) ? v : []));
+          if (all.length) next[k] = [...new Set(all)];
+        }
+        if (have?.pistaLevels || isObj(remote.pistaLevels)) {
+          next.pistaLevels = { ...have?.pistaLevels, ...(isObj(remote.pistaLevels) ? remote.pistaLevels : {}) };
+        }
+        lookups.set(row.id, next);
         break;
       }
       case "flag":

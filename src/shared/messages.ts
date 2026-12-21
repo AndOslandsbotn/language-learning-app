@@ -12,7 +12,12 @@ export type Request =
   | { type: "knew"; item: string; form: string; url: string }
   /** The result of a flashcard, from the home page: the hints needed for the word of
    *  this lookup. Answered with a KnewReply. */
-  | { type: "review"; lookupId: string; depth: HintDepth }
+  | { type: "review"; lookupId: string; depth: HintDepth; choice: boolean }
+  /** Asks Claude for one more explanation for each of these lookups that has fewer than
+   *  three. One call for all; none when nothing is needed. From the home page only. */
+  | { type: "morePistas"; lookupIds: string[] }
+  /** Flags an explanation on a flashcard as bad. */
+  | { type: "badPista"; lookupId: string; text: string }
   | {
       type: "conjugation";
       language: string;
@@ -59,8 +64,13 @@ export type ConjugationReply =
   | { ok: false; error: "limit_reached"; spentUsd: number; limitUsd: number }
   | { ok: false; error: "account_limit" | "no_api_key" | "not_free" | "failed"; message: string };
 
+export type PistasReply =
+  | { ok: true; added: number }
+  | { ok: false; error: "limit_reached"; spentUsd: number; limitUsd: number }
+  | { ok: false; error: "account_limit" | "no_api_key" | "failed"; message: string };
+
 /** What to tell the user when a call failed, in English. */
-export function errorText(reply: Exclude<LookupReply | ConjugationReply, { ok: true }>): string {
+export function errorText(reply: Exclude<LookupReply | ConjugationReply | PistasReply, { ok: true }>): string {
   switch (reply.error) {
     case "limit_reached":
       return `Spending limit reached ($${reply.spentUsd.toFixed(2)} of $${reply.limitUsd.toFixed(2)}). Raise it on the home page to continue.`;

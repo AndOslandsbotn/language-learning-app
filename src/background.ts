@@ -5,6 +5,7 @@ import { checkBudget, costUsd, estimateInputTokens, worstCaseUsd } from "./share
 import {
   addFlag,
   addKnown,
+  addPistas,
   addLookup,
   addSpent,
   deleteKnown,
@@ -16,10 +17,13 @@ import {
   migrateStorage,
   saveVerb,
   putCachedHint,
+  rejectPista,
   setHintDepth,
   type Settings,
 } from "./shared/storage.ts";
-import { hintKey } from "./shared/cards.ts";
+import { DECK_MAX, hintKey } from "./shared/cards.ts";
+import { PISTAS_MAX, pistasAt, pistasOf } from "./shared/quiz.ts";
+import { pistaMessage } from "./hints/pistas.ts";
 import { keptRequest } from "./shared/flags.ts";
 import type { ConjugationReply, LookupReply, Request } from "./shared/messages.ts";
 import { HintError, type HintProvider } from "./hints/provider.ts";
@@ -29,6 +33,10 @@ import {
   CONJUGATION_MODEL,
   CONJUGATION_PROMPT_TOKENS,
   conjugateWithClaude,
+  PISTA_MAX_OUTPUT_TOKENS,
+  PISTA_MODEL,
+  PISTA_PROMPT_TOKENS,
+  pistasWithClaude,
 } from "./hints/claude.ts";
 import type { HintDepth, HintResult, LookupRequest } from "./shared/types.ts";
 import { pageOrigins } from "./shared/sites.ts";
@@ -36,9 +44,9 @@ import { isLangCode, LANGUAGES } from "./shared/languages.ts";
 import { hasSeenForm, pack, unpack, AVOIR, ETRE, HABER, type PackedTable, type VerbTable } from "./shared/conjugate.ts";
 import { ruleTable } from "./shared/rules.ts";
 import { deleteAccount, signInWithGoogle, signOut, syncNow, syncSoon, syncStatus } from "./sync/client.ts";
-import type { AccountReply, KnewReply, KnowAllReply } from "./shared/messages.ts";
+import type { AccountReply, KnewReply, KnowAllReply, PistasReply } from "./shared/messages.ts";
 import { itemKey } from "./shared/strength.ts";
-import type { VerbDetails } from "./shared/types.ts";
+import type { LookupRecord, VerbDetails } from "./shared/types.ts";
 import { ES_VERBS } from "./shared/verbs/es.ts";
 import { FR_VERBS } from "./shared/verbs/fr.ts";
 
@@ -70,10 +78,22 @@ async function save(req: LookupRequest, url: string, result: HintResult): Promis
     hintsShown: 1,
     translation: result.hint3,
     explanation: result.hint1,
+    level: req.level,
     synonyms: result.hint2,
   });
   return id;
 }
+
+/** What a new record of the same word starts from: the word itself, without the hints
+ *  or marks of the record it comes from. */
+const wordOf = ({ language, formSeen, lemma, partOfSpeech, gender, verb }: LookupRecord) => ({
+  language,
+  formSeen,
+  lemma,
+  partOfSpeech,
+  gender,
+  verb,
+});
 
 /** Records that the user knew a highlighted word. Free: no call to Claude. */
 async function knew(key: string, form: string, url: string): Promise<KnewReply> {
@@ -82,9 +102,8 @@ async function knew(key: string, form: string, url: string): Promise<KnewReply> 
   if (!last) return { ok: false };
   const id = crypto.randomUUID();
   // Same word as the last lookup; the verb details belong to that exact form.
-  const { translation: _t, explanation: _e, synonyms: _s, card: _c, ...word } = last;
   await addLookup({
-    ...word,
+    ...wordOf(last),
     id,
     at: new Date().toISOString(),
     url,
@@ -113,13 +132,102 @@ async function knowAll(language: string, input: string[]): Promise<KnowAllReply>
 }
 
 /** Records a flashcard: the word was met again, with this many hints needed. */
-async function review(lookupId: string, depth: HintDepth): Promise<KnewReply> {
+async function review(lookupId: string, depth: HintDepth, choice: boolean): Promise<KnewReply> {
   const from = (await getLookups()).find((l) => l.id === lookupId);
   if (!from || ![0, 1, 2, 3].includes(depth)) return { ok: false };
-  const { translation, explanation: _e, synonyms: _s, ...word } = from;
   const id = crypto.randomUUID();
-  await addLookup({ ...word, id, at: new Date().toISOString(), hintsShown: depth, card: true });
-  return { ok: true, id, translation: translation ?? null };
+  await addLookup({
+    ...wordOf(from),
+    id,
+    at: new Date().toISOString(),
+    url: from.url,
+    hintsShown: depth,
+    card: true,
+    ...(choice ? { choice } : {}),
+  });
+  return { ok: true, id, translation: from.translation ?? null };
+}
+
+/** A round being filled up: a second one meanwhile must not pay for the same words. */
+let fetchingPistas = false;
+
+/** One more explanation for each of these words that has fewer than three for the
+ *  user's level, in one call to Claude. They are used from the next round on. */
+async function morePistas(ids: string[]): Promise<PistasReply> {
+  const lookups = await getLookups();
+  const wanted = new Set(ids.slice(0, DECK_MAX));
+  const language = lookups.find((l) => wanted.has(l.id))?.language;
+  if (fetchingPistas || !isLangCode(language)) return { ok: true, added: 0 };
+  const settings = await getSettings();
+  const level = settings.languages[language]?.level ?? "B1";
+  const requests = lookups.flatMap((lookup) => {
+    if (!wanted.has(lookup.id) || lookup.language !== language) return [];
+    const key = itemKey(lookup);
+    const same = lookups.filter((l) => itemKey(l) === key);
+    if (pistasAt(lookup, same, level).length >= PISTAS_MAX) return [];
+    return [{ lookup, have: pistasOf(lookup, same, level) }];
+  });
+  if (!requests.length) return { ok: true, added: 0 };
+  if (!settings.apiKey) return { ok: false, error: "no_api_key", message: "" };
+  const reserve = worstCaseUsd(
+    PISTA_MODEL,
+    estimateInputTokens(pistaMessage(requests, level).length, PISTA_PROMPT_TOKENS),
+    PISTA_MAX_OUTPUT_TOKENS,
+  );
+  const spent = (await getSpent()) + reservedUsd;
+  if (!checkBudget({ spentUsd: spent, limitUsd: settings.limitUsd }, reserve).ok) {
+    return { ok: false, error: "limit_reached", spentUsd: spent, limitUsd: settings.limitUsd };
+  }
+  if (fetchingPistas) return { ok: true, added: 0 };
+  fetchingPistas = true;
+  reservedUsd += reserve;
+  try {
+    const { texts, usage } = await pistasWithClaude(settings.apiKey, LANGUAGES[language], requests, level);
+    await addSpent(costUsd(PISTA_MODEL, usage));
+    await addPistas(texts, level);
+    return { ok: true, added: texts.size };
+  } catch (err) {
+    if (err instanceof HintError) {
+      if (err.usage) await addSpent(costUsd(PISTA_MODEL, err.usage));
+      return { ok: false, error: err.kind, message: err.message };
+    }
+    return { ok: false, error: "failed", message: err instanceof Error ? err.message : String(err) };
+  } finally {
+    fetchingPistas = false;
+    reservedUsd -= reserve;
+  }
+}
+
+/** Takes an explanation off the flashcards, and lists it with the flagged hints. */
+async function badPista(id: string, text: string): Promise<void> {
+  const r = (await getLookups()).find((l) => l.id === id);
+  if (!r) return;
+  await rejectPista(id, text);
+  const settings = await getSettings();
+  await addFlag({
+    id: crypto.randomUUID(),
+    at: new Date().toISOString(),
+    lookupId: id,
+    url: r.url,
+    request: {
+      word: r.formSeen,
+      sentence: "",
+      language: r.language,
+      level: isLangCode(r.language) ? settings.languages[r.language]?.level ?? "" : "",
+    },
+    result: {
+      hint1: text,
+      hint2: r.synonyms ?? [],
+      hint3: r.translation ?? "",
+      lemma: r.lemma,
+      partOfSpeech: r.partOfSpeech,
+      gender: r.gender,
+      verb: r.verb,
+    },
+    model: text === r.explanation ? settings.model : PISTA_MODEL,
+    reasons: ["other"],
+    note: "On a flashcard",
+  });
 }
 
 async function lookup(input: LookupRequest, url: string): Promise<LookupReply> {
@@ -382,9 +490,24 @@ ext.runtime.onMessage.addListener((msg: Request, sender, sendResponse) => {
     return true;
   }
   if (msg.type === "review") {
-    (fromHome(sender.url) ? review(msg.lookupId, msg.depth) : Promise.resolve<KnewReply>({ ok: false }))
+    (fromHome(sender.url) ? review(msg.lookupId, msg.depth, msg.choice) : Promise.resolve<KnewReply>({ ok: false }))
       .catch((): KnewReply => ({ ok: false }))
       .then(sendResponse);
+    return true;
+  }
+  if (msg.type === "morePistas") {
+    (fromHome(sender.url)
+      ? morePistas(msg.lookupIds)
+      : Promise.resolve<PistasReply>({ ok: false, error: "failed", message: "Only from the home page." })
+    )
+      .catch((err): PistasReply => ({ ok: false, error: "failed", message: String(err) }))
+      .then(sendResponse);
+    return true;
+  }
+  if (msg.type === "badPista") {
+    (fromHome(sender.url) ? badPista(msg.lookupId, msg.text) : Promise.resolve())
+      .then(() => sendResponse(true))
+      .catch(() => sendResponse(false));
     return true;
   }
   if (msg.type === "hintDepth") {

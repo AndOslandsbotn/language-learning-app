@@ -45,9 +45,17 @@ The meaning must fit the sentence, not just be the most common meaning.
   that don't stick per language; a word opens to its hints one at a time (not recorded).
 - **Flashcards** (`src/shared/cards.ts`, `src/home/cards.ts`): "Make flashcards" makes a deck
   of one language's words on the front page, or of all words being learned on its own page:
-  one card per item not known yet, at most 20 a round, the weakest first. A card shows the
-  word alone; the hints needed are saved as a lookup record with `card: true`, so
-  they move the strength by the same rules, but are not counted as lookups.
+  one card per item not known yet, at most 20 a round, the weakest first. The results are
+  saved as lookup records with `card: true`, not counted as lookups.
+- **Cards are multiple choice** (`src/shared/quiz.ts`): the word, its explanation ("pista") and
+  four of other words, of the same type if possible and never of a synonym, plus "I don't
+  know". Right counts as 90 instead of 100 (`choice: true`, one guess in five is right), so a
+  new word needs three days; wrong counts as hint 3. With fewer than three options the card
+  shows the word's own hints one at a time, as before.
+- **Up to three pistas per word** take turns. Starting a round makes one Haiku call for all its
+  words with fewer than three at the user's level (`src/hints/pistas.ts`; estimated under $0.001 for 20 words, not
+  measured), saved in `morePistas` for the next round. Replies containing the word are dropped.
+  "Pista mala" on a card stops a pista (`badPistas`) and lists it with the flagged hints.
 - **Page text is not stored** with a lookup, not even the sentence (Andreas decided this, for
   copyright): it goes to Claude for the hints and is then forgotten. The hint cache is keyed by
   a fingerprint (`hintKey`). Only a flag (⚑) keeps its sentence, and never the paragraph,
@@ -62,6 +70,12 @@ The meaning must fit the sentence, not just be the most common meaning.
   verb that would need Claude gets a button that says what it costs. Settings (spending,
   sites, languages and levels, API key) are shared and in English. Each language has its
   own CEFR level.
+- **Level:** the user chooses it per language, at the top of the language's page or in
+  settings; Ainos never estimates or changes it (Andreas decided this). It decides how
+  explanations and synonyms are written: `src/hints/levels.ts` has the rules per level, and a
+  prompt gets only those of the reader's level. An explanation is saved with its level
+  (`level`, `pistaLevels`); once there is one for the current level, those of other levels
+  are not shown. Older ones have no level and count as another level.
 - **Claude access:** an Anthropic API key, entered in the extension's settings.
   Providers sit behind `HintProvider` (`src/hints/provider.ts`) so they can be swapped.
 - **Model:** Haiku 5.5 by default, at low effort: about 1.2 s and $0.0004 a lookup, 19-20 of
@@ -160,7 +174,8 @@ src/home/home.ts   home page: spending, weekly totals, word list, sites, account
 src/home/cards.ts  the flashcard dialog; dom.ts has the page's small helpers
 src/popup/         toolbar popup: turn Ainos on or off for the current site
 src/hints/         HintProvider interface; prompt.ts (prompt, schema, reply check);
-                   claude.ts (the Claude provider)
+                   levels.ts (how to write for each CEFR level);
+                   claude.ts (the Claude provider); pistas.ts (more explanations)
 src/shared/        types, budget, storage, word list, text helpers, ext shim,
                    languages (per-language tables), conjugate.ts, rules.ts (regular
                    verbs), verbs/ (built-in tables), sync.ts (merge rules), config.ts,
@@ -184,6 +199,7 @@ npm run check      # typecheck + tests + build
 npm run build      # bundle into dist/
 npm run watch      # rebuild on change
 npm run try-hints -- haiku   # try the prompt on test/hints (costs a few cents; Andreas runs it)
+LEVEL=A1 npm run try-hints -- haiku   # the same, for a reader at that level
 npm run verbs-by-hand        # write the built-in conjugation tables (free, no API)
 ```
 

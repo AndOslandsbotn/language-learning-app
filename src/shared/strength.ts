@@ -14,14 +14,18 @@ import type { HintDepth, LookupRecord, PartOfSpeech } from "./types.ts";
 
 /** By hints needed: none (knew it), 1, 2, 3. Hints alone never quite reach KNOWN_AT. */
 export const TARGET: Record<HintDepth, number> = { 0: 100, 1: 75, 2: 40, 3: 0 };
+/** For the right choice on a flashcard: a little less than "knew it", since one in
+ *  five guesses is right. From nothing it takes three days of right answers. */
+export const CHOSEN = 90;
 const UP = 0.5;
 const DOWN = 0.25;
 export const KNOWN_AT = 75;
 export const KNOWN_UNTIL = 50;
 
-/** The strength after one day's result. */
-export function step(strength: number, result: HintDepth): number {
-  const gap = TARGET[result] - strength;
+/** The strength after one day's result; `chosen` when the word was known only by
+ *  choosing it on a flashcard. */
+export function step(strength: number, result: HintDepth, chosen = false): number {
+  const gap = (chosen && result === 0 ? CHOSEN : TARGET[result]) - strength;
   return strength + gap * (gap > 0 ? UP : DOWN);
 }
 
@@ -62,6 +66,8 @@ export interface Item {
   /** The day of the latest result, and that result. */
   day: string;
   result: HintDepth;
+  /** True when all of that day was choosing on flashcards. */
+  chosen: boolean;
   /** Translation from the latest lookup that has one. */
   translation: string | null;
 }
@@ -109,6 +115,7 @@ export function progress(records: readonly LookupRecord[]): Progress {
         knownSince: null,
         day: "",
         result: 0,
+        chosen: false,
         translation: null,
       };
       items.set(key, item);
@@ -120,11 +127,13 @@ export function progress(records: readonly LookupRecord[]): Progress {
       before.set(key, { strength: item.strength, known: item.known });
       item.day = day;
       item.result = r.hintsShown;
+      item.chosen = Boolean(r.choice);
     } else {
       item.result = Math.max(item.result, r.hintsShown) as HintDepth;
+      item.chosen &&= Boolean(r.choice);
     }
     const start = before.get(key)!;
-    item.strength = step(start.strength, item.result);
+    item.strength = step(start.strength, item.result, item.chosen);
     const known = item.strength >= (start.known ? KNOWN_UNTIL : KNOWN_AT);
     if (known !== item.known) {
       learned += known ? 1 : -1;

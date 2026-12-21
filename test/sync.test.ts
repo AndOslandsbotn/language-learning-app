@@ -144,3 +144,12 @@ test("a sentence saved by an older version is dropped", () => {
   const next = applyRows(base(), [{ kind: "lookup", id: "old", data, deleted: false }]);
   assert.deepEqual(next.lookups.find((l) => l.id === "old"), old);
 });
+
+test("explanations added on two devices are both kept", () => {
+  const mine = { ...lookup("p", "2026-12-20T10:00:00.000Z"), morePistas: ["uno"], pistaLevels: { uno: "A2" } };
+  const theirs = { ...mine, morePistas: ["dos"], pistaLevels: { dos: "B2" }, badPistas: ["mal"] };
+  const row = { kind: "lookup", id: "p", data: theirs, deleted: false, updated_at: "2026-12-21T10:00:00.000Z" } as unknown as SyncRow;
+  const out = applyRows({ ...base(), lookups: [mine] }, [row], new Set(["lookup:p"])).lookups[0]!;
+  assert.deepEqual([out.morePistas, out.badPistas], [["uno", "dos"], ["mal"]]);
+  assert.deepEqual(out.pistaLevels, { uno: "A2", dos: "B2" });
+});

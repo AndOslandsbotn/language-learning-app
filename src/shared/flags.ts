@@ -24,7 +24,8 @@ export function toTestCases(flags: FlagRecord[]) {
     note:
       "Exported from flagged hints. lemma, partOfSpeech, gender and verb are copied from the reply " +
       "that was flagged: correct them before adding a case to test/hints/cases.json.",
-    cases: flags.map((f) => ({
+    // An explanation flagged on a flashcard has no sentence, so it makes no test case.
+    cases: flags.filter((f) => f.request.sentence).map((f) => ({
       language: f.request.language,
       sentence: f.request.sentence,
       word: f.request.word,

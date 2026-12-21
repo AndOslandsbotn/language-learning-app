@@ -9,6 +9,15 @@ export const LANGUAGE_CODES = ["es", "fr"] as const;
 export type LangCode = (typeof LANGUAGE_CODES)[number];
 
 export const LEVELS = ["A1", "A2", "B1", "B2", "C1", "C2"] as const;
+/** In English, for the settings; the language pages have their own (UiText). */
+export const LEVEL_NAMES: Record<(typeof LEVELS)[number], string> = {
+  A1: "beginner",
+  A2: "elementary",
+  B1: "intermediate",
+  B2: "upper intermediate",
+  C1: "advanced",
+  C2: "near-native",
+};
 
 export interface VerbForm {
   code: string;
@@ -54,8 +63,23 @@ export interface UiText {
   marked: { know: string; hints: string; oops: string };
   /** Marking many words as known at once. */
   many: { these: (n: number) => string; rest: (n: number) => string; saved: (n: number) => string; undo: string; close: string };
-  /** Flashcards; `clean` is the number known without a hint. */
-  cards: { title: string; make: (n: number) => string; none: string; next: string; done: (n: number, clean: number) => string };
+  /** The choice of level on the language's page. */
+  level: { label: string; names: Record<(typeof LEVELS)[number], string>; note: string };
+  /** Flashcards; `right` is the number known. */
+  cards: {
+    title: string;
+    make: (n: number) => string;
+    none: string;
+    question: string;
+    dontKnow: string;
+    right: string;
+    wrong: string;
+    /** Marks the explanation shown as bad, and the thanks for it. */
+    bad: string;
+    badDone: string;
+    next: string;
+    done: (n: number, right: number) => string;
+  };
   thisWeek: string;
   weekSummary: (lookups: number, firstHintOnly: number) => string;
   learnedThisWeek: (n: number) => string;
@@ -194,12 +218,23 @@ const es: Language = {
       undo: "Deshacer",
       close: "Cerrar",
     },
+    level: {
+      label: "Tu nivel",
+      names: { A1: "principiante", A2: "elemental", B1: "intermedio", B2: "intermedio alto", C1: "avanzado", C2: "casi nativo" },
+      note: "Las pistas nuevas se escriben para este nivel.",
+    },
     cards: {
       title: "Tarjetas",
       make: (n) => (n ? `Crear tarjetas (${n})` : "Crear tarjetas"),
       none: "Estas palabras todavía no tienen pistas guardadas. Vuelve a consultarlas en una página.",
+      question: "¿Qué significa?",
+      dontKnow: "No lo sé",
+      right: "Correcto",
+      wrong: "No es esa",
+      bad: "Pista mala",
+      badDone: "Gracias, no volverá a salir.",
       next: "Siguiente",
-      done: (n, k) => `Has repasado ${n} ${n === 1 ? "tarjeta" : "tarjetas"}, ${k} sin pistas.`,
+      done: (n, k) => `Has repasado ${n} ${n === 1 ? "tarjeta" : "tarjetas"}, ${k} ${k === 1 ? "correcta" : "correctas"}.`,
     },
     thisWeek: "Esta semana",
     weekSummary: (n, k) =>
@@ -341,12 +376,23 @@ const fr: Language = {
       undo: "Annuler",
       close: "Fermer",
     },
+    level: {
+      label: "Votre niveau",
+      names: { A1: "débutant", A2: "élémentaire", B1: "intermédiaire", B2: "intermédiaire avancé", C1: "avancé", C2: "quasi natif" },
+      note: "Les nouveaux indices sont rédigés pour ce niveau.",
+    },
     cards: {
       title: "Cartes",
       make: (n) => (n ? `Créer des cartes (${n})` : "Créer des cartes"),
       none: "Ces mots n'ont pas encore d'indices enregistrés. Recherchez-les de nouveau sur une page.",
+      question: "Qu'est-ce que ça veut dire ?",
+      dontKnow: "Je ne sais pas",
+      right: "Exact",
+      wrong: "Ce n'est pas ça",
+      bad: "Mauvais indice",
+      badDone: "Merci, il n'apparaîtra plus.",
       next: "Suivante",
-      done: (n, k) => `Vous avez révisé ${n} ${n === 1 ? "carte" : "cartes"}, dont ${k} sans indice.`,
+      done: (n, k) => `Vous avez révisé ${n} ${n === 1 ? "carte" : "cartes"}, dont ${k} ${k > 1 ? "justes" : "juste"}.`,
     },
     thisWeek: "Cette semaine",
     weekSummary: (n, k) =>

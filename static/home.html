@@ -51,7 +51,12 @@
 
     <!-- One language: everything here is written in that language. -->
     <div id="lang-view" hidden>
-      <h1 id="lang-title"></h1>
+      <div class="lang-top">
+        <h1 id="lang-title"></h1>
+        <label for="lang-level" id="lang-level-label"></label>
+        <select id="lang-level" aria-describedby="lang-level-note"></select>
+        <p id="lang-level-note" class="hint"></p>
+      </div>
       <section>
         <h2 id="week-title"></h2>
         <p id="week-text"></p>

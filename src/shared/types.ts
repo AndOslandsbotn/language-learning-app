@@ -84,6 +84,16 @@ export interface LookupRecord {
   synonyms?: string[];
   /** True for a flashcard: counts for the strength, but is not a lookup. */
   card?: boolean;
+  /** True for a flashcard answered by choosing among explanations. */
+  choice?: boolean;
+  /** The reader's level that `explanation` was written for; unknown in older records. */
+  level?: string;
+  /** More explanations of the same meaning, written by Claude for the flashcards. */
+  morePistas?: string[];
+  /** The level each of those was written for. */
+  pistaLevels?: Record<string, string>;
+  /** Explanations the user marked as bad: not shown on flashcards again. */
+  badPistas?: string[];
 }
 
 /** Words the user marked as known all at once, without looking them up: one record

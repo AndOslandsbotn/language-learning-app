@@ -1,5 +1,7 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
+import { pistaPrompt } from "../src/hints/pistas.ts";
+import { LEVELS } from "../src/shared/languages.ts";
 import { buildSystemPrompt, buildUserMessage, hintSchema, toHintResult } from "../src/hints/prompt.ts";
 import { LANGUAGES } from "../src/shared/languages.ts";
 
@@ -88,10 +90,22 @@ test("the user message carries every field, and the level defaults to B1", () =>
 });
 
 test("each language gets its own prompt and verb form codes", () => {
-  assert.match(buildSystemPrompt(fr), /hint1: a short explanation in French/);
-  assert.match(buildSystemPrompt(fr), /cond_present: Conditionnel présent/);
-  assert.match(buildSystemPrompt(es), /ind_preterite: Indicativo pretérito perfecto simple/);
+  assert.match(buildSystemPrompt(fr, "B1"), /hint1: a short explanation in French/);
+  assert.match(buildSystemPrompt(fr, "B1"), /cond_present: Conditionnel présent/);
+  assert.match(buildSystemPrompt(es, "B1"), /ind_preterite: Indicativo pretérito perfecto simple/);
   const schema = hintSchema(es);
   assert.deepEqual([...schema.required].sort(), ["gender", "hint1", "hint2", "hint3", "lemma", "partOfSpeech", "verb"]);
   assert.ok(schema.properties.verb.anyOf[0].properties.form.enum.includes("subj_pluperfect"));
+});
+
+test("the prompts carry the rules of the reader's own level only", () => {
+  for (const prompt of [buildSystemPrompt, pistaPrompt]) {
+    const [a1, b2] = [prompt(es, "A1"), prompt(es, "B2")];
+    assert.match(a1, /at most 10 words/);
+    assert.doesNotMatch(a1, /upper-intermediate/);
+    assert.match(b2, /upper-intermediate/);
+    assert.doesNotMatch(b2, /beginner|simple words/);
+    assert.equal(prompt(es, ""), prompt(es, "B1"));
+    assert.equal(new Set(LEVELS.map((l) => prompt(es, l))).size, LEVELS.length);
+  }
 });
