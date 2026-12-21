@@ -1,6 +1,6 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
-import { aroundWord, fillHints, hintsOf, makeDeck, savedFor } from "../src/shared/cards.ts";
+import { fillHints, hintKey, hintsOf, makeDeck, savedFor, withoutSentence } from "../src/shared/cards.ts";
 import { progress } from "../src/shared/strength.ts";
 import { wordList } from "../src/shared/words.ts";
 import type { HintResult, LookupRecord } from "../src/shared/types.ts";
@@ -16,7 +16,6 @@ const rec = (day: number, over: Partial<LookupRecord>): LookupRecord => ({
   partOfSpeech: "noun",
   gender: null,
   verb: null,
-  sentence: "La casa es grande.",
   hintsShown: 3,
   ...over,
 });
@@ -56,16 +55,21 @@ test("a flashcard moves the strength but is not a lookup", () => {
   assert.equal(progress(records).items.values().next().value!.strength, 62.5);
 });
 
-test("the word is found in its sentence as a whole word", () => {
-  assert.deepEqual(aroundWord("Casado busca casa nueva.", "casa"), ["Casado busca ", "casa", " nueva."]);
-  assert.deepEqual(aroundWord("Echamos  de menos esto.", "echamos de menos")?.[1], "Echamos  de menos");
-  assert.equal(aroundWord("Nada aquí.", "casa"), null);
-});
-
 test("older lookups get their hints from the reply cache", () => {
   const hit = { hint1: "Edificio", hint2: ["hogar"], hint3: "house", lemma: "casa" } as HintResult;
   const cache = { [["claude-haiku-5-5", "B1", "es", "casa", "La casa es grande."].join("\u0000")]: hit };
-  const old = rec(1, { formSeen: "Casa" });
-  const filled = fillHints([old, rec(1, { sentence: "Otra casa." }), rec(1, { explanation: "own" }), rec(1, { hintsShown: 0 })], cache);
+  const sentence = "La casa es grande.";
+  const old = { ...rec(1, { formSeen: "Casa" }), sentence };
+  const other = { ...rec(1, {}), sentence: "Otra casa." };
+  const own = { ...rec(1, { explanation: "own" }), sentence };
+  const knew = { ...rec(1, { hintsShown: 0 }), sentence };
+  const filled = fillHints([old, other, own, knew], cache);
   assert.deepEqual(filled, [{ ...old, explanation: "Edificio", synonyms: ["hogar"], translation: "house" }]);
+});
+
+test("no sentence is left in a lookup or in a cache key", async () => {
+  const r = rec(1, {});
+  assert.deepEqual(withoutSentence({ ...r, sentence: "La casa es grande." }), r);
+  assert.match(await hintKey("es\u0000casa\u0000La casa es grande."), /^[0-9a-f]{64}$/);
+  assert.notEqual(await hintKey("a"), await hintKey("b"));
 });

@@ -11,6 +11,8 @@
 import type { PackedTable } from "./conjugate.ts";
 import type { Settings, SpendRecord } from "./storage.ts";
 import { isAvatarId } from "./avatar.ts";
+import { withoutSentence } from "./cards.ts";
+import { keptRequest } from "./flags.ts";
 import type { FlagRecord, HintDepth, KnownBatch, LookupRecord } from "./types.ts";
 
 export type SyncKind = "lookup" | "flag" | "verb" | "spend" | "settings" | "known";
@@ -115,7 +117,8 @@ export function applyRows(local: LocalData, rows: SyncRow[], pending: ReadonlySe
     switch (row.kind) {
       case "lookup": {
         if (row.deleted || !isObj(d) || typeof d.id !== "string") break;
-        const remote = d as unknown as LookupRecord;
+        // Older versions of Ainos sent the sentence too: not kept.
+        const remote = withoutSentence(d as unknown as LookupRecord);
         const have = lookups.get(row.id);
         const depth = Math.max(have ? depthOf(have.hintsShown) : 0, depthOf(remote.hintsShown)) as HintDepth;
         lookups.set(row.id, { ...(have && mine ? have : remote), hintsShown: depth });
@@ -124,7 +127,11 @@ export function applyRows(local: LocalData, rows: SyncRow[], pending: ReadonlySe
       case "flag":
         if (mine) break;
         if (row.deleted) flags.delete(row.id);
-        else if (isObj(d) && typeof d.id === "string") flags.set(row.id, d as unknown as FlagRecord);
+        else if (isObj(d) && typeof d.id === "string") {
+          const f = d as unknown as FlagRecord;
+          // Older versions of Ainos sent the whole paragraph too: not kept.
+          if (isObj(f.request)) flags.set(row.id, { ...f, request: keptRequest(f.request) });
+        }
         break;
       case "known":
         if (mine) break;

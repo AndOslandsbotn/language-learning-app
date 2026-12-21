@@ -15,7 +15,6 @@ function rec(lemma: string, at: string, hintsShown: 0 | 1 | 2 | 3, formSeen = le
     partOfSpeech: "verb",
     gender: null,
     verb: null,
-    sentence: "",
     hintsShown,
   };
 }

@@ -500,7 +500,6 @@ function showBar(word: HoveredWord) {
         type: "knew",
         item: word.item.key,
         form: found.req.word,
-        sentence: found.req.sentence,
         url: location.href,
       } satisfies Request)
       .catch(() => ({ ok: false }))) as KnewReply;

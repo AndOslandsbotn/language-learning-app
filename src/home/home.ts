@@ -20,7 +20,7 @@ import type { LookupRecord } from "../shared/types.ts";
 import { fullTable, moodOf, personIndex } from "../shared/conjugate.ts";
 import { allTenses, type SeenForms } from "../conjugation-view.ts";
 import { hintsOf, makeDeck, savedFor } from "../shared/cards.ts";
-import { hintBlock, sentenceLine, startCards } from "./cards.ts";
+import { hintBlock, startCards } from "./cards.ts";
 import { $, ask, make } from "./dom.ts";
 import type { SyncStatus } from "../sync/client.ts";
 import {
@@ -259,7 +259,7 @@ function stickyWord(code: LangCode, w: WordEntry, lookups: LookupRecord[]): HTML
     }
     const text = make("div");
     text.lang = code;
-    text.append(...hints.slice(0, shown).map((h) => hintBlock(lang, h)), sentenceLine(saved));
+    text.append(...hints.slice(0, shown).map((h) => hintBlock(lang, h)));
     detail.replaceChildren(text);
     if (shown < hints.length) {
       const more = make("button", hints[shown]!.kind === "english" ? "Show English" : "Show synonyms");

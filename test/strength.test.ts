@@ -14,7 +14,6 @@ const rec = (day: number, hintsShown: HintDepth, over: Partial<LookupRecord> = {
   partOfSpeech: "verb",
   gender: null,
   verb: null,
-  sentence: "",
   hintsShown,
   ...over,
 });

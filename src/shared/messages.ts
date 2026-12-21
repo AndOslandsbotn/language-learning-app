@@ -9,7 +9,7 @@ export type Request =
   | { type: "undoKnowAll"; ids: string[]; url: string }
   | { type: "hintDepth"; id: string; depth: HintDepth }
   /** "I know it" on a highlighted word; `item` is its key (src/shared/strength.ts). */
-  | { type: "knew"; item: string; form: string; sentence: string; url: string }
+  | { type: "knew"; item: string; form: string; url: string }
   /** The result of a flashcard, from the home page: the hints needed for the word of
    *  this lookup. Answered with a KnewReply. */
   | { type: "review"; lookupId: string; depth: HintDepth }

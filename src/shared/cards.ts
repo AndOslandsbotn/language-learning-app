@@ -49,18 +49,25 @@ export function makeDeck(
   return deck;
 }
 
-/** A sentence cut around the word in it, or null when the word is not there. */
-export function aroundWord(sentence: string, form: string): [string, string, string] | null {
-  const letter = "[\\p{L}\\p{M}]";
-  const source = form.trim().replace(/[.*+?^${}()|[\]\\]/g, "\\$&").replace(/\s+/g, "\\s+");
-  const m = source && new RegExp(`(?<!${letter})${source}(?!${letter})`, "iu").exec(sentence);
-  return m ? [sentence.slice(0, m.index), m[0], sentence.slice(m.index + m[0].length)] : null;
+/** The key of a reply in the hint cache: a fingerprint, so that the sentence it is
+ *  made from is not stored. */
+export async function hintKey(text: string): Promise<string> {
+  const hash = await crypto.subtle.digest("SHA-256", new TextEncoder().encode(text));
+  return [...new Uint8Array(hash)].map((b) => b.toString(16).padStart(2, "0")).join("");
+}
+
+/** A lookup as stored before data version 6, with the sentence it was made in. */
+export type OldLookup = LookupRecord & { sentence?: string };
+
+/** A lookup without the sentence. */
+export function withoutSentence({ sentence: _, ...rest }: OldLookup): LookupRecord {
+  return rest;
 }
 
 /** Copies hints from the reply cache into lookups made before they were saved with
- *  the lookup. Returns the lookups that changed. The cache key is
- *  [model, level, language, word, sentence], see `cacheKey` in src/background.ts. */
-export function fillHints(records: readonly LookupRecord[], cache: Record<string, HintResult>): LookupRecord[] {
+ *  the lookup. Returns the lookups that changed. The keys of that older cache were
+ *  [model, level, language, word, sentence]. */
+export function fillHints(records: readonly OldLookup[], cache: Record<string, HintResult>): OldLookup[] {
   const byWord = new Map(Object.entries(cache).map(([k, v]) => [k.split("\u0000").slice(2).join("\u0000"), v]));
   return records.flatMap((r) => {
     const hit = byWord.get([r.language, r.formSeen.toLowerCase(), r.sentence].join("\u0000"));

@@ -45,8 +45,12 @@ The meaning must fit the sentence, not just be the most common meaning.
   that don't stick per language; a word opens to its hints one at a time (not recorded).
 - **Flashcards** (`src/shared/cards.ts`, `src/home/cards.ts`): "Make flashcards" makes a deck
   of one language's words on the front page, one card per item not known yet. A card shows the
-  word in its sentence; the hints needed are saved as a lookup record with `card: true`, so
+  word alone; the hints needed are saved as a lookup record with `card: true`, so
   they move the strength by the same rules, but are not counted as lookups.
+- **Page text is not stored** with a lookup, not even the sentence (Andreas decided this, for
+  copyright): it goes to Claude for the hints and is then forgotten. The hint cache is keyed by
+  a fingerprint (`hintKey`). Only a flag (⚑) keeps its sentence, and never the paragraph,
+  page title or heading (`keptRequest`).
 - **Extension ID:** fixed by `key` in the manifest (`kfelfgnmffjbhjiknljdinkdmjedmham`), so
   the Google sign-in address is the same on every computer. Don't change it: Chrome would
   treat Ainos as a new extension with empty storage.
@@ -72,7 +76,8 @@ The meaning must fit the sentence, not just be the most common meaning.
   saved in storage for good. Sonnet made mistakes in regular tables, so rules come first.
 - **Stored data** has a version (`migrateStorage` in `src/shared/storage.ts`). Version 2
   dropped the version 1 test lookups. Version 3 keeps spending as separate records, so
-  the totals of several devices add up. Version 4 copies hints 1 and 2 into older lookups.
+  the totals of several devices add up. Version 4 copies hints 1 and 2 into older lookups;
+  versions 5 and 6 delete stored page text.
 - **Sync (Supabase):** sign in with Google on the home page (Supabase OAuth with PKCE,
   opened with `identity.launchWebAuthFlow`; the extension's redirect URL must be allowed in
   Supabase), and lookups, flags,
@@ -220,7 +225,8 @@ against fixed cases.
    the popup). Flags are kept in the browser (`FlagRecord`) and listed on the home page;
    "Export as test cases" gives JSON in the format of `test/hints/cases.json`, with the
    reply's grammar copied in: correct it by hand before adding a case.
-2. Grow `test/hints/cases.json` with real sentences from articles, and use it to check
+2. Grow `test/hints/cases.json` with cases from real reading, with the sentence rewritten in
+   our own words (the repository is public: no quotes from articles), and use it to check
    every prompt change on both models.
 3. Known weak spots (Haiku, low effort): Hint 1 sometimes uses a form of the word
    itself, and compound tenses are sometimes recorded as a bare participle.

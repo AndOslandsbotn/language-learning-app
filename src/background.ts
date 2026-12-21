@@ -19,6 +19,8 @@ import {
   setHintDepth,
   type Settings,
 } from "./shared/storage.ts";
+import { hintKey } from "./shared/cards.ts";
+import { keptRequest } from "./shared/flags.ts";
 import type { ConjugationReply, LookupReply, Request } from "./shared/messages.ts";
 import { HintError, type HintProvider } from "./hints/provider.ts";
 import {
@@ -47,7 +49,7 @@ function provider(settings: Settings): HintProvider | null {
 
 /** Same word in the same sentence, model and level gives the same hints. */
 const cacheKey = (req: LookupRequest, model: string) =>
-  [model, req.level, req.language, req.word.toLowerCase(), req.sentence].join("\u0000");
+  hintKey([model, req.level, req.language, req.word.toLowerCase(), req.sentence].join("\u0000"));
 
 // Worst-case cost of calls still in flight, so parallel lookups cannot
 // together slip past the limit.
@@ -65,7 +67,6 @@ async function save(req: LookupRequest, url: string, result: HintResult): Promis
     partOfSpeech: result.partOfSpeech,
     gender: result.gender,
     verb: result.verb,
-    sentence: req.sentence,
     hintsShown: 1,
     translation: result.hint3,
     explanation: result.hint1,
@@ -75,7 +76,7 @@ async function save(req: LookupRequest, url: string, result: HintResult): Promis
 }
 
 /** Records that the user knew a highlighted word. Free: no call to Claude. */
-async function knew(key: string, form: string, sentence: string, url: string): Promise<KnewReply> {
+async function knew(key: string, form: string, url: string): Promise<KnewReply> {
   const same = (await getLookups()).filter((l) => itemKey(l) === key);
   const last = same.at(-1);
   if (!last) return { ok: false };
@@ -89,7 +90,6 @@ async function knew(key: string, form: string, sentence: string, url: string): P
     url,
     // Outside nouns and adjectives the item is this one form: keep it as looked up.
     formSeen: last.partOfSpeech === "noun" || last.partOfSpeech === "adjective" ? form.slice(0, 80) : last.formSeen,
-    sentence: sentence.slice(0, 2000),
     hintsShown: 0,
   });
   return { ok: true, id, translation: same.filter((l) => l.translation).at(-1)?.translation ?? null };
@@ -133,7 +133,7 @@ async function lookup(input: LookupRequest, url: string): Promise<LookupReply> {
   if (!p) return { ok: false, error: "no_api_key", message: "" };
 
   // A repeated lookup costs nothing: answer from the cache, still record it.
-  const key = cacheKey(req, settings.model);
+  const key = await cacheKey(req, settings.model);
   const cached = await getCachedHint(key);
   if (cached) {
     const id = await save(req, url, cached);
@@ -351,7 +351,7 @@ ext.runtime.onMessage.addListener((msg: Request, sender, sendResponse) => {
         at: new Date().toISOString(),
         lookupId: msg.lookupId,
         url: sender.tab?.url ?? msg.url,
-        request: { ...msg.request, level },
+        request: keptRequest({ ...msg.request, level }),
         result: msg.result,
         model: settings.model,
         reasons: msg.reasons,
@@ -364,7 +364,7 @@ ext.runtime.onMessage.addListener((msg: Request, sender, sendResponse) => {
   if (msg.type === "knew") {
     const url = sender.tab?.url ?? msg.url;
     allowed(url)
-      .then((ok) => (ok ? knew(msg.item, msg.form, msg.sentence, url) : ({ ok: false } satisfies KnewReply)))
+      .then((ok) => (ok ? knew(msg.item, msg.form, url) : ({ ok: false } satisfies KnewReply)))
       .catch((): KnewReply => ({ ok: false }))
       .then(sendResponse);
     return true;

@@ -1,6 +1,7 @@
 import { ext } from "./ext.ts";
 import { DEFAULT_LIMIT_USD } from "./budget.ts";
-import { fillHints } from "./cards.ts";
+import { fillHints, hintKey, withoutSentence, type OldLookup } from "./cards.ts";
+import { keptRequest } from "./flags.ts";
 import type { FlagRecord, HintDepth, HintResult, KnownBatch, LookupRecord } from "./types.ts";
 import type { LangCode } from "./languages.ts";
 import type { PackedTable } from "./conjugate.ts";
@@ -53,8 +54,9 @@ export const DEFAULT_SETTINGS: Settings = {
 
 /** Version of the stored data. 2: lookups per language, verb forms as codes,
  *  a level per language. 3: spending kept as separate records, so it can sync.
- *  4: hints 1 and 2 kept with each lookup. */
-const DATA_VERSION = 4;
+ *  4: hints 1 and 2 kept with each lookup. 5: no paragraphs in flags.
+ *  6: no sentences in lookups or in the keys of the hint cache. */
+const DATA_VERSION = 6;
 
 /** Brings stored data up to DATA_VERSION. Version 1 lookups and cached hints are
  *  dropped (they used the old verb format and were all marked Spanish); the
@@ -77,11 +79,24 @@ export async function migrateStorage(): Promise<void> {
   }
   if (version >= 2) {
     // 3 -> 4: the hints of earlier lookups are still in the reply cache.
+    // 5 -> 6: lookups and the cache lose their sentences.
+    // 4 -> 5: flags lose the page text stored with them, here and on the server.
     await locked(async () => {
-      const lookups = await getLookups();
-      const filled = new Map(fillHints(lookups, await getHintCache()).map((l) => [l.id, l]));
-      await ext.storage.local.set({ lookups: lookups.map((l) => filled.get(l.id) ?? l), dataVersion: DATA_VERSION });
-      await addDirty([...filled.keys()].map((id) => `lookup:${id}`));
+      const lookups: OldLookup[] = await getLookups();
+      const cache = await getHintCache();
+      const filled = new Map(fillHints(lookups, cache).map((l) => [l.id, l]));
+      const hintCache: Record<string, HintResult> = {};
+      for (const [key, hint] of Object.entries(cache)) {
+        hintCache[key.includes("\u0000") ? await hintKey(key) : key] = hint;
+      }
+      const flags = (await getFlags()).map((f) => ({ ...f, request: keptRequest(f.request) }));
+      await ext.storage.local.set({
+        lookups: lookups.map((l) => withoutSentence(filled.get(l.id) ?? l)),
+        hintCache,
+        flags,
+        dataVersion: DATA_VERSION,
+      });
+      await addDirty([...lookups.map((l) => `lookup:${l.id}`), ...flags.map((f) => `flag:${f.id}`)]);
     });
     return;
   }

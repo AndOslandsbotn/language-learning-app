@@ -87,8 +87,6 @@ button.google:hover { background: #f5f5f5; }
 .sticky-detail button { font-size: 13px; padding: 2px 10px; }
 .saved-hint { margin: 0 0 8px; }
 .saved-hint .label { font-size: 11px; color: #666; text-transform: uppercase; letter-spacing: .04em; }
-.met-in { margin: 0 0 8px; color: #555; }
-.met-in mark { background: rgba(255, 193, 61, .42); color: inherit; font-weight: 600; }
 
 #cards { width: min(520px, calc(100vw - 32px)); box-sizing: border-box; padding: 16px 20px 20px; border: 1px solid #ccc;
   border-radius: 12px; box-shadow: 0 8px 32px rgba(0,0,0,.25); }
@@ -96,8 +94,7 @@ button.google:hover { background: #f5f5f5; }
 .cards-head { display: flex; align-items: center; gap: 10px; font-weight: 600; }
 .cards-head .hint { font-weight: 400; }
 .cards-head .close { margin-left: auto; padding: 2px 9px; border: 0; background: none; font-size: 18px; color: #666; cursor: pointer; }
-.cards-word { margin: 22px 0 8px; font-size: 28px; font-weight: 700; text-align: center; overflow-wrap: anywhere; }
-#cards .met-in { margin-bottom: 18px; text-align: center; font-size: 16px; }
+.cards-word { margin: 26px 0 22px; font-size: 28px; font-weight: 700; text-align: center; overflow-wrap: anywhere; }
 .cards-row { display: flex; justify-content: flex-end; flex-wrap: wrap; gap: 8px; margin-top: 18px; }
 .cards-row .primary { background: #2b6cb0; border: 1px solid #1d5fa8; border-radius: 5px; color: #fff; }
 .cards-done { margin: 28px 0; text-align: center; font-size: 17px; }

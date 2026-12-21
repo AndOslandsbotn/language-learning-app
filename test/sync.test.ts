@@ -13,7 +13,6 @@ const lookup = (id: string, at: string, hintsShown: 1 | 2 | 3 = 1): LookupRecord
   partOfSpeech: "noun",
   gender: "masculine",
   verb: null,
-  sentence: "El banco subió los tipos.",
   hintsShown,
 });
 
@@ -130,4 +129,18 @@ test("newestTime gives where the next pull starts", () => {
   ] as SyncRow[];
   assert.equal(newestTime(rows, null), "2026-12-21T11:00:00.000Z");
   assert.equal(newestTime([], "2026-12-01T00:00:00.000Z"), "2026-12-01T00:00:00.000Z");
+});
+
+test("page text in a flag from an older version is dropped", () => {
+  const request = { word: "tipos", sentence: "Suben los tipos.", language: "es", level: "B1" };
+  const data = { ...flag, id: "f9", request: { ...request, paragraph: "Todo el texto.", pageTitle: "T", heading: "H" } };
+  const next = applyRows(base(), [{ kind: "flag", id: "f9", data, deleted: false }]);
+  assert.deepEqual(next.flags.find((f) => f.id === "f9")?.request, request);
+});
+
+test("a sentence saved by an older version is dropped", () => {
+  const old = lookup("old", "2026-12-20T10:00:00.000Z");
+  const data = { ...old, sentence: "El banco subió los tipos." };
+  const next = applyRows(base(), [{ kind: "lookup", id: "old", data, deleted: false }]);
+  assert.deepEqual(next.lookups.find((l) => l.id === "old"), old);
 });

@@ -74,7 +74,6 @@ export interface LookupRecord {
   partOfSpeech: PartOfSpeech;
   gender: Gender | null;
   verb: VerbDetails | null;
-  sentence: string;
   /** Deepest hint shown; updated as the user presses "More". */
   hintsShown: HintDepth;
   /** English translation (Hint 3), to check against when the user says they know the
@@ -100,14 +99,18 @@ export interface KnownBatch {
 /** What the user says is wrong with a lookup's hints. */
 export type FlagReason = "gives_away" | "wrong_meaning" | "wrong_grammar" | "other";
 
-/** A lookup the user flagged as bad: kept with its full context, so it can be
+/** The part of a lookup's request that a flag keeps. */
+export type FlagRequest = Pick<LookupRequest, "word" | "sentence" | "language" | "level">;
+
+/** A lookup the user flagged as bad: kept with its sentence, so it can be
  *  turned into a test case (test/hints/cases.json). Stored only in the browser. */
 export interface FlagRecord {
   id: string;
   at: string; // ISO 8601 timestamp
   lookupId: string | null;
   url: string;
-  request: LookupRequest;
+  /** Without the paragraph, page title and heading: those are never stored. */
+  request: FlagRequest;
   result: HintResult;
   /** The model set when the flag was made (the hints may be from the cache). */
   model: string;

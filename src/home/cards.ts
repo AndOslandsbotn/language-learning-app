@@ -1,10 +1,9 @@
-// Flashcards: a word in the sentence it was met in, with its saved hints one at a
-// time. Free: nothing is sent to Claude. The hints needed are recorded like those
+// Flashcards: a word with its saved hints, one at a time. Free: nothing is sent to Claude. The hints needed are recorded like those
 // of a lookup, so cards move a word's strength by the same rules as reading.
 import type { Language } from "../shared/languages.ts";
 import type { KnewReply } from "../shared/messages.ts";
 import type { LookupRecord } from "../shared/types.ts";
-import { aroundWord, hintsOf, type SavedHint } from "../shared/cards.ts";
+import { hintsOf, type SavedHint } from "../shared/cards.ts";
 import { $, ask, make } from "./dom.ts";
 
 /** A saved hint with its label, in the language of the word. */
@@ -12,15 +11,6 @@ export function hintBlock(lang: Language, hint: SavedHint): HTMLElement {
   const block = make("div", "", "saved-hint");
   block.append(make("div", lang.ui[hint.kind], "label"), make("div", hint.text));
   return block;
-}
-
-/** The sentence a word was met in, with the word marked. */
-export function sentenceLine(r: LookupRecord): HTMLElement {
-  const line = make("p", "", "met-in");
-  const parts = aroundWord(r.sentence, r.formSeen);
-  if (parts) line.append(parts[0], make("mark", parts[1]), parts[2]);
-  else line.append(r.sentence);
-  return line;
 }
 
 /** Opens the dialog and goes through the cards. */
@@ -78,7 +68,7 @@ export function startCards(lang: Language, deck: LookupRecord[]) {
     const draw = () => {
       if (deck[at] !== r) return; // the next card is already up
       const visible = saved ? hints : hints.slice(0, shown);
-      const content = [make("div", r.formSeen, "cards-word"), sentenceLine(r), ...visible.map((h) => hintBlock(lang, h))];
+      const content = [make("div", r.formSeen, "cards-word"), ...visible.map((h) => hintBlock(lang, h))];
       if (failed) content.push(make("p", "Could not save this result.", "cards-error"));
       const buttons: HTMLButtonElement[] = [];
       if (!saved) {
