@@ -472,7 +472,7 @@ ext.runtime.onMessage.addListener((msg: Request, sender, sendResponse) => {
           : ({
               ok: false,
               error: "failed",
-              message: "Ainos is turned off for this site. Turn it on with the toolbar button.",
+              message: "WordRaven is turned off for this site. Turn it on with the toolbar button.",
             } satisfies LookupReply),
       )
       .then(sendResponse);
@@ -485,7 +485,7 @@ ext.runtime.onMessage.addListener((msg: Request, sender, sendResponse) => {
       .then((ok) =>
         ok
           ? conjugation(msg.language, msg.lemma, msg.word, msg.seen, msg.freeOnly)
-          : ({ ok: false, error: "failed", message: "Ainos is turned off for this site." } satisfies ConjugationReply),
+          : ({ ok: false, error: "failed", message: "WordRaven is turned off for this site." } satisfies ConjugationReply),
       )
       .then(sendResponse);
     return true;

@@ -2,14 +2,14 @@
 <html lang="en">
 <head>
   <meta charset="utf-8">
-  <title>Ainos</title>
+  <title>WordRaven</title>
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <link rel="stylesheet" href="home.css">
 </head>
 <body>
   <header class="top">
     <div class="top-inner">
-      <a class="brand" href="#home">Ainos</a>
+      <a class="brand" href="#home">WordRaven</a>
       <nav id="tabs" aria-label="Languages and settings"></nav>
     </div>
   </header>
@@ -28,15 +28,11 @@
         </div>
       </div>
       <details id="profile">
-        <summary data-t="changeProfile">Change name or avatar</summary>
+        <summary data-t="changeProfile">Change name</summary>
         <form id="profile-form">
           <label><span data-t="name">Name</span>
             <input type="text" name="name" maxlength="40" autocomplete="given-name">
           </label>
-          <fieldset>
-            <legend data-t="avatar">Avatar</legend>
-            <div id="avatar-choices"></div>
-          </fieldset>
           <button data-t="save" type="submit">Save</button> <span id="profile-saved" class="hint" role="status"></span>
         </form>
       </details>
@@ -85,7 +81,7 @@
 
       <section id="account">
         <h2 data-t="account">Account and sync</h2>
-        <p data-t="accountOff" id="account-off" class="hint" hidden>Sync is not set up in this build of Ainos.</p>
+        <p data-t="accountOff" id="account-off" class="hint" hidden>Sync is not set up in this build of WordRaven.</p>
         <div id="account-out" hidden>
           <p data-t="accountWhy" class="hint">Sign in to keep your words, flags and settings the same on all your
             devices. Your Anthropic API key is never synced: enter it on each device.</p>
@@ -111,14 +107,14 @@
         <h2 data-t="spending">Spending</h2>
         <p><span id="spent"></span></p>
         <div class="bar"><div id="bar-fill"></div></div>
-        <p data-t="spendingNote" class="hint">Ainos stops making lookups at the limit. Keep a hard cap on your
+        <p data-t="spendingNote" class="hint">WordRaven stops making lookups at the limit. Keep a hard cap on your
           Anthropic account as well: prepaid credits with auto-reload off, or a workspace spend limit.</p>
       </section>
 
       <section id="sites">
         <h2 data-t="sites">Sites</h2>
-        <p data-t="sitesNote" class="hint">Ainos only works on sites you turn on. To add one, open the site and
-          click the Ainos button in the toolbar.</p>
+        <p data-t="sitesNote" class="hint">WordRaven only works on sites you turn on. To add one, open the site and
+          click the WordRaven button in the toolbar.</p>
         <ul id="site-list"><li class="hint">No sites yet.</li></ul>
       </section>
 

@@ -1,6 +1,6 @@
-# Ainos
+# WordRaven
 
-Ainos (Greek αἶνος: a fable, a riddle) is a browser extension (Chrome and Firefox) for reading web pages in Spanish, French and English.
+WordRaven is a browser extension (Chrome and Firefox) for reading web pages in Spanish, French and English.
 Select a word or phrase you don't know and get hints in three steps:
 
 1. An explanation in the page's language.
@@ -35,7 +35,7 @@ npm run build
 - **Firefox:** go to `about:debugging#/runtime/this-firefox`, click "Load Temporary
   Add-on" and choose `dist/manifest.json`.
 
-Ainos works only on sites you turn on. Open a site, click the Ainos button in the
+WordRaven works only on sites you turn on. Open a site, click the WordRaven button in the
 toolbar and choose **Turn on for this site**; Chrome asks to allow it. Then select a word
 or a phrase of up to 8 words and click the **?** button next to it. Nothing is sent until
 you click it.

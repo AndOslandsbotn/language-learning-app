@@ -77,7 +77,7 @@ export function groupWords(words: readonly WordEntry[]): { group: WordGroup; wor
   );
 }
 
-/** How many words the user knows in one language: those learned with Ainos, and
+/** How many words the user knows in one language: those learned with WordRaven, and
  *  those marked as known in bulk, counted as written. A word marked in bulk and
  *  looked up later counts by its strength only. */
 export function vocabularySize(items: Iterable<Item>, known: readonly KnownBatch[], language: string): number {

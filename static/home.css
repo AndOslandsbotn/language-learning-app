@@ -20,7 +20,8 @@ button { font: inherit; padding: 4px 14px; }
 #site-list li:last-child { border-bottom: 0; }
 .top { background: #fff; border-bottom: 1px solid #e3e3e3; }
 .top-inner { max-width: 760px; margin: 0 auto; padding: 10px 20px; display: flex; align-items: center; gap: 16px; flex-wrap: wrap; }
-.brand { color: inherit; text-decoration: none; font-weight: 700; font-size: 17px; margin-right: auto; }
+.brand { display: flex; align-items: center; gap: 10px; color: inherit; text-decoration: none; font-weight: 700; font-size: 17px; margin-right: auto; }
+.brand svg { width: 38px; height: 40px; }
 #tabs { display: flex; gap: 6px; flex-wrap: wrap; }
 .tab { display: inline-flex; align-items: center; gap: 7px; padding: 5px 11px; border: 1px solid #d6d6d6;
   border-radius: 6px; background: #fff; color: inherit; text-decoration: none; font-size: 14px; }
@@ -53,17 +54,10 @@ button.google:hover { background: #f5f5f5; }
 .hello h1 { margin: 0 0 4px; overflow-wrap: anywhere; }
 .hello p { margin: 0; }
 #avatar { flex: none; width: 132px; }
-#avatar svg, .choice svg { display: block; width: 100%; height: auto; }
+#avatar svg { display: block; width: 100%; height: auto; }
 #profile { margin: 0 0 24px; }
 #profile summary { cursor: pointer; font-size: 14px; color: #2b6cb0; width: fit-content; }
 #profile form { background: #fff; border: 1px solid #e3e3e3; border-radius: 8px; padding: 14px 16px; margin-top: 8px; }
-#avatar-choices { display: flex; flex-wrap: wrap; gap: 8px; padding: 4px 0 8px; }
-.choice { width: 76px; margin: 0; padding: 6px; border: 2px solid transparent; border-radius: 8px; text-align: center;
-  font-size: 13px; cursor: pointer; }
-.choice:hover { background: #f3f3f3; }
-.choice:has(:checked) { border-color: #2b6cb0; background: #eaf2fb; }
-.choice:has(:focus-visible) { outline: 2px solid #1a1a1a; outline-offset: 2px; }
-.choice input { position: absolute; width: 1px; height: 1px; opacity: 0; }
 #lang-cards { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(260px, 100%), 1fr)); gap: 12px; margin-bottom: 24px; }
 .lang-card { display: block; background: #fff; border: 1px solid #e3e3e3; border-radius: 8px; padding: 14px 16px;
   color: inherit; text-decoration: none; }

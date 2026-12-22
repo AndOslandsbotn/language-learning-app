@@ -30,7 +30,7 @@ const base = (): LocalData => ({
     languages: { es: { level: "B1" } },
     native: "nb",
     limitUsd: 10,
-    profile: { name: "Ana", avatar: "owl" },
+    profile: { name: "Ana" },
     highlight: true,
     newWords: true,
   },
@@ -50,7 +50,7 @@ test("the API key never leaves the device", () => {
   const row = rowFor(base(), "settings:settings")!;
   assert.equal(JSON.stringify(row).includes("sk-ant"), false);
   assert.deepEqual(row.data, { model: "claude-haiku-5-5", languages: { es: { level: "B1" } }, native: "nb",
-    limitUsd: 10, profile: { name: "Ana", avatar: "owl" } });
+    limitUsd: 10, profile: { name: "Ana" } });
 });
 
 test("a deleted flag is sent as deleted; a missing lookup is not sent", () => {
@@ -108,12 +108,13 @@ test("bulk-known words add up between devices, and undoing drops them everywhere
   assert.deepEqual(rowFor({ ...base(), known: [] }, "known:k1"), gone);
 });
 
-test("the profile syncs; a missing or unknown one keeps this device's", () => {
+test("the profile syncs; a missing one keeps this device's", () => {
   const row = (profile: unknown): SyncRow => ({ kind: "settings", id: "settings", data: { profile }, deleted: false });
   const after = (profile: unknown) => applyRows(base(), [row(profile)]).settings.profile;
-  assert.deepEqual(after({ name: "Bo", avatar: "crow" }), { name: "Bo", avatar: "crow" });
-  assert.deepEqual(after(undefined), { name: "Ana", avatar: "owl" });
-  assert.deepEqual(after({ name: "Bo", avatar: "dragon" }), { name: "Ana", avatar: "owl" });
+  assert.deepEqual(after({ name: "Bo" }), { name: "Bo" });
+  assert.deepEqual(after(undefined), { name: "Ana" });
+  // Older versions also sent the animal chosen: not kept.
+  assert.deepEqual(after({ name: "Bo", avatar: "owl" }), { name: "Bo" });
 });
 
 test("malformed rows are ignored", () => {

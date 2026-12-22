@@ -48,3 +48,8 @@ export function flag(code: LangCode): SVGSVGElement {
   }
   return svg;
 }
+
+/** Our own drawing (never page text) as an element. */
+export function drawing(svg: string): Element {
+  return document.importNode(new DOMParser().parseFromString(svg, "image/svg+xml").documentElement, true);
+}

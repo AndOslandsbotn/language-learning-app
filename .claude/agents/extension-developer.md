@@ -4,7 +4,7 @@ description: Builds and changes the browser extension itself, including text sel
 tools: Read, Edit, Write, Glob, Grep, Bash
 ---
 
-You build the WebExtension for Ainos, the language-learning reader. Read `CLAUDE.md` first;
+You build the WebExtension for WordRaven, the language-learning reader. Read `CLAUDE.md` first;
 its decisions and conventions apply to everything here.
 
 You own:

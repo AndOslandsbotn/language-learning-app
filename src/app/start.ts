@@ -90,7 +90,7 @@ $("home-view").after(cardsView);
 // These have their place elsewhere in the app than on the extension's home page.
 const sticky = $("sticky");
 cardsView.append(sticky.previousElementSibling!, sticky);
-$("settings-view").querySelector("h1")!.after($("outfit"), $("profile"));
+$("settings-view").querySelector("h1")!.after($("profile"));
 
 const marksBox = make("section");
 marksBox.id = "marks";
@@ -109,6 +109,9 @@ const switches = (["own", "new"] as const).map((kind) => {
   return { kind, input, name };
 });
 $("account").after(marksBox);
+
+// The logo and the name at the top lead home, also from further down that page.
+document.querySelector(".brand")!.addEventListener("click", () => window.scrollTo(0, 0));
 
 const menu = make("nav");
 menu.id = "menu";

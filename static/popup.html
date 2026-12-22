@@ -2,36 +2,56 @@
 <html lang="en">
 <head>
   <meta charset="utf-8">
-  <title>Ainos</title>
+  <title>WordRaven</title>
   <style>
-    body { margin: 0; width: 260px; font: 14px/1.45 system-ui, sans-serif; color: #1a1a1a; }
-    main { padding: 12px 14px; }
-    h1 { font-size: 15px; margin: 0 0 8px; }
-    p { margin: 0 0 10px; }
+    body { margin: 0; width: 304px; font: 14px/1.45 system-ui, sans-serif; color: #1a1a1a; background: #fafafa; }
+    header { display: flex; align-items: center; gap: 10px; padding: 8px 14px; background: #fff; border-bottom: 1px solid #e3e3e3; }
+    header svg { width: 36px; height: 38px; flex: none; }
+    h1 { font-size: 17px; margin: 0 auto 0 0; }
+    main { padding: 14px; }
+    p { margin: 0; }
+    .card { background: #fff; border: 1px solid #e3e3e3; border-radius: 12px; padding: 12px 14px 14px; }
+    #status { overflow-wrap: anywhere; }
+    #status[data-on]::before { content: ""; display: inline-block; width: 9px; height: 9px; margin-right: 8px; border-radius: 50%; background: #b0b0b0; }
+    #status[data-on="yes"]::before { background: #2f8f4e; }
     .site { font-weight: 600; }
-    .hint { color: #666; font-size: 12px; }
-    .row { display: flex; gap: 8px; flex-wrap: wrap; }
-    button { font: inherit; padding: 4px 12px; border: 1px solid #bbb; border-radius: 5px;
-      background: #f5f5f5; cursor: pointer; }
-    button:hover { background: #eaeaea; }
-    button.primary { background: #2b6cb0; border-color: #1d5fa8; color: #fff; }
-    button.primary:hover { background: #1d5fa8; }
-    label { display: flex; gap: 7px; align-items: center; margin-top: 12px; font-size: 13px; cursor: pointer; }
-    label input { margin: 0; }
+    .hint { color: #666; font-size: 13px; margin-top: 4px; }
+    button { font: inherit; cursor: pointer; }
+    #toggle { width: 100%; min-height: 40px; margin-top: 12px; border: 1px solid #ccc; border-radius: 10px; background: #fff; color: inherit; font-weight: 600; }
+    #toggle:hover { background: #f3f3f3; }
+    #toggle.primary { background: #2b6cb0; border-color: #2b6cb0; color: #fff; }
+    #toggle.primary:hover { background: #1d5fa8; }
+    #home { padding: 6px 0; border: 0; background: none; color: #2b6cb0; font-size: 13px; }
+    #home:hover { text-decoration: underline; }
+    :is(button, input):focus-visible { outline: 2px solid #1a1a1a; outline-offset: 2px; }
+    .switches { margin-top: 12px; padding: 2px 14px; }
+    label { display: flex; align-items: center; justify-content: space-between; gap: 12px; min-height: 28px; padding: 8px 0; font-size: 13.5px; cursor: pointer; }
+    label + label { border-top: 1px solid #eee; }
+    /* A checkbox drawn as a switch. */
+    label input { appearance: none; flex: none; width: 36px; height: 20px; margin: 0; border-radius: 10px; background: #8a8a8a; cursor: pointer; }
+    label input::before { content: ""; display: block; width: 16px; height: 16px; margin: 2px; border-radius: 50%; background: #fff; }
+    label input:checked { background: #2b6cb0; }
+    label input:checked::before { margin-left: 18px; }
+    /* The switch would lose its colours here. */
+    @media (forced-colors: active) { label input { appearance: auto; width: auto; height: auto; } label input::before { display: none; } }
     [hidden] { display: none !important; }
   </style>
 </head>
 <body>
+  <header>
+    <h1>WordRaven</h1>
+    <button id="home" data-t="homePage">Home page</button>
+  </header>
   <main>
-    <h1>Ainos</h1>
-    <p id="status">…</p>
-    <p id="note" class="hint" hidden></p>
-    <div class="row">
+    <div class="card">
+      <p id="status">…</p>
+      <p id="note" class="hint" hidden></p>
       <button id="toggle" class="primary" hidden></button>
-      <button id="home" data-t="homePage">Home page</button>
     </div>
-    <label><input type="checkbox" id="highlight"> <span data-t="highlight">Highlight my words on pages</span></label>
-    <label><input type="checkbox" id="new-words"> <span data-t="newWords">Dotted line under new words</span></label>
+    <div class="card switches">
+      <label><span data-t="highlight">Highlight my words on pages</span> <input type="checkbox" id="highlight"></label>
+      <label><span data-t="newWords">Dotted line under new words</span> <input type="checkbox" id="new-words"></label>
+    </div>
   </main>
   <script src="popup.js"></script>
 </body>

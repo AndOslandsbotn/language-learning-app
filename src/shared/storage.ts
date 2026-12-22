@@ -6,7 +6,6 @@ import type { FlagRecord, HintDepth, HintResult, KnownBatch, LookupRecord } from
 import { isNativeCode, LANGUAGE_CODES, nativeFrom, type LangCode, type NativeCode } from "./languages.ts";
 import type { PackedTable } from "./conjugate.ts";
 import { applyRows, type LocalData, type SyncRow } from "./sync.ts";
-import type { AvatarId } from "./avatar.ts";
 
 // Writes in one context (the background, mostly) run one at a time, so a sync
 // merging server data can never drop a lookup saved at the same moment.
@@ -25,7 +24,6 @@ export interface LanguageProfile {
 export interface Profile {
   /** The name on the home page; empty means the first name from Google. */
   name: string;
-  avatar: AvatarId;
 }
 
 export interface Settings {
@@ -50,7 +48,7 @@ export const DEFAULT_SETTINGS: Settings = {
   languages: { es: { level: "B1" }, fr: { level: "B1" } },
   native: "en",
   limitUsd: DEFAULT_LIMIT_USD,
-  profile: { name: "", avatar: "fox" },
+  profile: { name: "" },
   highlight: true,
   newWords: true,
 };

@@ -1,9 +1,15 @@
 {
   "manifest_version": 3,
-  "name": "Ainos: reading hints",
+  "name": "WordRaven: reading hints",
   "version": "0.1.0",
   "description": "Select a word or phrase you don't know while reading Spanish, French or English and get hints in three steps.",
   "key": "MIIBIjANBgkqhkiG9w0BAQEFAAOCAQ8AMIIBCgKCAQEAxM9jcGd0UTOXZZ/2q4ALPEYvGrqcI/wyVoB8lg6l2UNNVXVO72ekjKgtIohfhBMmOyolX47LVtTx7U0A5u2zcz6QqaN7sqn+hNXt1jKfQSBN1/yUVLOlOp2nj7m3DrXhueOue0PZaaVoXcScWQbUeV0uq0hA84ggDcZH3JXd94dEoIegJI5BiRKkoDZ59jOjhSqV/9QYYdk2wUD6drVcXcI8kPyiC7spwsN1ftQIdS11QpeAN0Y7LxYRbdte/K0Ragwuy8XRrSxjtLOLVXQn2UOK/OdynkVduk517OEqCXsVJADdFN4WWCe8hBGza/2R+tNZe+x6rDlBAAvoIoNW+wIDAQAB",
+  "icons": {
+    "16": "icons/16.png",
+    "32": "icons/32.png",
+    "48": "icons/48.png",
+    "128": "icons/128.png"
+  },
   "permissions": [
     "storage",
     "scripting",
@@ -22,8 +28,12 @@
     ]
   },
   "action": {
-    "default_title": "Ainos: turn it on or off for this site",
-    "default_popup": "popup.html"
+    "default_title": "WordRaven: turn it on or off for this site",
+    "default_popup": "popup.html",
+    "default_icon": {
+      "16": "icons/16.png",
+      "32": "icons/32.png"
+    }
   },
   "browser_specific_settings": {
     "gecko": {

@@ -23,7 +23,7 @@ import { allTenses, type SeenForms } from "../conjugation-view.ts";
 import { hintsOf, makeDeck, savedFor } from "../shared/cards.ts";
 import { atLevel } from "../shared/quiz.ts";
 import { hintBlock, startCards } from "./cards.ts";
-import { $, ask, flag, make } from "./dom.ts";
+import { $, ask, drawing, flag, make } from "./dom.ts";
 import type { SyncStatus } from "../sync/client.ts";
 import {
   groupWords,
@@ -37,13 +37,7 @@ import {
   type WordStatus,
 } from "../shared/words.ts";
 import { itemKey, progress, track, type Item } from "../shared/strength.ts";
-import {
-  AVATARS,
-  avatarSvg,
-  isAvatarId,
-  nextItem,
-  type AvatarId,
-} from "../shared/avatar.ts";
+import { avatarSvg, logoSvg, nextItem } from "../shared/avatar.ts";
 import { pageOrigins, siteOfPattern } from "../shared/sites.ts";
 import {
   grammarLine,
@@ -102,15 +96,11 @@ function renderTabs(settings: Settings, view: View) {
   $("tabs").replaceChildren(...tabs);
 }
 
-/** Our own drawing (never page text) as an element. */
-function drawAvatar(id: AvatarId, earned: number, title = ""): Element {
-  const doc = new DOMParser().parseFromString(avatarSvg(id, earned, title), "image/svg+xml");
-  return document.importNode(doc.documentElement, true);
-}
+document.querySelector(".brand")!.prepend(drawing(logoSvg()));
 
 async function renderHome(settings: Settings) {
-  document.title = "Ainos";
-  const { name, avatar } = settings.profile;
+  document.title = "WordRaven";
+  const { name } = settings.profile;
   const mine = learningCodes(settings);
   const lookups = await getLookups();
   const known = await getKnown();
@@ -121,13 +111,12 @@ async function renderHome(settings: Settings) {
   const shown = name || status?.firstName || "";
 
   $("greeting").textContent = t().hi(shown);
-  const animal = t().animals[avatar];
   const items = listOf(native, t().items.slice(0, earned));
-  $("avatar").replaceChildren(drawAvatar(avatar, earned, t().avatarLabel(animal.name.toLowerCase(), items)));
+  $("avatar").replaceChildren(drawing(avatarSvg(earned, t().avatarLabel(items))));
   const next = nextItem(earned);
   $("outfit").textContent =
-    `${t().learnedWithAinos(learned)} ` +
-    (next ? t().nextItem(next.words, animal.yours, t().items[earned]!) : t().allItems(animal.yours, items));
+    `${t().learnedHere(learned)} ` +
+    (next ? t().nextItem(next.words, t().items[earned]!) : t().allItems(items));
 
   const weekAgo = new Date(Date.now() - 7 * 24 * 3600 * 1000).toISOString();
   const week = lookups.filter((l) => l.at >= weekAgo && isLookup(l) && mine.some((c) => c === l.language));
@@ -140,21 +129,7 @@ async function renderHome(settings: Settings) {
   const nameBox = form.elements.namedItem("name") as HTMLInputElement;
   nameBox.placeholder = status?.firstName ?? "";
   // Don't undo what is being typed when lookups or sync redraw the page.
-  if (!$<HTMLDetailsElement>("profile").open) {
-    nameBox.value = name;
-    $("avatar-choices").replaceChildren(
-      ...AVATARS.map((id) => {
-        const label = make("label", "", "choice");
-        const radio = make("input");
-        radio.type = "radio";
-        radio.name = "avatar";
-        radio.value = id;
-        radio.checked = id === avatar;
-        label.append(radio, drawAvatar(id, earned), t().animals[id].name);
-        return label;
-      }),
-    );
-  }
+  if (!$<HTMLDetailsElement>("profile").open) nameBox.value = name;
 
   $("lang-cards").replaceChildren(
     ...mine.map((code) => {
@@ -265,10 +240,7 @@ function stickyWord(code: LangCode, w: WordEntry, lookups: LookupRecord[], level
 $("profile-form").addEventListener("submit", async (ev) => {
   ev.preventDefault();
   const data = new FormData(ev.target as HTMLFormElement);
-  const avatar = data.get("avatar");
-  await saveSettings({
-    profile: { name: String(data.get("name") ?? "").trim(), avatar: isAvatarId(avatar) ? avatar : "fox" },
-  });
+  await saveSettings({ profile: { name: String(data.get("name") ?? "").trim() } });
   $("profile-saved").textContent = t().saved;
 });
 $("profile").addEventListener("toggle", () => ($("profile-saved").textContent = ""));
@@ -302,7 +274,7 @@ async function renderLanguage(code: LangCode, level: string) {
   const lookups = (await getLookups()).filter((l) => l.language === code);
   const view = $("lang-view");
   view.lang = code;
-  document.title = `Ainos: ${lang.name}`;
+  document.title = `WordRaven: ${lang.name}`;
   $("lang-title").replaceChildren(flag(code), ` ${lang.name}`);
 
   const weekAgo = new Date(Date.now() - 7 * 24 * 3600 * 1000).toISOString();
@@ -508,7 +480,7 @@ function formRow(item: Item, status: Record<WordStatus, string>): HTMLTableRowEl
   return tr;
 }
 
-/** The sites Ainos is turned on for, each with a button to turn it off. */
+/** The sites WordRaven is turned on for, each with a button to turn it off. */
 async function renderSites() {
   const { origins = [] } = await ext.permissions.getAll();
   const list = $("site-list");
@@ -633,7 +605,7 @@ $("delete-account").addEventListener("click", () => {
 });
 
 async function renderSettings(settings: Settings) {
-  document.title = `Ainos: ${t().page.settings.toLowerCase()}`;
+  document.title = `WordRaven: ${t().page.settings.toLowerCase()}`;
   const spent = await getSpent();
   $("spent").textContent = t().spent(usd(spent), usd(settings.limitUsd));
   const frac = settings.limitUsd > 0 ? Math.min(1, spent / settings.limitUsd) : 1;
@@ -696,7 +668,7 @@ async function render() {
   $("settings-view").hidden = view !== "settings";
   if (view === "settings") {
     await renderSettings(settings);
-    // In the phone app the name and avatar are chosen here.
+    // In the phone app the name is changed here.
     if ($("settings-view").contains($("profile"))) await renderHome(settings);
   } else if (view === "home" || view === "cards") await renderHome(settings);
   else await renderLanguage(view, levelIn(settings, view));

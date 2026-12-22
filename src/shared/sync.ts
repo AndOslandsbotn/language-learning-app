@@ -10,7 +10,6 @@
 // - settings: the last device to change them wins. The API key never syncs.
 import type { PackedTable } from "./conjugate.ts";
 import type { Settings, SpendRecord } from "./storage.ts";
-import { isAvatarId } from "./avatar.ts";
 import { isNativeCode } from "./languages.ts";
 import { withoutSentence } from "./cards.ts";
 import { keptRequest } from "./flags.ts";
@@ -118,7 +117,7 @@ export function applyRows(local: LocalData, rows: SyncRow[], pending: ReadonlySe
     switch (row.kind) {
       case "lookup": {
         if (row.deleted || !isObj(d) || typeof d.id !== "string") break;
-        // Older versions of Ainos sent the sentence too: not kept.
+        // Older versions of WordRaven sent the sentence too: not kept.
         const remote = withoutSentence(d as unknown as LookupRecord);
         const have = lookups.get(row.id);
         const depth = Math.max(have ? depthOf(have.hintsShown) : 0, depthOf(remote.hintsShown)) as HintDepth;
@@ -139,7 +138,7 @@ export function applyRows(local: LocalData, rows: SyncRow[], pending: ReadonlySe
         if (row.deleted) flags.delete(row.id);
         else if (isObj(d) && typeof d.id === "string") {
           const f = d as unknown as FlagRecord;
-          // Older versions of Ainos sent the whole paragraph too: not kept.
+          // Older versions of WordRaven sent the whole paragraph too: not kept.
           if (isObj(f.request)) flags.set(row.id, { ...f, request: keptRequest(f.request) });
         }
         break;
@@ -168,9 +167,9 @@ export function applyRows(local: LocalData, rows: SyncRow[], pending: ReadonlySe
             ...(isObj(s.languages) ? { languages: s.languages } : {}),
             ...(isNativeCode(s.native) ? { native: s.native } : {}),
             ...(typeof s.limitUsd === "number" && s.limitUsd >= 0 ? { limitUsd: s.limitUsd } : {}),
-            // Older versions of Ainos send no profile: keep this device's.
-            ...(isObj(s.profile) && typeof s.profile.name === "string" && isAvatarId(s.profile.avatar)
-              ? { profile: { name: s.profile.name.slice(0, NAME_MAX), avatar: s.profile.avatar } }
+            // Older versions of WordRaven send no profile: keep this device's.
+            ...(isObj(s.profile) && typeof s.profile.name === "string"
+              ? { profile: { name: s.profile.name.slice(0, NAME_MAX) } }
               : {}),
           };
         }

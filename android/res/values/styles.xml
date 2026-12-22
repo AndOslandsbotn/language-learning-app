@@ -1,5 +1,6 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
+  <color name="icon_back">#F6F4EF</color>
   <style name="App" parent="@android:style/Theme.Material.Light.NoActionBar">
     <item name="android:colorAccent">#2A6BB3</item>
     <item name="android:statusBarColor">#FFFFFF</item>

@@ -1,4 +1,4 @@
--- Ainos: database for syncing a user's data between devices.
+-- WordRaven: database for syncing a user's data between devices.
 -- Run once in the Supabase dashboard: SQL Editor -> New query -> paste -> Run.
 -- Safe to run again: it only creates what is missing and replaces the functions.
 --

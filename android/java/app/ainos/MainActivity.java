@@ -54,7 +54,7 @@ import org.json.JSONObject;
 
 /**
  * Two browsers in one screen. `web` shows the page being read, and gets only a small
- * script that reports the text and the word tapped, and colours words (src/app/reader.ts). `own` is Ainos's own page
+ * script that reports the text and the word tapped, and colours words (src/app/reader.ts). `own` is WordRaven's own page
  * (src/app/app.ts): the hint panel, the home page, the stored data and the API key.
  * It loads nothing but the app's own files, and web pages cannot reach it.
  */
@@ -79,9 +79,9 @@ public class MainActivity extends Activity {
   private final String token = new BigInteger(128, new SecureRandom()).toString(16);
   private String reader = "";
   private boolean ownReady = false;
-  /** Calls made before Ainos's page was ready. */
+  /** Calls made before WordRaven's page was ready. */
   private final List<String> waiting = new ArrayList<>();
-  /** As asked by Ainos's page: 0 hidden, -1 the whole screen, else CSS pixels. */
+  /** As asked by WordRaven's page: 0 hidden, -1 the whole screen, else CSS pixels. */
   private int ownHeight = 0;
 
   @Override
@@ -89,20 +89,20 @@ public class MainActivity extends Activity {
     super.onCreate(state);
     reader = "(function(){const AINOS_TOKEN='" + token + "';" + new String(asset("reader.js"), StandardCharsets.UTF_8) + "})()";
 
-    // The way back to Ainos: the fox, with the word beside it.
+    // The way back to WordRaven: the raven, with the word beside it.
     home = new TextView(this);
     home.setTextSize(16);
     home.setTypeface(Typeface.DEFAULT_BOLD);
-    home.setTextColor(0xFF712B13);
+    home.setTextColor(0xFF15171C);
     home.setGravity(Gravity.CENTER_VERTICAL);
     home.setMinHeight(dp(44));
     home.setPadding(dp(10), 0, dp(18), 0);
     home.setCompoundDrawablePadding(dp(8));
-    home.setCompoundDrawablesRelativeWithIntrinsicBounds(R.drawable.ic_fox, 0, 0, 0);
+    home.setCompoundDrawablesRelativeWithIntrinsicBounds(R.drawable.ic_raven, 0, 0, 0);
     GradientDrawable pill = new GradientDrawable();
-    pill.setColor(0xFFFAECE7);
+    pill.setColor(0xFFF0EDE4);
     pill.setCornerRadius(dp(22));
-    home.setBackground(new RippleDrawable(ColorStateList.valueOf(0x33712B13), pill, null));
+    home.setBackground(new RippleDrawable(ColorStateList.valueOf(0x3315171C), pill, null));
     home.setOnClickListener(v -> call("home"));
 
     site = new TextView(this);
@@ -163,9 +163,9 @@ public class MainActivity extends Activity {
     if (state == null) signedIn(getIntent());
   }
 
-  // ---- Ainos's own page ----
+  // ---- WordRaven's own page ----
 
-  /** Calls a function of Ainos's page (window.ainosApp), once the page is there. */
+  /** Calls a function of WordRaven's page (window.ainosApp), once the page is there. */
   private void call(String name, String... args) {
     StringBuilder js = new StringBuilder("ainosApp.").append(name).append('(');
     for (int i = 0; i < args.length; i++) js.append(i > 0 ? "," : "").append(JSONObject.quote(args[i]));
@@ -191,7 +191,7 @@ public class MainActivity extends Activity {
     front().evaluateJavascript("window.ainosRoom&&ainosRoom(" + covered + ")", null);
   }
 
-  /** What Ainos's page can ask of the phone: Native in src/app/native.ts. */
+  /** What WordRaven's page can ask of the phone: Native in src/app/native.ts. */
   private class Own {
     private AtomicFile file(String key) {
       File folder = new File(getFilesDir(), "store");
@@ -257,7 +257,7 @@ public class MainActivity extends Activity {
         if (languages.length() == 0) return null;
         return new JSONObject().put("isReliable", best >= 0.7).put("languages", languages).toString();
       } catch (RuntimeException | JSONException e) {
-        return null; // Ainos then goes by the page's own language
+        return null; // WordRaven then goes by the page's own language
       }
     }
 
@@ -273,7 +273,7 @@ public class MainActivity extends Activity {
       });
     }
 
-    /** Opens a page to read, under Ainos's page. */
+    /** Opens a page to read, under WordRaven's page. */
     @JavascriptInterface
     public void open(String url) {
       if (!url.regionMatches(true, 0, "http", 0, 4)) return;
@@ -329,7 +329,7 @@ public class MainActivity extends Activity {
     }
   }
 
-  /** Serves the app's own files to Ainos's page, and keeps it from going anywhere else. */
+  /** Serves the app's own files to WordRaven's page, and keeps it from going anywhere else. */
   private class OwnFiles extends WebViewClient {
     @Override
     public WebResourceResponse shouldInterceptRequest(WebView view, WebResourceRequest request) {
@@ -589,7 +589,7 @@ public class MainActivity extends Activity {
     if (intent.getData() != null) call("signedIn", intent.getData().toString());
   }
 
-  // Comes after onNewIntent. Not at the start: Ainos's page then syncs by itself.
+  // Comes after onNewIntent. Not at the start: WordRaven's page then syncs by itself.
   @Override
   protected void onResume() {
     super.onResume();

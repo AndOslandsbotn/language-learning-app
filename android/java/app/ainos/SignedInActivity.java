@@ -5,7 +5,7 @@ import android.content.Intent;
 import android.os.Bundle;
 
 /**
- * The phone's browser opens this when signing in to Ainos is done. It passes the address
+ * The phone's browser opens this when signing in to WordRaven is done. It passes the address
  * on to the app as it was left, which also closes the browser's window on top of it.
  */
 public class SignedInActivity extends Activity {

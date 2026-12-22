@@ -1,14 +1,9 @@
-// The user's avatar: an animal from the fables that earns items as the user
-// learns words. Pure functions returning SVG text. All animals share one body
-// and the same eye positions, so every item fits every animal.
+// The avatar: a raven, the same for everyone and the same bird as in the logo
+// (android/res/drawable/ic_logo.xml, ic_raven.xml), that earns items as the user
+// learns words. Pure functions returning SVG text.
 
-export const AVATARS = ["fox", "owl", "tortoise", "crow"] as const;
-export type AvatarId = (typeof AVATARS)[number];
-
-export const isAvatarId = (v: unknown): v is AvatarId => AVATARS.includes(v as AvatarId);
-
-/** What the animal earns (a book, glasses, a bow tie, a coat, a hat: named in
- *  app-text.ts), and how many words learned with Ainos that takes: words
+/** What the raven earns (a book, glasses, a bow tie, a coat, a hat: named in
+ *  app-text.ts), and how many words learned with WordRaven that takes: words
  *  the user once looked up and now knows. Counted over all languages, since a CEFR
  *  level differs per language. Words marked as known in bulk do not count. */
 export const ITEMS = [
@@ -22,7 +17,7 @@ export const ITEMS = [
 /** An item is only lost below this share of what it took, so it does not come and go. */
 const KEEP = 0.8;
 
-/** How many items the animal has after the number of learned words changed. */
+/** How many items the raven has after the number of learned words changed. */
 export function earnedAfter(earned: number, learned: number): number {
   while (earned < ITEMS.length && learned >= ITEMS[earned]!.words) earned++;
   while (earned > 0 && learned < ITEMS[earned - 1]!.words * KEEP) earned--;
@@ -32,104 +27,72 @@ export function earnedAfter(earned: number, learned: number): number {
 /** The next item and the words it takes; null when all are earned. */
 export const nextItem = (earned: number) => ITEMS[earned] ?? null;
 
-const eye = (x: number) => `<circle cx="${x}" cy="44" r="3.6" fill="#26221f"/><circle cx="${x + 1.2}" cy="42.8" r="1.1" fill="#fff"/>`;
-const EYES = eye(38) + eye(62);
+const BLACK = "#15171c";
+const RED = "#e2434b";
+const DARK_RED = "#a82c35";
+const AMBER = "#e8a33d";
+const DARK_AMBER = "#c47f1e";
 
-interface Animal {
-  /** Behind the body: a tail or a shell. */
-  back: string;
-  body: string;
-  belly: string;
-  paw: string;
-  head: string;
-}
+const fill = (color: string, d: string) => `<path d="${d}" fill="${color}"/>`;
+const line = (color: string, width: number, d: string) =>
+  `<path d="${d}" fill="none" stroke="${color}" stroke-width="${width}" stroke-linecap="round" stroke-linejoin="round"/>`;
+const dot = (color: string, x: number, y: number, r: number) => `<circle cx="${x}" cy="${y}" r="${r}" fill="${color}"/>`;
 
-const ANIMALS: Record<AvatarId, Animal> = {
-  fox: {
-    back: `<path d="M70 108c22 2 26-18 18-32-2 12-10 14-20 16z" fill="#d8622f"/><path d="M88 76c4 7 5 14 2 20-5-3-6-9-5-14z" fill="#fbeee6"/>`,
-    body: "#d8622f",
-    belly: "#fbeee6",
-    paw: "#7a3216",
-    head:
-      `<path d="M22 8l18 14-16 16z" fill="#d8622f"/><path d="M78 8L60 22l16 16z" fill="#d8622f"/>` +
-      `<path d="M26 16l9 8-8 7z" fill="#7a3216"/><path d="M74 16l-9 8 8 7z" fill="#7a3216"/>` +
-      `<path d="M50 20c18 0 29 10 29 22 0 10-14 24-29 28C35 66 21 52 21 42c0-12 11-22 29-22z" fill="#d8622f"/>` +
-      `<path d="M21 43c9 1 16 4 20 9 3 4 6 5 9 5s6-1 9-5c4-5 11-8 20-9 0 9-14 23-29 27-15-4-29-18-29-27z" fill="#fbeee6"/>` +
-      EYES +
-      `<ellipse cx="50" cy="62" rx="4.4" ry="3.4" fill="#26221f"/>`,
-  },
-  owl: {
-    back: "",
-    body: "#6b5bb5",
-    belly: "#d9d3f2",
-    paw: "#46398a",
-    head:
-      `<path d="M24 12c6 5 12 8 26 8s20-3 26-8c3 10 5 20 5 28 0 18-14 28-31 28S19 58 19 40c0-8 2-18 5-28z" fill="#6b5bb5"/>` +
-      `<circle cx="38" cy="44" r="13" fill="#efecfb"/><circle cx="62" cy="44" r="13" fill="#efecfb"/>` +
-      EYES +
-      `<path d="M45 52h10l-5 9z" fill="#f0a02c"/>`,
-  },
-  tortoise: {
-    back: `<path d="M12 110c-2-30 14-48 38-48s40 18 38 48z" fill="#4c6b2a"/><path d="M12 110c0-6 0-10 2-16h72c2 6 2 10 2 16z" fill="#6d9440"/>`,
-    body: "#a5c86c",
-    belly: "#e9efc6",
-    paw: "#7fa548",
-    head:
-      `<path d="M50 16c17 0 27 12 27 27S66 69 50 69 23 58 23 43s10-27 27-27z" fill="#a5c86c"/>` +
-      `<path d="M40 19c3-2 7-3 10-3s7 1 10 3c-2 5-6 7-10 7s-8-2-10-7z" fill="#7fa548"/>` +
-      EYES +
-      `<circle cx="47" cy="53" r="1" fill="#4c6b2a"/><circle cx="53" cy="53" r="1" fill="#4c6b2a"/>` +
-      `<path d="M41 59c5 5 13 5 18 0" fill="none" stroke="#4c6b2a" stroke-width="2" stroke-linecap="round"/>`,
-  },
-  crow: {
-    back: `<path d="M66 100l24 12-10-24z" fill="#23272f"/>`,
-    body: "#3a404c",
-    belly: "#59616f",
-    paw: "#23272f",
-    head:
-      `<path d="M44 18c0-6 4-10 9-12-1 4 0 6 2 8 2-2 5-3 8-3-2 3-3 5-3 8z" fill="#3a404c"/>` +
-      `<circle cx="50" cy="43" r="27" fill="#3a404c"/>` +
-      `<circle cx="38" cy="44" r="8" fill="#eceef2"/><circle cx="62" cy="44" r="8" fill="#eceef2"/>` +
-      EYES +
-      `<path d="M41 53c6-3 12-3 18 0l-9 16z" fill="#f0a02c"/><path d="M42 55.500h16" stroke="#b87312" stroke-width="1.500"/>`,
-  },
-};
+const TAIL = fill("#2c303b", "M66 96l28 15-10-28z");
+const FEET = line("#4a5060", 2.6, "M42 109v4M37 113h9M58 109v4M54 113h9");
+const BODY = fill(BLACK, "M27 110c-3-30 6-54 23-54s26 24 23 54z");
+const BELLY = fill("#2c303b", "M37 110c-2-16 4-28 13-28s15 12 13 28z");
 
-const COAT =
-  `<path d="M28 110c-2-22 2-36 14-42l8 14 8-14c12 6 16 20 14 42z" fill="#24406b"/>` +
-  `<path d="M42 68l8 14-5 28h-6c-3-14-3-28 3-42z" fill="#345a94"/><path d="M58 68l-8 14 5 28h6c3-14 3-28-3-42z" fill="#345a94"/>`;
-const BOW_TIE = `<path d="M50 74l-11-6v12z" fill="#b3263a"/><path d="M50 74l11-6v12z" fill="#b3263a"/><circle cx="50" cy="74" r="3" fill="#7d1525"/>`;
+// The head is drawn as in the logo, and moved up to make room for the bow tie and the book.
+const HEAD_UP = 9;
+const TUFT = fill(BLACK, "M43 19c-2-7 0-12 5-16 0 4 1 6 3 7 2-3 4-4 8-4-3 4-4 8-4 13z");
+const eye = (x: number) => dot("#fff", x, 43, 9.5) + dot(BLACK, x, 43, 6) + dot("#fff", x + 1.7, 41.2, 2.1);
+const HEAD =
+  fill(BLACK, "M50 14c17 0 29 12 29 27 0 3 2 7 6 11l-9 1 1 10-10-2c-4 6-10 10-17 10s-13-4-17-10l-10 2 1-10-9-1c4-4 6-8 6-11 0-15 12-27 29-27z") +
+  eye(38) + eye(62) +
+  fill(AMBER, "M50 53.5c6 0 9.5 3.5 9 9-1 8-5.5 13.5-9 19.5-3.5-6-8-11.5-9-19.5-.5-5.5 3-9 9-9z") +
+  fill(DARK_AMBER, "M41 62c5.5 2.8 12.5 2.8 18 0-.6 7.5-5.5 14-9 20-3.5-6-8.4-12.5-9-20z");
+
 const GLASSES =
-  `<g fill="#fff" fill-opacity=".25" stroke="#26221f" stroke-width="2.4"><circle cx="38" cy="44" r="9.500"/><circle cx="62" cy="44" r="9.500"/></g>` +
-  `<path d="M47.500 43c1.500-1.500 3.500-1.500 5 0" fill="none" stroke="#26221f" stroke-width="2.4"/>`;
-const BOOK =
-  `<path d="M32 88l18 4 18-4v19l-18 4-18-4z" fill="#8c3b2a"/>` +
-  `<path d="M35 87l15 4v17l-15-4z" fill="#fdf8ec"/><path d="M65 87l-15 4v17l15-4z" fill="#f1e8d2"/>` +
-  `<path d="M38 93l9 2.400M38 98l9 2.400M62 93l-9 2.400M62 98l-9 2.400" stroke="#b5a98c" stroke-width="1.200"/>`;
+  `<g fill="none" stroke="${RED}" stroke-width="2.8"><circle cx="38" cy="43" r="10.8"/><circle cx="62" cy="43" r="10.8"/></g>` +
+  line(RED, 2.8, "M48.3 41c1-1 2.4-1 3.4 0");
 const HAT =
-  `<path d="M34 16v9c9 5 23 5 32 0v-9z" fill="#1d2433"/><path d="M50 3l30 10-30 10-30-10z" fill="#2e384f"/>` +
-  `<path d="M50 13l24 4v11" fill="none" stroke="#e0ab2b" stroke-width="2"/><path d="M71.500 27h5l1 8h-7z" fill="#e0ab2b"/>`;
+  fill(DARK_RED, "M31 14v11c10 5.5 28 5.5 38 0v-11z") +
+  fill(RED, "M50 -1l34 11.5-34 11.5-34-11.5z") +
+  line(AMBER, 3, "M50 10.5l27 4v11") +
+  fill(AMBER, "M73.8 24h6.4l1.4 11h-9.2z");
+const COAT =
+  fill(DARK_RED, "M27 110c-2-24 3-40 15-46l8 16 8-16c12 6 17 22 15 46z") +
+  fill("#c9404a", "M42 64l8 16-5 30h-6c-3-15-3-31 3-46z") +
+  fill("#c9404a", "M58 64l-8 16 5 30h6c3-15 3-31-3-46z");
+const BOW_TIE = fill(AMBER, "M50 79l-12-6.5v13z") + fill(AMBER, "M50 79l12-6.5v13z") + dot(DARK_AMBER, 50, 79, 3.2);
+const BOOK =
+  fill(DARK_AMBER, "M32 88l18 4 18-4v19l-18 4-18-4z") +
+  fill("#fff", "M35 87l15 4v17l-15-4z") +
+  fill("#ede8db", "M65 87l-15 4v17l15-4z") +
+  line("#a9a392", 1.2, "M38 93l9 2.4M38 98l9 2.4M62 93l-9 2.4M62 98l-9 2.4");
 
 /** The avatar as SVG text. Without a title it is hidden from screen readers. */
-export function avatarSvg(id: AvatarId, earned: number, title = ""): string {
-  const a = ANIMALS[id];
+export function avatarSvg(earned: number, title = ""): string {
   const [book, glasses, bowTie, coat, hat] = ITEMS.map((_, i) => earned > i);
-  const arm = coat ? "#24406b" : a.body;
+  const arm = coat ? DARK_RED : "#3a4050";
+  const hand = coat ? BLACK : "#555d70";
   const label = title ? `role="img" aria-label="${title.replace(/[&<>"]/g, "")}"` : `aria-hidden="true"`;
   return (
-    `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 114" ${label}>` +
-    a.back +
-    `<path d="M28 110c-3-26 6-46 22-46s25 20 22 46z" fill="${a.body}"/>` +
-    `<path d="M37 110c-2-18 4-34 13-34s15 16 13 34z" fill="${a.belly}"/>` +
-    (coat ? COAT : "") +
-    a.head +
+    `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 -11 100 126" ${label}>` +
+    TAIL + FEET + BODY +
+    (coat ? COAT : BELLY) +
     (bowTie ? BOW_TIE : "") +
-    (glasses ? GLASSES : "") +
-    (hat ? HAT : "") +
+    `<g transform="translate(0 -${HEAD_UP})">` + (hat ? "" : TUFT) + HEAD + (glasses ? GLASSES : "") + (hat ? HAT : "") + `</g>` +
     (book ? BOOK : "") +
-    `<path d="M29 82c-3 6-2 12 4 16" fill="none" stroke="${arm}" stroke-width="7" stroke-linecap="round"/>` +
-    `<path d="M71 82c3 6 2 12-4 16" fill="none" stroke="${arm}" stroke-width="7" stroke-linecap="round"/>` +
-    `<circle cx="33" cy="99" r="4.500" fill="${a.paw}"/><circle cx="67" cy="99" r="4.500" fill="${a.paw}"/>` +
+    line(arm, 8, "M28 82c-3 6-2 12 5 16M72 82c3 6 2 12-5 16") +
+    dot(hand, 34, 99, 4.6) + dot(hand, 66, 99, 4.6) +
     `</svg>`
   );
 }
+
+/** The logo, the raven on a W, as in ic_logo.xml. Hidden from screen readers: the name is beside it. */
+export const logoSvg = () =>
+  `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 -1 100 105" aria-hidden="true">` +
+  fill(BLACK, "M0 42H21L33 79 50 59.5 67 79 79 42H100L78 103H60L50 88 40 103H22z") +
+  `<g transform="translate(16 1) scale(.68)">` + HEAD + HAT + `</g></svg>`;

@@ -32,7 +32,7 @@ interface Page {
 /** The page read and one it opened, and a little history. */
 const MAX_PAGES = 4;
 const MAX_CHARS = 2_000_000;
-/** Text looked through in one go; web pages and Ainos share a processor. */
+/** Text looked through in one go; web pages and WordRaven share a processor. */
 const SLICE_CHARS = 20_000;
 
 const pages = new Map<string, Page>();

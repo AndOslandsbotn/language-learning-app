@@ -1,8 +1,9 @@
-# Ainos
+# WordRaven
 
-Ainos (Greek αἶνος: a fable, a riddle) is a browser extension for reading web pages in
+WordRaven is an Android app and a browser extension for reading web pages in
 Spanish, French and English. Select a word you don't know and get hints in three steps; every lookup is remembered, so the app learns
-your vocabulary, kept separately per language.
+your vocabulary, kept separately per language. It was called Ainos until version 0.7 (December 2026);
+technical names keep that: `app.ainos`, `AinosNative`, `ainos.apk`, `~/.config/ainos-android`.
 It is for one user (Andreas) first.
 
 ## Hints: the product
@@ -32,22 +33,22 @@ The meaning must fit the sentence, not just be the most common meaning.
   reading (built), login and sync (built), a home page of its own (built), marked words (built).
 - **How the app works** (`android/`, `src/app/`): two web views. One shows the page being read
   and gets only `reader.ts`, which reports the page's text and the word tapped; it never has
-  the user's words, settings or key. The other is Ainos's own page (`app.html`, made from `static/home.html`): the
+  the user's words, settings or key. The other is WordRaven's own page (`app.html`, made from `static/home.html`): the
   hint panel, home page and `background.ts`, on a small stand-in for the extension API
   (`shim.ts`). Treat everything from a page as untrusted (`src/shared/tap.ts`). Nothing is
   sent until the button in the panel is pressed. The script is not added to Google's login page.
-- **Signing in to Ainos in the app** opens the phone's own browser (Google refuses web views) and
+- **Signing in to WordRaven in the app** opens the phone's own browser (Google refuses web views) and
   comes back to `app.ainos://signed-in`, which must be allowed in Supabase, through
   `SignedInActivity`. Android may close the app meanwhile, so `onSignedIn` in `app.ts` can finish a
   sign-in after a fresh start. The app syncs at the start, when it comes back in front, when it is
   left with unsent changes, soon after a change and every 15 minutes.
 - **The app's home page** (`src/app/start.ts`, added to `home.html` around what `home.ts` draws):
   languages, search bar, "Continue reading" and newspapers; a menu at the bottom with Home,
-  Flashcards (also the words looked up often) and Settings (also name and avatar). Newspapers are
+  Flashcards (also the words looked up often) and Settings (also the name). Newspapers are
   the sites in the lookups, the latest first (`src/shared/papers.ts`); holding one removes it, on
-  this phone only. The address of the page last read (`lastPage`) stays on the phone; its title is
-  not kept. While reading, the fox with "Home" is at the top left, and the site's name at the right.
-- **Marked words in the app** (`src/app/marks.ts`, `src/shared/page-marks.ts`): Ainos's own page
+  this phone only. The whole avatar and what it earns next are at the top. The address of the page last read (`lastPage`) stays on the phone; its title is
+  not kept. A bar with the logo and the name stays at the top of all WordRaven's own pages and leads home. While reading, the raven with "Home" is at the top left, and the site's name at the right.
+- **Marked words in the app** (`src/app/marks.ts`, `src/shared/page-marks.ts`): WordRaven's own page
   looks for the user's words in the text the page sent, and answers with numbers only: positions
   and colours. The text is kept in memory for the last four pages, never saved. As in the
   extension, a page can find out which of the words on it are marked, also words it hides there
@@ -55,6 +56,12 @@ The meaning must fit the sentence, not just be the most common meaning.
   Tapping a marked word also offers "I know it"; its hints come from the last lookup for free
   when they fit the user's level and main language (`again`, recorded as a lookup), with a button
   for new hints. "I know all the rest" shows at the end of an article, also without dotted lines.
+- **One raven for everyone** (Andreas decided this): the logo and the avatar are the same bird, so people
+  remember it. The logo (`android/res/drawable/ic_logo.xml`) is the raven with a red graduation hat on a
+  black W, which is also its wings; beside "Home" only the head (`ic_raven.xml`). Beak and glasses
+  never have the same colour: that looked like a monkey. The avatar starts without clothes and earns them.
+  The extension's icons (`static/icons/`) are pictures of the same drawing (`logoSvg` in `avatar.ts`): the
+  head alone at 16 and 32 pixels, where the W can't be read. A changed logo must be changed in all these places.
 - **App data** is in files in the app's private storage, one per storage key. The signing key is
   in `~/.config/ainos-android`, never in the repository.
 - **Languages:** everything that differs per language lives in `src/shared/languages.ts`:
@@ -75,11 +82,11 @@ The meaning must fit the sentence, not just be the most common meaning.
   fallback (`chooseLanguage`). Text in a language the user is not learning is not sent;
   the popup offers to treat it as one of their languages instead.
 - **The user's own page** (`#home`, in the main language) opens first: avatar, greeting, a card per
-  language and the words looked up three times or more. The avatar is a fable animal
-  (`src/shared/avatar.ts`) that earns items for words **learned with Ainos** (looked up
+  language and the words looked up three times or more. The avatar is the raven
+  (`src/shared/avatar.ts`) that earns items for words **learned with WordRaven** (looked up
   once, known now), over all languages: book (10), glasses (50), bow tie (150), scholar's
   coat (400), graduation hat (1,000). An item is lost only 20% below its number. Not tied
-  to CEFR levels, which differ per language. Name and avatar are part of the synced
+  to CEFR levels, which differ per language. The name is part of the synced
   settings (`profile`).
 - **Saved hints:** every lookup keeps all three hints (`explanation`, `synonyms`,
   `translation`), so the home page shows them again for free. The front page lists the words
@@ -103,7 +110,7 @@ The meaning must fit the sentence, not just be the most common meaning.
   page title or heading (`keptRequest`).
 - **Extension ID:** fixed by `key` in the manifest (`kfelfgnmffjbhjiknljdinkdmjedmham`), so
   the Google sign-in address is the same on every computer. Don't change it: Chrome would
-  treat Ainos as a new extension with empty storage.
+  treat WordRaven as a new extension with empty storage.
 - **Home page:** a flag button per language. Each language's page is written entirely
   in that language: this week, the words being learned and (closed) the words learned, both
   grouped by type (`groupWords`). A verb opens to its forms and full conjugation, with the
@@ -112,7 +119,7 @@ The meaning must fit the sentence, not just be the most common meaning.
   sites, languages and levels, API key) are shared and in the main language. Each language has its
   own CEFR level.
 - **Level:** the user chooses it per language, at the top of the language's page or in
-  settings; Ainos never estimates or changes it (Andreas decided this). It decides how
+  settings; WordRaven never estimates or changes it (Andreas decided this). It decides how
   explanations and synonyms are written: `src/hints/levels.ts` has the rules per level, and a
   prompt gets only those of the reader's level. An explanation is saved with its level
   (`level`, `pistaLevels`); once there is one for the current level, those of other levels
@@ -218,7 +225,7 @@ src/app/           the app's own page (app.ts), its home page (start.ts), marked
 android/           the Android side (MainActivity.java), icons, app.css, build.sh
 src/home/home.ts   home page: spending, weekly totals, word list, sites, account, settings
 src/home/cards.ts  the flashcard dialog; dom.ts has the page's small helpers
-src/popup/         toolbar popup: turn Ainos on or off for the current site
+src/popup/         toolbar popup: turn WordRaven on or off for the current site
 src/hints/         HintProvider interface; prompt.ts (prompt, schema, reply check);
                    levels.ts (how to write for each CEFR level);
                    claude.ts (the Claude provider); pistas.ts (more explanations)

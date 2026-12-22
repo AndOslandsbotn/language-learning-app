@@ -1,5 +1,5 @@
 // The word tapped in the app, as the page's script sends it. The page itself could send
-// anything, so the text is checked and cut before Ainos shows or uses it.
+// anything, so the text is checked and cut before WordRaven shows or uses it.
 import { cleanSelection, MAX_CONTEXT_LINE_CHARS, oneLine } from "./text.ts";
 import type { LookupRequest } from "./types.ts";
 

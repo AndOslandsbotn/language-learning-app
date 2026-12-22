@@ -82,7 +82,7 @@ export const redirectUrl = () => ext.identity.getRedirectURL();
 /** Whether a sign-in was begun on this device and its code not used yet. */
 export const signInBegun = async () => (await sessionStorage.getItem(`${SESSION_KEY}-code-verifier`)) !== null;
 
-/** Opens Google's sign-in window. Ainos never sees the Google password. */
+/** Opens Google's sign-in window. WordRaven never sees the Google password. */
 export async function signInWithGoogle(): Promise<void> {
   const { data, error } = await db().auth.signInWithOAuth({
     provider: "google",

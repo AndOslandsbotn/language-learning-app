@@ -85,7 +85,7 @@ export const track = (records: readonly LookupRecord[]): Map<string, Item> => pr
 
 export interface Progress {
   items: Map<string, Item>;
-  /** Words learned with Ainos: looked up once, and known now. */
+  /** Words learned with WordRaven: looked up once, and known now. */
   learned: number;
   /** Avatar items earned (src/shared/avatar.ts), from the whole history. */
   earned: number;

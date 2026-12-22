@@ -1,4 +1,4 @@
-// Bundles the web part of the Android app into a folder: Ainos's own page (the home page,
+// Bundles the web part of the Android app into a folder: WordRaven's own page (the home page,
 // the hint panel and the background script) and the script for pages being read.
 // Usage: node scripts/build-app.mjs <folder>
 import * as esbuild from "esbuild";

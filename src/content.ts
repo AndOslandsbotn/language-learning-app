@@ -309,7 +309,7 @@ function showKnew(found: Found, lang: Language, reply: KnewReply) {
   body.append(row);
 }
 
-/** True for an event on something Ainos has put on the page. */
+/** True for an event on something WordRaven has put on the page. */
 const isOurs = (ev: Event) => ev.composedPath().some((n) => n === host || n === dock);
 
 /** Hooks into the page. The background may start this script again in a page

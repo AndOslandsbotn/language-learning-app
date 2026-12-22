@@ -39,7 +39,7 @@ if [ ! -f "$K/key.p12" ]; then
   mkdir -p "$K" && chmod 700 "$K"
   (umask 077; head -c 24 /dev/urandom | base64 | tr -d '/+=' > "$K/password")
   keytool -genkeypair -keystore "$K/key.p12" -storetype PKCS12 -storepass:file "$K/password" -alias ainos \
-    -keyalg RSA -keysize 3072 -validity 20000 -dname "CN=Ainos" 2>/dev/null
+    -keyalg RSA -keysize 3072 -validity 20000 -dname "CN=WordRaven" 2>/dev/null
   chmod 600 "$K/key.p12"
 fi
 java -jar "$T/ecj.jar" -17 -nowarn -proc:none -cp "$T/apksig.jar" -d "$OUT/sign" Sign.java

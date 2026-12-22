@@ -1,4 +1,4 @@
-// What the Android side offers to Ainos's own page (MainActivity.java, class Own).
+// What the Android side offers to WordRaven's own page (MainActivity.java, class Own).
 // Web pages opened in the app never get this object.
 export interface Native {
   /** Stored data, one JSON text per key. */
@@ -21,7 +21,7 @@ export interface Native {
   exit(): void;
   /** Opens an address in the phone's own browser, for signing in; false if there is none. */
   browse(url: string): boolean;
-  /** Ainos's page is ready for calls. */
+  /** WordRaven's page is ready for calls. */
   ready(): void;
 }
 

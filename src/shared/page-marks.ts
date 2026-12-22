@@ -1,4 +1,4 @@
-// Marked words in the phone app. The page sends its text to Ainos, which finds the user's
+// Marked words in the phone app. The page sends its text to WordRaven, which finds the user's
 // words there and answers with positions and colours only: numbers, never words. Pure
 // functions; the drawing is in src/app/reader.ts, the state in src/app/marks.ts.
 import { findWords, type Match, type Names, type WordIndex } from "./match.ts";
