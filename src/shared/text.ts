@@ -28,7 +28,12 @@ export function oneLine(text: string, max: number): string {
 
 /** The sentence of `text` that contains character `offset`. */
 export function sentenceAround(text: string, offset: number, lang: string): string {
-  const seg = new Intl.Segmenter(lang, { granularity: "sentence" });
+  let seg: Intl.Segmenter;
+  try {
+    seg = new Intl.Segmenter(lang.replace(/_/g, "-"), { granularity: "sentence" });
+  } catch {
+    seg = new Intl.Segmenter("es", { granularity: "sentence" }); // the page's lang is not a language code
+  }
   for (const s of seg.segment(text)) {
     if (offset >= s.index && offset < s.index + s.segment.length) return s.segment.trim();
   }

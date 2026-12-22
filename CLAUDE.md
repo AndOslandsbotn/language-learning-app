@@ -26,6 +26,18 @@ The meaning must fit the sentence, not just be the most common meaning.
 
 - **MVP:** a desktop browser extension for webpages, in Spanish, French and English. It should run
   on Chrome and Firefox from one codebase (Manifest V3).
+- **Android app first** (decided 2026-12-22): Andreas reads only on the phone, a Samsung. Plain
+  Android (Java, no Gradle or AndroidX), not Expo or React Native: their web view never shows a
+  second window, and Google login at El País needs one (`onCreateWindow`). Order: hints while
+  reading (built), own words and flashcards fitted to the phone, login and sync, marked words.
+- **How the app works** (`android/`, `src/app/`): two web views. One shows the page being read
+  and gets only `reader.ts`, which reports the word tapped; it never has the user's words,
+  settings or key. The other is Ainos's own page (`app.html`, made from `static/home.html`): the
+  hint panel, home page and `background.ts`, on a small stand-in for the extension API
+  (`shim.ts`). Treat everything from a page as untrusted (`src/shared/tap.ts`). Nothing is
+  sent until the button in the panel is pressed. The script is not added to Google's login page.
+- **App data** is in files in the app's private storage, one per storage key. The signing key is
+  in `~/.config/ainos-android`, never in the repository.
 - **Languages:** everything that differs per language lives in `src/shared/languages.ts`:
   verb form tables, part-of-speech and gender names, the popup and home page text, and
   prompt notes. Adding a language means adding an entry there and test sentences.
@@ -151,7 +163,7 @@ The meaning must fit the sentence, not just be the most common meaning.
   is stored under its dictionary form (echamos de menos -> echar de menos) with part of
   speech `phrase`, and keeps the verb details of the form seen. A single word is always
   stored as itself, even inside an idiom.
-- **Not in the MVP:** PDFs, Android, level estimation, the verb page (next
+- **Not in the MVP:** PDFs, iPhone, level estimation, the verb page (next
   after the MVP).
 
 ## Spending cap ($10)
@@ -178,6 +190,11 @@ The meaning must fit the sentence, not just be the most common meaning.
 static/            manifest.json, home.html, home.css (copied into dist/)
 src/background.ts  messages, provider choice, spending guard, storage writes
 src/content.ts     selection -> popup with step-by-step hints (closed shadow DOM)
+src/hint-view.ts   the hints step by step, grammar and flag form: for the popup and the app's panel
+src/context.ts     the sentence, paragraph and heading around a word on a page
+src/app/           the app's own page (app.ts), extension API stand-in (shim.ts), what Android
+                   offers (native.ts), the script in pages being read (reader.ts)
+android/           the Android side (MainActivity.java), icons, app.css, build.sh
 src/home/home.ts   home page: spending, weekly totals, word list, sites, account, settings
 src/home/cards.ts  the flashcard dialog; dom.ts has the page's small helpers
 src/popup/         toolbar popup: turn Ainos on or off for the current site
@@ -207,6 +224,7 @@ npm install
 npm run check      # typecheck + tests + build
 npm run build      # bundle into dist/
 npm run watch      # rebuild on change
+npm run build:app  # android/ainos.apk (raise versionCode in AndroidManifest.xml for each new version)
 npm run try-hints -- haiku   # try the prompt on test/hints (costs a few cents; Andreas runs it)
 LEVEL=A1 npm run try-hints -- haiku   # the same, for a reader at that level
 NATIVE=nb npm run try-hints -- haiku en   # only English sentences, translated into Norwegian

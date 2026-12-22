@@ -2,11 +2,12 @@
   "name": "ainos",
   "version": "0.1.0",
   "private": true,
-  "description": "Browser extension: three-step hints for words you select while reading Spanish.",
+  "description": "Three-step hints for words you don't know while reading Spanish, French or English: a browser extension and an Android app.",
   "type": "module",
   "scripts": {
     "build": "node scripts/build.mjs",
     "watch": "node scripts/build.mjs --watch",
+    "build:app": "android/build.sh",
     "typecheck": "tsc --noEmit",
     "test": "node --experimental-strip-types --no-warnings --test \"test/**/*.test.ts\"",
     "check": "npm run typecheck && npm test && npm run build",

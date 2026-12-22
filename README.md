@@ -49,6 +49,20 @@ The toolbar popup also opens the home page, with your words, your sites and the 
 (API key, model, your main language, the languages you are learning and your level in each,
 and spending limit). The home page and settings are in your main language.
 
+## Android app
+
+The app is a browser of its own: open a newspaper in it, tap a word (or hold it and drag for
+a phrase) and press the button for hints. Words are kept on the phone for now; signing in
+and marked words are not in the app yet.
+
+```bash
+npm run build:app   # makes android/ainos.apk; needs Java 17 or newer, python3, zip, unzip and curl
+```
+
+Copy the file to the phone and open it to install. The signing key is made the first time, in
+`~/.config/ainos-android`. Keep a copy of that folder: without it, a new version cannot be
+installed over the old one.
+
 ## Cost
 
 Hints use the Anthropic API, paid per use. The extension stops at a spending limit,

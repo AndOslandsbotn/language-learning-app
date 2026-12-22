@@ -1,0 +1,16 @@
+/* Ainos's own page in the app; comes after home.css. */
+html { -webkit-text-size-adjust: 100%; -webkit-tap-highlight-color: transparent; }
+html:not([data-shown="panel"]) #panel { display: none; }
+html:not([data-shown="home"]) :is(.top, main) { display: none; }
+html[data-shown="panel"] body { background: #fff; }
+/* Not in the app: sites are not turned on one by one, there is nothing to sync with yet,
+   and a page here cannot save a file. */
+#sites, #account, #flags-export { display: none; }
+#back-to-reading { flex-basis: 100%; text-align: left; border: 0; background: none; padding: 10px 0; color: #2b6cb0; font-size: 16px; }
+main { padding: 16px 14px 48px; }
+input, select, textarea { font-size: 16px; min-height: 44px; box-sizing: border-box; }
+input[type="checkbox"] { width: 22px !important; height: 22px; min-height: 0; }
+button { min-height: 44px; }
+.tab { min-height: 44px; box-sizing: border-box; }
+.lang-row { flex-wrap: wrap; }
+label { font-size: 15px; }

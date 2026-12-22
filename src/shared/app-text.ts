@@ -77,6 +77,18 @@ export interface AppText {
   looksLike: (language: string) => string;
   reloadAndRetry: string;
   nearLimit: string;
+  /** The phone app. */
+  app: {
+    getHints: string;
+    address: string;
+    start: string;
+    openAinos: string;
+    close: string;
+    backToReading: string;
+    pageFailed: string;
+    siteError: (code: string) => string;
+    otherApp: string;
+  };
   /** Failed calls. */
   limitReached: (spent: string, limit: string) => string;
   accountLimit: string;
@@ -123,7 +135,7 @@ const PAGE_EN = {
   apiKey: "Anthropic API key",
   model: "Model",
   limit: "Spending limit (USD)",
-  keyNote: "The key is stored only in this browser's extension storage.",
+  keyNote: "The key is stored only on this device.",
   homePage: "Home page",
   highlight: "Highlight my words on pages",
   newWords: "Dotted line under new words",
@@ -203,8 +215,19 @@ const en: AppText = {
   nearLimit: "Over 80% of your spending limit is used.",
   limitReached: (a, b) => `Spending limit reached (${a} of ${b}). Raise it on the home page to continue.`,
   accountLimit: "Your Anthropic account is out of credits or at its spend limit.",
-  noKey: "No API key set. Add one on the extension's home page.",
+  noKey: "No API key set. Add one in the Ainos settings.",
   failed: (why) => `Could not get hints: ${why}`,
+  app: {
+    getHints: "Get hints",
+    address: "Address or search",
+    start: "Newspapers",
+    openAinos: "Your words and settings",
+    close: "Close",
+    backToReading: "Back to reading",
+    pageFailed: "The page did not open",
+    siteError: (code) => `The site answered with error ${code}`,
+    otherApp: "This link belongs to another app",
+  },
   messages: {},
 };
 
@@ -245,7 +268,7 @@ const nb: AppText = {
     apiKey: "API-nøkkel fra Anthropic",
     model: "Modell",
     limit: "Forbruksgrense (USD)",
-    keyNote: "Nøkkelen lagres bare i denne nettleseren.",
+    keyNote: "Nøkkelen lagres bare på denne enheten.",
     homePage: "Hjemmeside",
     highlight: "Marker ordene mine på nettsider",
     newWords: "Prikket linje under nye ord",
@@ -319,8 +342,19 @@ const nb: AppText = {
   nearLimit: "Du har brukt over 80 % av forbruksgrensen.",
   limitReached: (a, b) => `Forbruksgrensen er nådd (${a} av ${b}). Øk den på hjemmesiden for å fortsette.`,
   accountLimit: "Anthropic-kontoen din er tom for penger eller har nådd forbruksgrensen.",
-  noKey: "Ingen API-nøkkel er lagt inn. Legg den inn på hjemmesiden til Ainos.",
+  noKey: "Ingen API-nøkkel er lagt inn. Legg den inn i innstillingene til Ainos.",
   failed: (why) => `Kunne ikke hente hint: ${why}`,
+  app: {
+    getHints: "Få hint",
+    address: "Adresse eller søk",
+    start: "Aviser",
+    openAinos: "Ordene dine og innstillinger",
+    close: "Lukk",
+    backToReading: "Tilbake til lesingen",
+    pageFailed: "Siden ble ikke åpnet",
+    siteError: (code) => `Nettstedet svarte med feil ${code}`,
+    otherApp: "Denne lenken hører til en annen app",
+  },
   messages: {
     "The API key was rejected. Check it on the home page.": "API-nøkkelen ble avvist. Sjekk den på hjemmesiden.",
     "Too many requests right now. Wait a moment and try again.": "For mange forespørsler akkurat nå. Vent litt og prøv igjen.",
@@ -373,7 +407,7 @@ const es: AppText = {
     apiKey: "Clave de API de Anthropic",
     model: "Modelo",
     limit: "Límite de gasto (USD)",
-    keyNote: "La clave se guarda solo en este navegador.",
+    keyNote: "La clave se guarda solo en este dispositivo.",
     homePage: "Página de inicio",
     highlight: "Resaltar mis palabras en las páginas",
     newWords: "Línea de puntos bajo las palabras nuevas",
@@ -447,8 +481,19 @@ const es: AppText = {
   nearLimit: "Has gastado más del 80 % de tu límite.",
   limitReached: (a, b) => `Has llegado al límite de gasto (${a} de ${b}). Auméntalo en la página de inicio para continuar.`,
   accountLimit: "Tu cuenta de Anthropic no tiene saldo o ha llegado a su límite de gasto.",
-  noKey: "No hay ninguna clave de API. Añádela en la página de inicio de Ainos.",
+  noKey: "No hay ninguna clave de API. Añádela en los ajustes de Ainos.",
   failed: (why) => `No se han podido obtener las pistas: ${why}`,
+  app: {
+    getHints: "Ver pistas",
+    address: "Dirección o búsqueda",
+    start: "Periódicos",
+    openAinos: "Tus palabras y ajustes",
+    close: "Cerrar",
+    backToReading: "Volver a la lectura",
+    pageFailed: "No se ha podido abrir la página",
+    siteError: (code) => `El sitio ha respondido con el error ${code}`,
+    otherApp: "Este enlace es de otra aplicación",
+  },
   messages: {
     "The API key was rejected. Check it on the home page.": "La clave de API ha sido rechazada. Compruébala en la página de inicio.",
     "Too many requests right now. Wait a moment and try again.": "Hay demasiadas peticiones ahora mismo. Espera un momento e inténtalo de nuevo.",
@@ -501,7 +546,7 @@ const fr: AppText = {
     apiKey: "Clé API Anthropic",
     model: "Modèle",
     limit: "Limite de dépenses (USD)",
-    keyNote: "La clé est conservée uniquement dans ce navigateur.",
+    keyNote: "La clé est conservée uniquement sur cet appareil.",
     homePage: "Page d'accueil",
     highlight: "Surligner mes mots dans les pages",
     newWords: "Pointillés sous les mots nouveaux",
@@ -575,8 +620,19 @@ const fr: AppText = {
   nearLimit: "Vous avez dépensé plus de 80 % de votre limite.",
   limitReached: (a, b) => `Limite de dépenses atteinte (${a} sur ${b}). Augmentez-la sur la page d'accueil pour continuer.`,
   accountLimit: "Votre compte Anthropic n'a plus de crédits ou a atteint sa limite de dépenses.",
-  noKey: "Aucune clé API. Ajoutez-la sur la page d'accueil d'Ainos.",
+  noKey: "Aucune clé API. Ajoutez-la dans les paramètres d'Ainos.",
   failed: (why) => `Impossible d'obtenir les indices : ${why}`,
+  app: {
+    getHints: "Voir les indices",
+    address: "Adresse ou recherche",
+    start: "Journaux",
+    openAinos: "Vos mots et paramètres",
+    close: "Fermer",
+    backToReading: "Revenir à la lecture",
+    pageFailed: "La page ne s'est pas ouverte",
+    siteError: (code) => `Le site a répondu avec l'erreur ${code}`,
+    otherApp: "Ce lien appartient à une autre application",
+  },
   messages: {
     "The API key was rejected. Check it on the home page.": "La clé API a été refusée. Vérifiez-la sur la page d'accueil.",
     "Too many requests right now. Wait a moment and try again.": "Trop de demandes en ce moment. Patientez un instant et réessayez.",
