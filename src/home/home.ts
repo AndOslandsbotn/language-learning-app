@@ -37,7 +37,7 @@ import {
   type WordStatus,
 } from "../shared/words.ts";
 import { itemKey, progress, track, type Item } from "../shared/strength.ts";
-import { avatarSvg, logoSvg, nextItem } from "../shared/avatar.ts";
+import { avatarSvg, faceSvg, nextItem } from "../shared/avatar.ts";
 import { pageOrigins, siteOfPattern } from "../shared/sites.ts";
 import {
   grammarLine,
@@ -96,7 +96,7 @@ function renderTabs(settings: Settings, view: View) {
   $("tabs").replaceChildren(...tabs);
 }
 
-document.querySelector(".brand")!.prepend(drawing(logoSvg()));
+document.querySelector(".brand")!.prepend(drawing(faceSvg()));
 
 async function renderHome(settings: Settings) {
   document.title = "WordRaven";

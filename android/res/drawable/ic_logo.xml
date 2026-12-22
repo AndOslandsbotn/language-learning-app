@@ -1,11 +1,14 @@
-<!-- The logo: the raven on a W, which is also its wings. Used in the app's icon; everything is
+<!-- The logo: the raven in front of a W, which is also its wings. Used in the app's icon; everything is
      inside the circle that some phones cut the icon to. -->
 <vector xmlns:android="http://schemas.android.com/apk/res/android" android:width="72dp" android:height="72dp"
     android:viewportWidth="130" android:viewportHeight="130">
-  <group android:translateX="15" android:translateY="11">
+  <group android:translateX="20.5" android:translateY="27" android:scaleX="0.89" android:scaleY="0.89">
     <path android:fillColor="#15171C" android:pathData="M0,42H21L33,79 50,59.5 67,79 79,42H100L78,103H60L50,88 40,103H22z" />
   </group>
-  <group android:translateX="31" android:translateY="12" android:scaleX="0.68" android:scaleY="0.68">
+  <group android:translateX="17.5" android:translateY="10" android:scaleX="0.95" android:scaleY="0.95">
+    <!-- The light edge that keeps the raven apart from the W behind it; the colour of icon_back. -->
+    <path android:fillColor="@color/icon_back" android:strokeColor="@color/icon_back" android:strokeWidth="7.4" android:strokeLineJoin="round"
+        android:pathData="M50,14c17,0 29,12 29,27 0,3 2,7 6,11l-9,1 1,10-10-2c-4,6-10,10-17,10s-13-4-17-10l-10,2 1-10-9-1c4-4 6-8 6-11 0-15 12-27 29-27zM50,53.5c6,0 9.5,3.5 9,9-1,8-5.5,13.5-9,19.5-3.5-6-8-11.5-9-19.5-0.5-5.5 3-9 9-9zM41,62c5.5,2.8 12.5,2.8 18,0-0.6,7.5-5.5,14-9,20-3.5-6-8.4-12.5-9-20zM31,14v11c10,5.5 28,5.5 38,0v-11zM50,-1l34,11.5-34,11.5-34-11.5zM73.8,24h6.4l1.4,11h-9.2z" />
     <path android:fillColor="#15171C" android:pathData="M50,14c17,0 29,12 29,27 0,3 2,7 6,11l-9,1 1,10-10-2c-4,6-10,10-17,10s-13-4-17-10l-10,2 1-10-9-1c4-4 6-8 6-11 0-15 12-27 29-27z" />
     <path android:fillColor="#FFFFFF" android:pathData="M28.5,43a9.5,9.5 0 1,0 19,0a9.5,9.5 0 1,0 -19,0M52.5,43a9.5,9.5 0 1,0 19,0a9.5,9.5 0 1,0 -19,0" />
     <path android:fillColor="#15171C" android:pathData="M32,43a6,6 0 1,0 12,0a6,6 0 1,0 -12,0M56,43a6,6 0 1,0 12,0a6,6 0 1,0 -12,0" />

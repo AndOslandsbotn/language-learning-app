@@ -3,14 +3,14 @@
 // then starts the content script there (see permissions.onAdded).
 import { drawing } from "../home/dom.ts";
 import { APP_TEXT, fillPage, type AppText } from "../shared/app-text.ts";
-import { logoSvg } from "../shared/avatar.ts";
+import { faceSvg } from "../shared/avatar.ts";
 import { ext } from "../shared/ext.ts";
 import { patternFor, siteOf } from "../shared/sites.ts";
 import { getSettings, saveSettings } from "../shared/storage.ts";
 
 const $ = <T extends HTMLElement>(id: string) => document.getElementById(id) as T;
 
-document.querySelector("header")!.prepend(drawing(logoSvg()));
+document.querySelector("header")!.prepend(drawing(faceSvg()));
 
 /** `on`: whether WordRaven is on for this site; left out where it cannot run. */
 function show(status: string, note: string, on?: boolean) {

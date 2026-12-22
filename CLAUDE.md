@@ -47,7 +47,7 @@ The meaning must fit the sentence, not just be the most common meaning.
   Flashcards (also the words looked up often) and Settings (also the name). Newspapers are
   the sites in the lookups, the latest first (`src/shared/papers.ts`); holding one removes it, on
   this phone only. The whole avatar and what it earns next are at the top. The address of the page last read (`lastPage`) stays on the phone; its title is
-  not kept. A bar with the logo and the name stays at the top of all WordRaven's own pages and leads home. While reading, the raven with "Home" is at the top left, and the site's name at the right.
+  not kept. A bar with the raven's face and the name stays at the top of all WordRaven's own pages and leads home. While reading, the raven with "Home" is at the top left, and the site's name at the right.
 - **Marked words in the app** (`src/app/marks.ts`, `src/shared/page-marks.ts`): WordRaven's own page
   looks for the user's words in the text the page sent, and answers with numbers only: positions
   and colours. The text is kept in memory for the last four pages, never saved. As in the
@@ -57,11 +57,11 @@ The meaning must fit the sentence, not just be the most common meaning.
   when they fit the user's level and main language (`again`, recorded as a lookup), with a button
   for new hints. "I know all the rest" shows at the end of an article, also without dotted lines.
 - **One raven for everyone** (Andreas decided this): the logo and the avatar are the same bird, so people
-  remember it. The logo (`android/res/drawable/ic_logo.xml`) is the raven with a red graduation hat on a
-  black W, which is also its wings; beside "Home" only the head (`ic_raven.xml`). Beak and glasses
+  remember it. The logo (`android/res/drawable/ic_logo.xml`) is the raven with a red graduation hat, large, in front of a
+  black W, which is also its wings; beside "Home" and beside the name only the face (`ic_raven.xml`, `faceSvg` in `avatar.ts`; Andreas decided this). Beak and glasses
   never have the same colour: that looked like a monkey. The avatar starts without clothes and earns them.
-  The extension's icons (`static/icons/`) are pictures of the same drawing (`logoSvg` in `avatar.ts`): the
-  head alone at 16 and 32 pixels, where the W can't be read. A changed logo must be changed in all these places.
+  The extension's icons (`static/icons/`) are pictures of the same drawings: the
+  face alone at 16 and 32 pixels, where the W can't be read. A changed logo must be changed in all these places.
 - **App data** is in files in the app's private storage, one per storage key. The signing key is
   in `~/.config/ainos-android`, never in the repository.
 - **Languages:** everything that differs per language lives in `src/shared/languages.ts`:

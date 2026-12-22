@@ -91,8 +91,7 @@ export function avatarSvg(earned: number, title = ""): string {
   );
 }
 
-/** The logo, the raven on a W, as in ic_logo.xml. Hidden from screen readers: the name is beside it. */
-export const logoSvg = () =>
-  `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 -1 100 105" aria-hidden="true">` +
-  fill(BLACK, "M0 42H21L33 79 50 59.5 67 79 79 42H100L78 103H60L50 88 40 103H22z") +
-  `<g transform="translate(16 1) scale(.68)">` + HEAD + HAT + `</g></svg>`;
+/** The raven's face with the hat, as in ic_raven.xml, for beside the name WordRaven. The W is only in
+ *  the app's icon: the name already starts with one. Hidden from screen readers. */
+export const faceSvg = () =>
+  `<svg xmlns="http://www.w3.org/2000/svg" viewBox="10 -2 80 85" aria-hidden="true">` + HEAD + HAT + `</svg>`;
