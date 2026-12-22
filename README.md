@@ -52,8 +52,8 @@ and spending limit). The home page and settings are in your main language.
 ## Android app
 
 The app is a browser of its own: open a newspaper in it, tap a word (or hold it and drag for
-a phrase) and press the button for hints. Words are kept on the phone for now; signing in
-and marked words are not in the app yet.
+a phrase) and press the button for hints. Sign in with Google in its settings to keep your
+words the same on all your devices. Marked words are not in the app yet.
 
 ```bash
 npm run build:app   # makes android/ainos.apk; needs Java 17 or newer, python3, zip, unzip and curl

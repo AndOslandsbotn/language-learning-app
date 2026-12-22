@@ -1,6 +1,6 @@
 <?xml version="1.0" encoding="utf-8"?>
 <manifest xmlns:android="http://schemas.android.com/apk/res/android" package="app.ainos"
-    android:versionCode="1" android:versionName="0.1">
+    android:versionCode="4" android:versionName="0.4">
   <uses-sdk android:minSdkVersion="26" android:targetSdkVersion="34" />
   <uses-permission android:name="android.permission.INTERNET" />
   <application android:label="Ainos" android:icon="@drawable/icon" android:allowBackup="false"
@@ -11,6 +11,15 @@
       <intent-filter>
         <action android:name="android.intent.action.MAIN" />
         <category android:name="android.intent.category.LAUNCHER" />
+      </intent-filter>
+    </activity>
+    <!-- Where the phone's browser returns to after signing in to Ainos. -->
+    <activity android:name=".SignedInActivity" android:exported="true" android:theme="@android:style/Theme.NoDisplay">
+      <intent-filter>
+        <action android:name="android.intent.action.VIEW" />
+        <category android:name="android.intent.category.DEFAULT" />
+        <category android:name="android.intent.category.BROWSABLE" />
+        <data android:scheme="app.ainos" android:host="signed-in" />
       </intent-filter>
     </activity>
   </application>

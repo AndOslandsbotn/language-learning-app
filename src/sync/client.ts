@@ -15,12 +15,14 @@ const sessionStorage = {
   removeItem: async (key: string) => ext.storage.local.remove(key),
 };
 
+const SESSION_KEY = "syncSession";
+
 let client: SupabaseClient | null = null;
 function db(): SupabaseClient {
   client ??= createClient(SUPABASE_URL, SUPABASE_PUBLISHABLE_KEY, {
     auth: {
       storage: sessionStorage,
-      storageKey: "syncSession",
+      storageKey: SESSION_KEY,
       persistSession: true,
       autoRefreshToken: true,
       detectSessionInUrl: false,
@@ -73,8 +75,12 @@ export async function syncStatus(): Promise<SyncStatus> {
 }
 
 /** Where Google's sign-in window returns to: a URL only this extension receives.
- *  Chrome: https://<extension id>.chromiumapp.org/, Firefox: https://<id>.extensions.allizom.org/ */
+ *  Chrome: https://<extension id>.chromiumapp.org/, Firefox: https://<id>.extensions.allizom.org/,
+ *  the Android app: app.ainos://signed-in */
 export const redirectUrl = () => ext.identity.getRedirectURL();
+
+/** Whether a sign-in was begun on this device and its code not used yet. */
+export const signInBegun = async () => (await sessionStorage.getItem(`${SESSION_KEY}-code-verifier`)) !== null;
 
 /** Opens Google's sign-in window. Ainos never sees the Google password. */
 export async function signInWithGoogle(): Promise<void> {
@@ -91,6 +97,12 @@ export async function signInWithGoogle(): Promise<void> {
     throw new Error(/cancel|closed|did not approve/i.test(text) ? "Sign-in was cancelled." : text);
   }
   if (!back) throw new Error("Sign-in was cancelled.");
+  await finishSignIn(back);
+}
+
+/** The second half of signing in, with the address Google's window returned to. Works only
+ *  on the device that began it, which keeps the secret that belongs to the code. */
+export async function finishSignIn(back: string): Promise<void> {
   const url = new URL(back);
   const params = new URLSearchParams(url.hash.slice(1));
   url.searchParams.forEach((v, k) => params.set(k, v));

@@ -80,11 +80,18 @@ export interface AppText {
   /** The phone app. */
   app: {
     getHints: string;
-    address: string;
-    start: string;
-    openAinos: string;
     close: string;
-    backToReading: string;
+    /** The start of the app. */
+    search: string;
+    go: string;
+    continueReading: string;
+    yourPapers: string;
+    papers: string;
+    more: string;
+    less: string;
+    removePaper: (name: string) => string;
+    words: (n: number) => string;
+    flashcards: string;
     pageFailed: string;
     siteError: (code: string) => string;
     otherApp: string;
@@ -121,7 +128,7 @@ const PAGE_EN = {
     "Signing out keeps your data on this device. Deleting the account removes everything synced from the server; the data on this device stays.",
   spending: "Spending",
   spendingNote:
-    "The extension stops making lookups at the limit. Keep a hard cap on your Anthropic account as well: prepaid credits with auto-reload off, or a workspace spend limit.",
+    "Ainos stops making lookups at the limit. Keep a hard cap on your Anthropic account as well: prepaid credits with auto-reload off, or a workspace spend limit.",
   sites: "Sites",
   sitesNote: "Ainos only works on sites you turn on. To add one, open the site and click the Ainos button in the toolbar.",
   flags: "Flagged hints",
@@ -219,11 +226,17 @@ const en: AppText = {
   failed: (why) => `Could not get hints: ${why}`,
   app: {
     getHints: "Get hints",
-    address: "Address or search",
-    start: "Newspapers",
-    openAinos: "Your words and settings",
     close: "Close",
-    backToReading: "Back to reading",
+    search: "Search or web address",
+    go: "Open",
+    continueReading: "Continue reading",
+    yourPapers: "Your newspapers",
+    papers: "Newspapers",
+    more: "More",
+    less: "Less",
+    removePaper: (name) => `Remove ${name} from the list?`,
+    words: (n) => `${n} ${n === 1 ? "word" : "words"}`,
+    flashcards: "Flashcards",
     pageFailed: "The page did not open",
     siteError: (code) => `The site answered with error ${code}`,
     otherApp: "This link belongs to another app",
@@ -254,7 +267,7 @@ const nb: AppText = {
       "Når du logger ut, blir dataene værende på denne enheten. Sletter du kontoen, fjernes alt som er synkronisert til serveren, men dataene på denne enheten blir værende.",
     spending: "Forbruk",
     spendingNote:
-      "Utvidelsen slutter å slå opp ord når grensen er nådd. Ha en fast grense på Anthropic-kontoen din også: forhåndsbetalt saldo uten automatisk påfyll, eller en forbruksgrense for arbeidsområdet.",
+      "Ainos slutter å slå opp ord når grensen er nådd. Ha en fast grense på Anthropic-kontoen din også: forhåndsbetalt saldo uten automatisk påfyll, eller en forbruksgrense for arbeidsområdet.",
     sites: "Nettsteder",
     sitesNote: "Ainos virker bare på nettsteder du slår på. For å legge til et nettsted åpner du det og klikker på Ainos-knappen i verktøylinjen.",
     flags: "Flaggede hint",
@@ -346,11 +359,17 @@ const nb: AppText = {
   failed: (why) => `Kunne ikke hente hint: ${why}`,
   app: {
     getHints: "Få hint",
-    address: "Adresse eller søk",
-    start: "Aviser",
-    openAinos: "Ordene dine og innstillinger",
     close: "Lukk",
-    backToReading: "Tilbake til lesingen",
+    search: "Søk eller nettadresse",
+    go: "Åpne",
+    continueReading: "Les videre",
+    yourPapers: "Avisene dine",
+    papers: "Aviser",
+    more: "Flere",
+    less: "Færre",
+    removePaper: (name) => `Fjerne ${name} fra listen?`,
+    words: (n) => `${n} ord`,
+    flashcards: "Ordkort",
     pageFailed: "Siden ble ikke åpnet",
     siteError: (code) => `Nettstedet svarte med feil ${code}`,
     otherApp: "Denne lenken hører til en annen app",
@@ -393,7 +412,7 @@ const es: AppText = {
       "Al cerrar sesión, tus datos se quedan en este dispositivo. Al eliminar la cuenta se borra todo lo sincronizado en el servidor; los datos de este dispositivo se conservan.",
     spending: "Gasto",
     spendingNote:
-      "La extensión deja de hacer consultas al llegar al límite. Pon también un tope en tu cuenta de Anthropic: saldo prepago sin recarga automática o un límite de gasto del espacio de trabajo.",
+      "Ainos deja de hacer consultas al llegar al límite. Pon también un tope en tu cuenta de Anthropic: saldo prepago sin recarga automática o un límite de gasto del espacio de trabajo.",
     sites: "Sitios web",
     sitesNote: "Ainos solo funciona en los sitios que actives. Para añadir uno, ábrelo y haz clic en el botón de Ainos de la barra de herramientas.",
     flags: "Pistas marcadas",
@@ -485,11 +504,17 @@ const es: AppText = {
   failed: (why) => `No se han podido obtener las pistas: ${why}`,
   app: {
     getHints: "Ver pistas",
-    address: "Dirección o búsqueda",
-    start: "Periódicos",
-    openAinos: "Tus palabras y ajustes",
     close: "Cerrar",
-    backToReading: "Volver a la lectura",
+    search: "Buscar o escribir una dirección",
+    go: "Abrir",
+    continueReading: "Seguir leyendo",
+    yourPapers: "Tus periódicos",
+    papers: "Periódicos",
+    more: "Más",
+    less: "Menos",
+    removePaper: (name) => `¿Quitar ${name} de la lista?`,
+    words: (n) => `${n} ${n === 1 ? "palabra" : "palabras"}`,
+    flashcards: "Tarjetas",
     pageFailed: "No se ha podido abrir la página",
     siteError: (code) => `El sitio ha respondido con el error ${code}`,
     otherApp: "Este enlace es de otra aplicación",
@@ -532,7 +557,7 @@ const fr: AppText = {
       "Si vous vous déconnectez, vos données restent sur cet appareil. Supprimer le compte efface tout ce qui est synchronisé sur le serveur ; les données de cet appareil sont conservées.",
     spending: "Dépenses",
     spendingNote:
-      "L'extension arrête les recherches une fois la limite atteinte. Fixez aussi un plafond sur votre compte Anthropic : crédits prépayés sans recharge automatique, ou limite de dépenses de l'espace de travail.",
+      "Ainos arrête les recherches une fois la limite atteinte. Fixez aussi un plafond sur votre compte Anthropic : crédits prépayés sans recharge automatique, ou limite de dépenses de l'espace de travail.",
     sites: "Sites",
     sitesNote: "Ainos ne fonctionne que sur les sites que vous activez. Pour en ajouter un, ouvrez-le et cliquez sur le bouton Ainos de la barre d'outils.",
     flags: "Indices signalés",
@@ -624,11 +649,17 @@ const fr: AppText = {
   failed: (why) => `Impossible d'obtenir les indices : ${why}`,
   app: {
     getHints: "Voir les indices",
-    address: "Adresse ou recherche",
-    start: "Journaux",
-    openAinos: "Vos mots et paramètres",
     close: "Fermer",
-    backToReading: "Revenir à la lecture",
+    search: "Rechercher ou saisir une adresse",
+    go: "Ouvrir",
+    continueReading: "Reprendre la lecture",
+    yourPapers: "Vos journaux",
+    papers: "Journaux",
+    more: "Plus",
+    less: "Moins",
+    removePaper: (name) => `Retirer ${name} de la liste ?`,
+    words: (n) => `${n} ${n < 2 ? "mot" : "mots"}`,
+    flashcards: "Cartes",
     pageFailed: "La page ne s'est pas ouverte",
     siteError: (code) => `Le site a répondu avec l'erreur ${code}`,
     otherApp: "Ce lien appartient à une autre application",

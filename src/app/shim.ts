@@ -10,6 +10,7 @@ const event = () => {
 const none = event();
 const changed = event();
 const message = event();
+const alarm = event();
 export const installed = event();
 
 const read = (key: string): unknown => {
@@ -47,6 +48,25 @@ const local = {
   },
 };
 
+/** Signing in runs in the phone's own browser, which Google requires and where the user is
+ *  often signed in already. This waits for the browser to come back to the app. */
+let login: { resolve: (url: string) => void; reject: (err: Error) => void } | null = null;
+export const REDIRECT_URL = "app.ainos://signed-in";
+
+/** The browser came back. False when nobody waits: Android closed the app in the meantime,
+ *  or the user looked in here before finishing. */
+export function loginReturned(url: string): boolean {
+  login?.resolve(url);
+  const waited = login !== null;
+  login = null;
+  return waited;
+}
+/** The user came back without signing in. */
+export function loginLeft() {
+  login?.reject(new Error("Sign-in was cancelled."));
+  login = null;
+}
+
 const getURL = (path: string) => `${location.origin}/${path}`;
 
 /** The background script runs in this same page: hand it the message directly. */
@@ -80,6 +100,21 @@ function sendMessage(msg: unknown): Promise<unknown> {
   },
   scripting: { getRegisteredContentScripts: async () => [] },
   tabs: { query: async () => [], create: async () => undefined },
-  alarms: { create() {}, onAlarm: none },
-  identity: { getRedirectURL: () => "" },
+  alarms: {
+    create: (name: string, { periodInMinutes }: { periodInMinutes: number }) =>
+      void setInterval(() => alarm.listeners.forEach((f) => f({ name })), periodInMinutes * 60_000),
+    onAlarm: alarm,
+  },
+  identity: {
+    getRedirectURL: () => REDIRECT_URL,
+    launchWebAuthFlow: ({ url }: { url: string }) =>
+      new Promise<string>((resolve, reject) => {
+        loginLeft();
+        login = { resolve, reject };
+        if (!native.browse(url)) {
+          login = null;
+          reject(new Error("There is no browser on this phone."));
+        }
+      }),
+  },
 };

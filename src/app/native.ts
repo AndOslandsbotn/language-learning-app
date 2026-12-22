@@ -9,8 +9,14 @@ export interface Native {
   height(px: number): void;
   /** The languages of a text as JSON, found on the phone itself; null if it cannot tell. */
   detect(text: string): string | null;
-  /** Texts for the bar at the top, in the user's main language. */
+  /** Text of the button above the page being read, in the user's main language. */
   labels(json: string): void;
+  /** Opens a web page (https only) to read, under this one. */
+  open(url: string): void;
+  /** Leaves the app, as the phone's back button does. */
+  exit(): void;
+  /** Opens an address in the phone's own browser, for signing in; false if there is none. */
+  browse(url: string): boolean;
   /** Ainos's page is ready for calls. */
   ready(): void;
 }

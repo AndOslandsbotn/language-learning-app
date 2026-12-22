@@ -1,0 +1,264 @@
+// What the phone app adds to the home page (src/home/home.ts): the start of the app with
+// languages, a search bar and newspapers, a page for flashcards, and the menu at the
+// bottom. Must be imported before home.ts, which draws the rest into these elements.
+import { native } from "./native.ts";
+import { ext } from "../shared/ext.ts";
+import { APP_TEXT } from "../shared/app-text.ts";
+import { makeDeck } from "../shared/cards.ts";
+import { LANGUAGES, learningCodes, type LangCode } from "../shared/languages.ts";
+import { paperOf, PAPERS, toAddress, visitedPapers, type Paper } from "../shared/papers.ts";
+import { getLookups, getSettings } from "../shared/storage.ts";
+import type { LookupRecord } from "../shared/types.ts";
+import { isLookup, wordList } from "../shared/words.ts";
+import { startCards } from "../home/cards.ts";
+import { $, flag, make } from "../home/dom.ts";
+
+/** Only on this phone, never synced: the page last read, and newspapers taken off the list. */
+interface Local {
+  lastPage?: string;
+  removedPapers?: Record<string, string>;
+}
+const getLocal = async () => (await ext.storage.local.get(["lastPage", "removedPapers"])) as Local;
+
+/** True once a page is open under this one. */
+let pageOpen = false;
+let hide = () => {};
+/** `onLeave` hides this page, so the page being read shows. */
+export const setLeave = (onLeave: () => void) => void (hide = onLeave);
+export const isPageOpen = () => pageOpen;
+
+function open(url: string) {
+  pageOpen = true;
+  native.open(url);
+  hide();
+}
+
+/** The app shows a page now. Only its address is kept, to continue there next time. */
+export async function pageShown(url: string) {
+  pageOpen = true;
+  if (paperOf(url) && (await getLocal()).lastPage !== url) await ext.storage.local.set({ lastPage: url });
+}
+
+function button(text: string, cls: string, onClick: () => void): HTMLButtonElement {
+  const b = make("button", text, cls);
+  b.type = "button";
+  b.addEventListener("click", onClick);
+  return b;
+}
+
+// ---- The elements, in the order shown ----
+
+const langs = make("div");
+langs.id = "langs";
+
+const search = make("form");
+search.id = "search";
+search.setAttribute("role", "search");
+const typed = make("input");
+typed.type = "text";
+typed.autocomplete = "off";
+typed.autocapitalize = "none";
+typed.spellcheck = false;
+typed.enterKeyHint = "go";
+const go = make("button", "→");
+go.type = "submit";
+search.append(typed, go);
+search.addEventListener("submit", (ev) => {
+  ev.preventDefault();
+  const url = toAddress(typed.value);
+  if (!url) return typed.focus();
+  typed.value = "";
+  typed.blur();
+  open(url);
+});
+
+const resume = make("div");
+resume.id = "resume";
+const papers = make("div");
+papers.id = "papers";
+$("lang-cards").after(langs, search, resume, papers);
+
+const cardsView = make("div");
+cardsView.id = "cards-view";
+cardsView.hidden = true;
+const cardsTitle = make("h1");
+const decks = make("section");
+decks.id = "decks";
+cardsView.append(cardsTitle, decks);
+$("home-view").after(cardsView);
+// These have their place elsewhere in the app than on the extension's home page.
+const sticky = $("sticky");
+cardsView.append(sticky.previousElementSibling!, sticky);
+$("settings-view").querySelector("h1")!.after($("outfit"), $("profile"));
+
+const menu = make("nav");
+menu.id = "menu";
+const ICONS = {
+  home: "M4 11l8-7 8 7v9h-5v-6H9v6H4z",
+  cards: "M4 7h11v13H4zM8 7V4h12v13h-5",
+  settings: "M4 7h9M17 7h3M4 17h3M11 17h9M15 4.5v5M9 14.5v5",
+};
+type Place = keyof typeof ICONS;
+const places = Object.fromEntries(
+  (Object.keys(ICONS) as Place[]).map((place) => {
+    const a = make("a");
+    a.href = `#${place}`;
+    const NS = "http://www.w3.org/2000/svg";
+    const svg = document.createElementNS(NS, "svg");
+    svg.setAttribute("viewBox", "0 0 24 24");
+    svg.setAttribute("aria-hidden", "true");
+    const path = document.createElementNS(NS, "path");
+    path.setAttribute("d", ICONS[place]);
+    svg.append(path);
+    const label = make("span");
+    a.append(svg, label);
+    a.addEventListener("click", () => window.scrollTo(0, 0));
+    menu.append(a);
+    return [place, { a, label }];
+  }),
+) as Record<Place, { a: HTMLAnchorElement; label: HTMLElement }>;
+document.body.append(menu);
+
+// ---- What is in them ----
+
+/** A newspaper to open. Holding a finger on a visited one takes it off the list. */
+function paperButton(paper: Paper, onHold?: () => void): HTMLButtonElement {
+  let held = false;
+  let timer = 0;
+  const b = button(paper.name, "paper", () => {
+    if (!held) open(paper.url);
+  });
+  if (!onHold) return b;
+  b.addEventListener("pointerdown", () => {
+    held = false;
+    timer = window.setTimeout(() => {
+      held = true;
+      onHold();
+    }, 600);
+  });
+  // Scrolling the page ends in pointercancel.
+  for (const end of ["pointerup", "pointercancel", "pointerleave"]) b.addEventListener(end, () => clearTimeout(timer));
+  b.addEventListener("contextmenu", (ev) => ev.preventDefault());
+  return b;
+}
+
+let moreOpen = false;
+/** The language chosen for flashcards; until then the one looked up last. */
+let deckCode: LangCode | null = null;
+
+async function draw() {
+  const [settings, lookups, local] = await Promise.all([getSettings(), getLookups(), getLocal()]);
+  const text = APP_TEXT[settings.native];
+  const t = text.app;
+  const mine = learningCodes(settings);
+  const words = wordList(lookups);
+
+  const at = location.hash.slice(1);
+  cardsView.hidden = at !== "cards";
+  for (const [place, { a, label }] of Object.entries(places)) {
+    label.textContent = place === "home" ? text.page.tabHome : place === "cards" ? t.flashcards : text.page.settings;
+    if (place === at || (place === "home" && at !== "cards" && at !== "settings")) a.setAttribute("aria-current", "page");
+    else a.removeAttribute("aria-current");
+  }
+
+  langs.replaceChildren(
+    ...mine.map((code) => {
+      const row = make("a", "", "lang-line");
+      row.href = `#${code}`;
+      row.addEventListener("click", () => window.scrollTo(0, 0));
+      const name = make("span", LANGUAGES[code].name, "name");
+      name.lang = code;
+      row.append(flag(code), name, make("span", t.words(words.filter((w) => w.language === code).length), "hint"));
+      return row;
+    }),
+  );
+  if (!mine.length) langs.append(make("p", text.noLanguages, "hint"));
+
+  typed.placeholder = t.search;
+  typed.setAttribute("aria-label", t.search);
+  go.setAttribute("aria-label", t.go);
+
+  const last = local.lastPage ? paperOf(local.lastPage) : null;
+  resume.replaceChildren();
+  if (last) {
+    const b = button(last.name, "resume", () => (pageOpen ? hide() : open(local.lastPage!)));
+    b.append(make("span", "→"));
+    resume.append(make("h2", t.continueReading), b);
+  }
+
+  const removed = local.removedPapers ?? {};
+  const visited = visitedPapers(lookups, removed).slice(0, 12);
+  const others = PAPERS.filter((p) => mine.some((c) => c === p.lang) && !visited.some((v) => v.key === p.key));
+  const showMore = moreOpen || !visited.length;
+  const row = make("div", "", "papers");
+  row.append(
+    ...visited.map((p) =>
+      paperButton(p, () => {
+        if (!confirm(t.removePaper(p.name))) return;
+        void ext.storage.local.set({ removedPapers: { ...removed, [p.key]: new Date().toISOString() } });
+      }),
+    ),
+  );
+  if (visited.length && others.length) {
+    const more = button(showMore ? t.less : t.more, "paper more", () => {
+      moreOpen = !moreOpen;
+      void draw();
+    });
+    more.setAttribute("aria-expanded", String(showMore));
+    row.append(more);
+  }
+  papers.replaceChildren(make("h2", visited.length ? t.yourPapers : t.papers), row);
+  if (showMore) {
+    for (const code of mine) {
+      const own = others.filter((p) => p.lang === code);
+      if (!own.length) continue;
+      const name = make("h3", LANGUAGES[code].name);
+      name.lang = code;
+      const list = make("div", "", "papers");
+      list.append(...own.map((p) => paperButton(p)));
+      papers.append(name, list);
+    }
+  }
+
+  cardsTitle.textContent = t.flashcards;
+  const learning = (code: LangCode) => words.filter((w) => w.language === code && w.status !== "known");
+  const codes = mine.filter((c) => learning(c).length);
+  const latest = lookups.filter(isLookup).reduce<LookupRecord | null>((a, l) => (!a || l.at > a.at ? l : a), null);
+  const code = codes.find((c) => c === deckCode) ?? codes.find((c) => c === latest?.language) ?? codes[0];
+  decks.replaceChildren();
+  if (!code) {
+    decks.append(make("p", text.noWords, "hint"));
+    return;
+  }
+  if (codes.length > 1) {
+    const choice = make("div", "", "choose");
+    choice.append(
+      ...codes.map((c) => {
+        const b = button("", "", () => {
+          deckCode = c;
+          void draw();
+        });
+        b.lang = c;
+        b.setAttribute("aria-pressed", String(c === code));
+        b.append(flag(c), LANGUAGES[c].name);
+        return b;
+      }),
+    );
+    decks.append(choice);
+  }
+  const deck = makeDeck(learning(code), lookups, new Date());
+  if (!deck.length) {
+    decks.append(make("p", text.noCards, "hint"));
+    return;
+  }
+  const level = settings.languages[code]!.level;
+  // A round may cost one small call to Claude, so it starts only on this button.
+  const start = button(`${text.makeCards} (${deck.length})`, "primary", () =>
+    startCards(LANGUAGES[code], makeDeck(learning(code), lookups, new Date()), lookups, level, text),
+  );
+  decks.append(start);
+}
+
+window.addEventListener("hashchange", () => void draw());
+ext.storage.onChanged.addListener(() => void draw());
+void draw();

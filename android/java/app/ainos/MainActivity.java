@@ -1,20 +1,23 @@
 package app.ainos;
 
 import android.app.Activity;
+import android.content.ActivityNotFoundException;
 import android.content.Intent;
+import android.content.res.ColorStateList;
 import android.graphics.Bitmap;
 import android.graphics.Color;
+import android.graphics.Typeface;
+import android.graphics.drawable.GradientDrawable;
+import android.graphics.drawable.RippleDrawable;
 import android.icu.util.ULocale;
 import android.net.Uri;
 import android.os.Build;
 import android.os.Bundle;
 import android.os.Message;
-import android.text.InputType;
+import android.text.TextUtils;
 import android.util.AtomicFile;
-import android.util.TypedValue;
 import android.view.Gravity;
 import android.view.View;
-import android.view.inputmethod.EditorInfo;
 import android.view.inputmethod.InputMethodManager;
 import android.view.textclassifier.TextClassificationManager;
 import android.view.textclassifier.TextLanguage;
@@ -28,11 +31,10 @@ import android.webkit.WebResourceResponse;
 import android.webkit.WebSettings;
 import android.webkit.WebView;
 import android.webkit.WebViewClient;
-import android.widget.EditText;
 import android.widget.FrameLayout;
-import android.widget.ImageButton;
 import android.widget.LinearLayout;
 import android.widget.ProgressBar;
+import android.widget.TextView;
 import java.io.ByteArrayInputStream;
 import java.io.ByteArrayOutputStream;
 import java.io.File;
@@ -44,6 +46,8 @@ import java.math.BigInteger;
 import java.net.URISyntaxException;
 import java.nio.charset.StandardCharsets;
 import java.security.SecureRandom;
+import java.util.ArrayList;
+import java.util.List;
 import org.json.JSONArray;
 import org.json.JSONException;
 import org.json.JSONObject;
@@ -55,7 +59,6 @@ import org.json.JSONObject;
  * It loads nothing but the app's own files, and web pages cannot reach it.
  */
 public class MainActivity extends Activity {
-  private static final String START = "file:///android_asset/start.html";
   /** An address Google keeps free for apps' own files: nothing is fetched from it. */
   private static final String OWN_HOST = "appassets.androidplatform.net";
   private static final String GOOGLE_LOGIN = "accounts.google.com";
@@ -68,15 +71,16 @@ public class MainActivity extends Activity {
   /** A window the page opened (a login, say), on top of it. */
   private WebView popup;
   private WebView own;
-  private EditText address;
+  /** Which site is in front: also shows where one is about to log in. */
+  private TextView site;
+  private TextView home;
   private ProgressBar progress;
-  private ImageButton startButton;
-  private ImageButton ownButton;
 
   private final String token = new BigInteger(128, new SecureRandom()).toString(16);
   private String reader = "";
   private boolean ownReady = false;
-  private String waiting = null;
+  /** Calls made before Ainos's page was ready. */
+  private final List<String> waiting = new ArrayList<>();
   /** As asked by Ainos's page: 0 hidden, -1 the whole screen, else CSS pixels. */
   private int ownHeight = 0;
 
@@ -85,30 +89,38 @@ public class MainActivity extends Activity {
     super.onCreate(state);
     reader = "(function(){const AINOS_TOKEN='" + token + "';" + new String(asset("reader.js"), StandardCharsets.UTF_8) + "})()";
 
-    startButton = barButton(R.drawable.ic_news);
-    startButton.setOnClickListener(v -> open(START));
-    ownButton = barButton(R.drawable.ic_fox);
-    ownButton.setOnClickListener(v -> call("home"));
+    // The way back to Ainos: the fox, with the word beside it.
+    home = new TextView(this);
+    home.setTextSize(16);
+    home.setTypeface(Typeface.DEFAULT_BOLD);
+    home.setTextColor(0xFF712B13);
+    home.setGravity(Gravity.CENTER_VERTICAL);
+    home.setMinHeight(dp(44));
+    home.setPadding(dp(10), 0, dp(18), 0);
+    home.setCompoundDrawablePadding(dp(8));
+    home.setCompoundDrawablesRelativeWithIntrinsicBounds(R.drawable.ic_fox, 0, 0, 0);
+    GradientDrawable pill = new GradientDrawable();
+    pill.setColor(0xFFFAECE7);
+    pill.setCornerRadius(dp(22));
+    home.setBackground(new RippleDrawable(ColorStateList.valueOf(0x33712B13), pill, null));
+    home.setOnClickListener(v -> call("home"));
 
-    address = new EditText(this);
-    address.setSingleLine(true);
-    address.setTextSize(16);
-    address.setSelectAllOnFocus(true);
-    address.setInputType(InputType.TYPE_CLASS_TEXT | InputType.TYPE_TEXT_VARIATION_URI);
-    address.setImeOptions(EditorInfo.IME_ACTION_GO);
-    address.setOnEditorActionListener((v, action, event) -> {
-      String text = address.getText().toString().trim();
-      if (!text.isEmpty()) open(toUrl(text));
-      return true;
-    });
+    site = new TextView(this);
+    site.setTextSize(14);
+    site.setTextColor(0xFF666666);
+    site.setSingleLine(true);
+    // The end of an address says whose it is: cut the start.
+    site.setEllipsize(TextUtils.TruncateAt.START);
+    site.setGravity(Gravity.END);
+    site.setPadding(dp(12), 0, dp(4), 0);
 
     int wide = FrameLayout.LayoutParams.MATCH_PARENT;
     int fits = FrameLayout.LayoutParams.WRAP_CONTENT;
     LinearLayout bar = new LinearLayout(this);
     bar.setGravity(Gravity.CENTER_VERTICAL);
-    bar.addView(startButton, new LinearLayout.LayoutParams(dp(48), dp(48)));
-    bar.addView(address, new LinearLayout.LayoutParams(0, fits, 1));
-    bar.addView(ownButton, new LinearLayout.LayoutParams(dp(48), dp(48)));
+    bar.setPadding(dp(8), dp(5), dp(8), dp(5));
+    bar.addView(home, new LinearLayout.LayoutParams(fits, fits));
+    bar.addView(site, new LinearLayout.LayoutParams(0, fits, 1));
 
     progress = new ProgressBar(this, null, android.R.attr.progressBarStyleHorizontal);
     progress.setVisibility(View.INVISIBLE);
@@ -146,17 +158,9 @@ public class MainActivity extends Activity {
     setContentView(root);
 
     own.loadUrl("https://" + OWN_HOST + "/app.html");
-    if (state == null || web.restoreState(state) == null) web.loadUrl(START);
-    web.requestFocus();
-  }
-
-  private ImageButton barButton(int icon) {
-    ImageButton b = new ImageButton(this);
-    b.setImageResource(icon);
-    TypedValue pressed = new TypedValue();
-    getTheme().resolveAttribute(android.R.attr.selectableItemBackgroundBorderless, pressed, true);
-    b.setBackgroundResource(pressed.resourceId);
-    return b;
+    // Back where the user was if Android closed the app; else the start of the app.
+    if (state == null || web.restoreState(state) == null) call("start");
+    if (state == null) signedIn(getIntent());
   }
 
   // ---- Ainos's own page ----
@@ -167,7 +171,7 @@ public class MainActivity extends Activity {
     for (int i = 0; i < args.length; i++) js.append(i > 0 ? "," : "").append(JSONObject.quote(args[i]));
     js.append(')');
     if (ownReady) own.evaluateJavascript(js.toString(), null);
-    else waiting = js.toString();
+    else waiting.add(js.toString());
   }
 
   private void placeOwn() {
@@ -262,21 +266,49 @@ public class MainActivity extends Activity {
       runOnUiThread(() -> {
         try {
           JSONObject t = new JSONObject(json);
-          address.setHint(t.getString("address"));
-          startButton.setContentDescription(t.getString("start"));
-          ownButton.setContentDescription(t.getString("openAinos"));
+          home.setText(t.getString("home"));
         } catch (JSONException e) {
           throw new IllegalStateException(e);
         }
       });
     }
 
+    /** Opens a page to read, under Ainos's page. */
+    @JavascriptInterface
+    public void open(String url) {
+      if (!url.regionMatches(true, 0, "http", 0, 4)) return;
+      runOnUiThread(() -> {
+        closePopup();
+        web.loadUrl(secure(url));
+      });
+    }
+
+    @JavascriptInterface
+    public void exit() {
+      runOnUiThread(() -> moveTaskToBack(true));
+    }
+
+    /** Opens an address in the phone's browser, in a window on top of the app. */
+    @JavascriptInterface
+    public boolean browse(String url) {
+      if (!url.startsWith("https://")) return false;
+      // This extra is what makes it a window on top ("custom tab") and not a new tab.
+      Bundle extras = new Bundle();
+      extras.putBinder("android.support.customtabs.extra.SESSION", null);
+      try {
+        startActivity(new Intent(Intent.ACTION_VIEW, Uri.parse(url)).putExtras(extras));
+        return true;
+      } catch (ActivityNotFoundException e) {
+        return false;
+      }
+    }
+
     @JavascriptInterface
     public void ready() {
       runOnUiThread(() -> {
         ownReady = true;
-        if (waiting != null) own.evaluateJavascript(waiting, null);
-        waiting = null;
+        for (String js : waiting) own.evaluateJavascript(js, null);
+        waiting.clear();
       });
     }
   }
@@ -387,7 +419,7 @@ public class MainActivity extends Activity {
     @Override
     public void onPageStarted(WebView view, String url, Bitmap icon) {
       call("miss");
-      if (view == web) address.setText(url.equals(START) ? "" : url);
+      if (view == front()) showSite(url);
     }
 
     // Twice: early, so words work before slow ads are done, and again at the end.
@@ -395,6 +427,7 @@ public class MainActivity extends Activity {
     @Override
     public void onPageCommitVisible(WebView view, String url) {
       addReader(view, url);
+      if (view == web && !isLogin(url)) call("page", url);
     }
 
     @Override
@@ -404,7 +437,11 @@ public class MainActivity extends Activity {
 
     /** Never on Google's login pages: nothing of ours belongs next to a password. */
     private void addReader(WebView view, String url) {
-      if (!url.equals(START) && !GOOGLE_LOGIN.equals(Uri.parse(url).getHost())) view.evaluateJavascript(reader, null);
+      if (!isLogin(url)) view.evaluateJavascript(reader, null);
+    }
+
+    private boolean isLogin(String url) {
+      return GOOGLE_LOGIN.equals(Uri.parse(url).getHost());
     }
 
     @Override
@@ -453,32 +490,24 @@ public class MainActivity extends Activity {
     }
   }
 
+  private void showSite(String url) {
+    String host = url == null ? null : Uri.parse(url).getHost();
+    site.setText(host == null ? "" : host.replaceFirst("^www\\.", ""));
+  }
+
   private void closePopup() {
     if (popup == null) return;
     WebView old = popup;
     popup = null;
     pages.removeView(old);
+    showSite(web.getUrl());
     // Not while it is still telling us that it closed.
     old.post(old::destroy);
     web.requestFocus();
   }
 
-  private void open(String url) {
-    closePopup();
-    web.loadUrl(url);
-    web.requestFocus();
-    hideKeyboard();
-  }
-
   private void hideKeyboard() {
     ((InputMethodManager) getSystemService(INPUT_METHOD_SERVICE)).hideSoftInputFromWindow(root.getWindowToken(), 0);
-  }
-
-  /** What was typed in the bar: an address, or else words to search for. */
-  private static String toUrl(String text) {
-    if (text.matches("(?i)https?://.+")) return secure(text);
-    if (text.contains(".") && !text.contains(" ")) return "https://" + text;
-    return "https://www.google.com/search?q=" + Uri.encode(text);
   }
 
   private static String secure(String url) {
@@ -499,7 +528,7 @@ public class MainActivity extends Activity {
       if (popup.canGoBack()) popup.goBack();
       else closePopup();
     } else if (web.canGoBack()) web.goBack();
-    else super.onBackPressed();
+    else call("start");
   }
 
   @Override
@@ -509,8 +538,27 @@ public class MainActivity extends Activity {
   }
 
   @Override
+  protected void onNewIntent(Intent intent) {
+    super.onNewIntent(intent);
+    signedIn(intent);
+  }
+
+  /** Passes on the address the browser came back with (SignedInActivity). */
+  private void signedIn(Intent intent) {
+    if (intent.getData() != null) call("signedIn", intent.getData().toString());
+  }
+
+  // Comes after onNewIntent. Not at the start: Ainos's page then syncs by itself.
+  @Override
+  protected void onResume() {
+    super.onResume();
+    if (ownReady) call("resume");
+  }
+
+  @Override
   protected void onPause() {
     super.onPause();
+    if (ownReady) call("pause");
     CookieManager.getInstance().flush(); // stay logged in after the app is closed
   }
 

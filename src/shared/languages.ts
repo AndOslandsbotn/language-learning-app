@@ -113,7 +113,7 @@ export interface UiText {
   noneLearning: string;
   /** For a verb whose conjugation has to come from Claude, which costs money. */
   getConjugation: { note: string; button: string };
-  columns: { word: string; lookups: string; hintsNeeded: string; status: string };
+  columns: { word: string; lookups: string; status: string };
   status: Record<WordStatus, string>;
 }
 
@@ -281,7 +281,6 @@ const es: Language = {
     columns: {
       word: "Palabra",
       lookups: "Consultas",
-      hintsNeeded: "Pistas necesarias",
       status: "Estado",
     },
     status: { new: "nueva", learning: "aprendiendo", known: "conocida" },
@@ -439,7 +438,6 @@ const fr: Language = {
     columns: {
       word: "Mot",
       lookups: "Recherches",
-      hintsNeeded: "Indices nécessaires",
       status: "Statut",
     },
     status: { new: "nouveau", learning: "en cours", known: "connu" },
@@ -582,7 +580,7 @@ const en: Language = {
       note: "The conjugation of this verb is not included. Asking Claude for it costs less than $0.01, only once.",
       button: "Get the conjugation",
     },
-    columns: { word: "Word", lookups: "Lookups", hintsNeeded: "Hints needed", status: "Status" },
+    columns: { word: "Word", lookups: "Lookups", status: "Status" },
     status: { new: "new", learning: "learning", known: "known" },
   },
   promptNotes: `English rules:

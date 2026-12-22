@@ -37,7 +37,6 @@ test("lookups group under the dictionary form, in time order", () => {
   ]);
   assert.equal(list.length, 2);
   assert.equal(list[0].lemma, "ir");
-  assert.deepEqual(list[0].depths, [3, 1]);
   assert.equal(list[0].firstSeen, "2026-12-21T08:00:00Z");
   assert.equal(list[0].status, "learning");
   // A verb is tracked per form.

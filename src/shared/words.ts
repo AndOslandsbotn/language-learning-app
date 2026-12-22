@@ -1,6 +1,6 @@
 // Computes the word list from lookup records. Pure functions: easy to test.
 import { track, wordKey, type Item } from "./strength.ts";
-import type { Gender, HintDepth, KnownBatch, LookupRecord, PartOfSpeech } from "./types.ts";
+import type { Gender, KnownBatch, LookupRecord, PartOfSpeech } from "./types.ts";
 
 export type WordStatus = "new" | "learning" | "known";
 
@@ -17,7 +17,6 @@ export interface WordEntry {
   firstSeen: string;
   /** Times looked up; "I know it" and flashcards do not count. */
   lookups: number;
-  depths: HintDepth[]; // oldest first
   /** What is tracked under this word: one item, or one per verb form. */
   items: Item[];
   /** Average of the items, 0 to 100. */
@@ -51,7 +50,6 @@ export function wordList(records: LookupRecord[]): WordEntry[] {
         gender: null,
         firstSeen: r.at,
         lookups: 0,
-        depths: [],
         items: [],
         strength: 0,
         status: "new",
@@ -60,7 +58,6 @@ export function wordList(records: LookupRecord[]): WordEntry[] {
     }
     if (isLookup(r)) e.lookups++;
     e.gender = r.gender ?? e.gender;
-    e.depths.push(r.hintsShown);
   }
   for (const item of track(records).values()) byKey.get(item.word)!.items.push(item);
   const list = [...byKey.values()];

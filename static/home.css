@@ -125,7 +125,7 @@ tr.form td:first-child { padding-left: 1.6em; }
 #words-none:empty { display: none; }
 .words th.group { padding-top: 16px; border-bottom: 1px solid #ccc; color: #1a1a1a; }
 .words th.group button.forms { font-weight: 600; font-size: 15px; }
-.words td { vertical-align: top; }
+.words td { vertical-align: baseline; overflow-wrap: break-word; }
 #known-section { background: #fff; border: 1px solid #e3e3e3; border-radius: 8px; padding: 14px 16px; }
 #known-section summary { font-size: 16px; font-weight: 600; cursor: pointer; }
 .words td.conj { padding: 10px 12px 14px 1.6em; font-size: 13px; line-height: 1.5; }

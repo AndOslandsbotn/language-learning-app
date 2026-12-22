@@ -29,13 +29,24 @@ The meaning must fit the sentence, not just be the most common meaning.
 - **Android app first** (decided 2026-12-22): Andreas reads only on the phone, a Samsung. Plain
   Android (Java, no Gradle or AndroidX), not Expo or React Native: their web view never shows a
   second window, and Google login at El País needs one (`onCreateWindow`). Order: hints while
-  reading (built), own words and flashcards fitted to the phone, login and sync, marked words.
+  reading (built), login and sync (built), a home page of its own (built), marked words.
 - **How the app works** (`android/`, `src/app/`): two web views. One shows the page being read
   and gets only `reader.ts`, which reports the word tapped; it never has the user's words,
   settings or key. The other is Ainos's own page (`app.html`, made from `static/home.html`): the
   hint panel, home page and `background.ts`, on a small stand-in for the extension API
   (`shim.ts`). Treat everything from a page as untrusted (`src/shared/tap.ts`). Nothing is
   sent until the button in the panel is pressed. The script is not added to Google's login page.
+- **Signing in to Ainos in the app** opens the phone's own browser (Google refuses web views) and
+  comes back to `app.ainos://signed-in`, which must be allowed in Supabase, through
+  `SignedInActivity`. Android may close the app meanwhile, so `onSignedIn` in `app.ts` can finish a
+  sign-in after a fresh start. The app syncs at the start, when it comes back in front, when it is
+  left with unsent changes, soon after a change and every 15 minutes.
+- **The app's home page** (`src/app/start.ts`, added to `home.html` around what `home.ts` draws):
+  languages, search bar, "Continue reading" and newspapers; a menu at the bottom with Home,
+  Flashcards (also the words looked up often) and Settings (also name and avatar). Newspapers are
+  the sites in the lookups, the latest first (`src/shared/papers.ts`); holding one removes it, on
+  this phone only. The address of the page last read (`lastPage`) stays on the phone; its title is
+  not kept. While reading, the fox with "Home" is at the top left, and the site's name at the right.
 - **App data** is in files in the app's private storage, one per storage key. The signing key is
   in `~/.config/ainos-android`, never in the repository.
 - **Languages:** everything that differs per language lives in `src/shared/languages.ts`:
@@ -192,7 +203,7 @@ src/background.ts  messages, provider choice, spending guard, storage writes
 src/content.ts     selection -> popup with step-by-step hints (closed shadow DOM)
 src/hint-view.ts   the hints step by step, grammar and flag form: for the popup and the app's panel
 src/context.ts     the sentence, paragraph and heading around a word on a page
-src/app/           the app's own page (app.ts), extension API stand-in (shim.ts), what Android
+src/app/           the app's own page (app.ts), its home page (start.ts), extension API stand-in (shim.ts), what Android
                    offers (native.ts), the script in pages being read (reader.ts)
 android/           the Android side (MainActivity.java), icons, app.css, build.sh
 src/home/home.ts   home page: spending, weekly totals, word list, sites, account, settings

@@ -1,16 +1,18 @@
 // Ainos's own page in the app. It lies over the page being read, and is one of three:
 // hidden, a panel at the bottom with the word tapped, or the whole screen with the home
 // page. The background script runs here too, so web pages never come near the API key.
-import { installed } from "./shim.ts";
+import { installed, loginLeft, loginReturned, REDIRECT_URL } from "./shim.ts";
 import { native } from "./native.ts";
 import "../background.ts";
+import { isPageOpen, pageShown, setLeave } from "./start.ts";
 import "../home/home.ts";
 import { ext } from "../shared/ext.ts";
-import { APP_TEXT } from "../shared/app-text.ts";
+import { APP_TEXT, translated } from "../shared/app-text.ts";
 import { chooseLanguage, type Detection } from "../shared/languages.ts";
-import { getSettings } from "../shared/storage.ts";
+import { getDirty, getSettings } from "../shared/storage.ts";
 import { readTap, type Tap } from "../shared/tap.ts";
 import type { LookupRequest } from "../shared/types.ts";
+import { finishSignIn, signInBegun, syncNow } from "../sync/client.ts";
 import { el, lookUp, STYLE, type HintHost } from "../hint-view.ts";
 
 const PANEL_STYLE = `
@@ -69,7 +71,11 @@ const host: HintHost = {
   changed: () => {}, // seen by the observer below
   wide: (on) => void box.classList.toggle("wide", on),
   close: () => show("nothing"),
-  settings: () => openHome("settings"),
+  // Asked for when the API key is missing: show where it goes.
+  settings: () => {
+    openHome("settings", true);
+    setTimeout(() => document.getElementById("api-settings")!.scrollIntoView(), 100);
+  },
 };
 const text = () => APP_TEXT[host.native];
 
@@ -81,11 +87,17 @@ new MutationObserver(() => shown === "panel" && measure()).observe(box, {
 });
 window.addEventListener("resize", () => shown === "panel" && measure());
 
-function openHome(view: string) {
+/** The page Ainos was opened at from the page being read; null when it was not. */
+let cameTo: string | null = null;
+
+/** Shows a page of Ainos over the whole screen: home, cards, settings or a language. */
+function openHome(view: string, fromReading: boolean) {
+  cameTo = fromReading && isPageOpen() ? view : null;
   location.hash = view;
   window.scrollTo(0, 0);
   show("home");
 }
+setLeave(() => show("nothing"));
 
 /** Replaces the panel's content: a title, buttons beside it, and what goes below. */
 function fill(title: string, buttons: HTMLElement[], below: HTMLElement) {
@@ -139,21 +151,44 @@ function onNote(kind: Note, detail: string, code: string) {
 /** The phone's back button, while Ainos's page is showing. */
 function onBack() {
   const dialog = document.querySelector<HTMLDialogElement>("dialog[open]");
+  const view = location.hash.slice(1);
   if (dialog) dialog.close();
-  else show("nothing");
+  else if (shown === "panel" || (cameTo && (view === cameTo || view === "home"))) show("nothing");
+  else if (view !== "home") {
+    location.hash = "home"; // from there, back goes to the page being read, if there is one
+    window.scrollTo(0, 0);
+  } else native.exit();
 }
 
-const back = document.createElement("button");
-back.type = "button";
-back.id = "back-to-reading";
-back.addEventListener("click", () => show("nothing"));
-document.querySelector(".top-inner")!.prepend(back);
+/** The browser came back from signing in to Ainos. Any app or page can open this address,
+ *  so it counts only if this phone began a sign-in; the code in it is useless elsewhere. */
+async function onSignedIn(url: string) {
+  if (!url.startsWith(`${REDIRECT_URL}?`) && !url.startsWith(`${REDIRECT_URL}#`)) return;
+  if (loginReturned(url) || !(await signInBegun())) return;
+  let result = text().signedIn;
+  try {
+    await finishSignIn(url);
+  } catch (err) {
+    result = translated(text(), err instanceof Error ? err.message : String(err));
+  }
+  openHome("settings", false);
+  document.getElementById("account-msg")!.textContent = result;
+}
+
+/** The app is in front again: fetch what other devices saved. */
+function onResume() {
+  loginLeft();
+  void syncNow();
+}
+
+/** The app goes out of sight, and Android may close it: send what is waiting. */
+async function onPause() {
+  if ((await getDirty()).length) void syncNow();
+}
 
 async function readLanguage() {
   host.native = (await getSettings()).native;
-  const t = text().app;
-  back.textContent = `‹ ${t.backToReading}`;
-  native.labels(JSON.stringify({ address: t.address, start: t.start, openAinos: t.openAinos }));
+  native.labels(JSON.stringify({ home: text().page.tabHome }));
 }
 
 ext.storage.onChanged.addListener((changes) => {
@@ -164,7 +199,14 @@ ext.storage.onChanged.addListener((changes) => {
   tap: onTap,
   note: onNote,
   back: onBack,
-  home: () => openHome("home"),
+  /** The fox above the page being read. */
+  home: () => openHome("home", true),
+  /** The app was opened, or left the first page read with the back button. */
+  start: () => openHome("home", false),
+  page: pageShown,
+  signedIn: onSignedIn,
+  resume: onResume,
+  pause: onPause,
   /** A tap beside the text. */
   miss: () => shown === "panel" && show("nothing"),
 };

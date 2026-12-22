@@ -23,7 +23,7 @@ import { allTenses, type SeenForms } from "../conjugation-view.ts";
 import { hintsOf, makeDeck, savedFor } from "../shared/cards.ts";
 import { atLevel } from "../shared/quiz.ts";
 import { hintBlock, startCards } from "./cards.ts";
-import { $, ask, make } from "./dom.ts";
+import { $, ask, flag, make } from "./dom.ts";
 import type { SyncStatus } from "../sync/client.ts";
 import {
   groupWords,
@@ -67,47 +67,15 @@ const usd = (n: number) => `$${n.toFixed(2)}`;
 let native: NativeCode = "en";
 const t = () => APP_TEXT[native];
 
-/** Small flag drawn as SVG (Windows does not draw flag emoji). */
-function flag(code: LangCode): SVGSVGElement {
-  const NS = "http://www.w3.org/2000/svg";
-  const svg = document.createElementNS(NS, "svg");
-  svg.setAttribute("viewBox", "0 0 3 2");
-  svg.setAttribute("class", "flag");
-  svg.setAttribute("aria-hidden", "true");
-  const rect = (x: number, y: number, w: number, h: number, fill: string) => {
-    const r = document.createElementNS(NS, "rect");
-    for (const [k, v] of Object.entries({ x, y, width: w, height: h, fill })) r.setAttribute(k, String(v));
-    svg.append(r);
-  };
-  if (code === "es") {
-    rect(0, 0, 3, 2, "#AA151B");
-    rect(0, 0.5, 3, 1, "#F1BF00");
-  } else if (code === "en") {
-    rect(0, 0, 3, 2, "#012169");
-    const lines = (d: string, stroke: string, width: number) => {
-      const p = document.createElementNS(NS, "path");
-      for (const [k, v] of Object.entries({ d, stroke, "stroke-width": width })) p.setAttribute(k, String(v));
-      svg.append(p);
-    };
-    lines("M0 0L3 2M3 0L0 2", "#FFFFFF", 0.4);
-    lines("M0 0L3 2M3 0L0 2", "#C8102E", 0.14);
-    lines("M1.5 0V2M0 1H3", "#FFFFFF", 0.66);
-    lines("M1.5 0V2M0 1H3", "#C8102E", 0.4);
-  } else {
-    rect(0, 0, 1, 2, "#0055A4");
-    rect(1, 0, 1, 2, "#FFFFFF");
-    rect(2, 0, 1, 2, "#EF4135");
-  }
-  return svg;
-}
-
-type View = LangCode | "home" | "settings";
+type View = LangCode | "home" | "settings" | "cards";
 
 /** The page shown: from the address (#home, #es, #fr, #en, #settings). */
 function currentView(settings: Settings): View {
   const hash = location.hash.slice(1);
   const mine = learningCodes(settings);
   if (hash === "settings" || hash === "home") return hash;
+  // A page of the phone app (src/app/start.ts), which also has the words looked up often.
+  if (hash === "cards" && document.getElementById("cards-view")) return hash;
   if (isLangCode(hash) && mine.includes(hash)) return hash;
   if (!settings.apiKey || !mine.length) return "settings";
   return "home";
@@ -390,7 +358,7 @@ function drawWords(table: HTMLElement, code: LangCode, words: WordEntry[], looku
   const c = ui.columns;
   const head = make("thead");
   const headRow = make("tr");
-  headRow.append(...[c.word, c.lookups, c.hintsNeeded, c.status].map((t) => make("th", t)));
+  headRow.append(...[c.word, c.lookups, c.status].map((t) => make("th", t)));
   head.append(headRow);
   table.replaceChildren(
     head,
@@ -399,7 +367,7 @@ function drawWords(table: HTMLElement, code: LangCode, words: WordEntry[], looku
       const body = make("tbody");
       body.append(...own.flatMap((w) => wordRows(code, w, lookups, items)));
       const title = make("th", "", "group");
-      title.colSpan = 4;
+      title.colSpan = 3;
       title.scope = "rowgroup";
       title.append(
         opener(`${ui.groups[group]} (${own.length})`, !closedGroups.has(key), closedGroups, key, (open) => {
@@ -428,7 +396,7 @@ function wordRows(code: LangCode, w: WordEntry, lookups: LookupRecord[], items: 
     const forms = w.items.map((i) => i.forms[0]!);
     if (forms.length > 1) more.push(...w.items.map((i) => formRow(i, lang.ui.status)));
     const cell = make("td", "", "conj");
-    cell.colSpan = 4;
+    cell.colSpan = 3;
     const conjRow = make("tr", "", "form");
     conjRow.append(cell);
     more.push(conjRow);
@@ -461,7 +429,6 @@ function wordRows(code: LangCode, w: WordEntry, lookups: LookupRecord[], items: 
   tr.append(
     word,
     make("td", String(w.lookups), "num"),
-    make("td", w.depths.map((d) => d || "✓").join(" "), "num"),
     statusCell(lang.ui.status[w.status], w.strength),
   );
   return [tr, ...more];
@@ -536,7 +503,7 @@ function statusCell(status: string, strength: number): HTMLTableCellElement {
 function formRow(item: Item, status: Record<WordStatus, string>): HTMLTableRowElement {
   const tr = make("tr", "", "form");
   const name = make("td", item.forms[0]);
-  name.colSpan = 3;
+  name.colSpan = 2;
   tr.append(name, statusCell(status[statusOf([item])], item.strength));
   return tr;
 }
@@ -725,10 +692,13 @@ async function render() {
   const view = currentView(settings);
   renderTabs(settings, view);
   $("home-view").hidden = view !== "home";
-  $("lang-view").hidden = view === "settings" || view === "home";
+  $("lang-view").hidden = !isLangCode(view);
   $("settings-view").hidden = view !== "settings";
-  if (view === "settings") await renderSettings(settings);
-  else if (view === "home") await renderHome(settings);
+  if (view === "settings") {
+    await renderSettings(settings);
+    // In the phone app the name and avatar are chosen here.
+    if ($("settings-view").contains($("profile"))) await renderHome(settings);
+  } else if (view === "home" || view === "cards") await renderHome(settings);
   else await renderLanguage(view, levelIn(settings, view));
 }
 
