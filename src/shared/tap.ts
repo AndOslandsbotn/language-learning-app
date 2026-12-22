@@ -7,6 +7,8 @@ export interface Tap {
   request: Omit<LookupRequest, "language" | "level">;
   /** The page's own lang attribute. */
   pageLang: string;
+  /** The page's name, as in PageText (page-marks.ts). */
+  page: string;
 }
 
 export const MAX_TAP_TEXT = 2000;
@@ -34,5 +36,6 @@ export function readTap(json: string): Tap | null {
       heading: field("heading", MAX_CONTEXT_LINE_CHARS),
     },
     pageLang: field("pageLang", 20),
+    page: field("page", 16),
   };
 }

@@ -8,7 +8,8 @@
 import { ext } from "./shared/ext.ts";
 import { contextOf } from "./context.ts";
 import { el, lookUp, STYLE, type HintHost } from "./hint-view.ts";
-import { findArticle, newWordsIn, newWordsOf, startHighlights, type HoveredWord, type NewWords } from "./highlight.ts";
+import { findArticle } from "./page-text.ts";
+import { newWordsIn, newWordsOf, startHighlights, type HoveredWord, type NewWords } from "./highlight.ts";
 import { APP_TEXT } from "./shared/app-text.ts";
 import type { KnewReply, KnowAllReply, Request } from "./shared/messages.ts";
 import type { LookupRequest } from "./shared/types.ts";

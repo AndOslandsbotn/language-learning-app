@@ -4,16 +4,18 @@
 import { installed, loginLeft, loginReturned, REDIRECT_URL } from "./shim.ts";
 import { native } from "./native.ts";
 import "../background.ts";
+import { detectIn, dismissRest, leavePages, onDrawn, onEnd, onText, restOfArticle, wordOn } from "./marks.ts";
 import { isPageOpen, pageShown, setLeave } from "./start.ts";
 import "../home/home.ts";
 import { ext } from "../shared/ext.ts";
 import { APP_TEXT, translated } from "../shared/app-text.ts";
-import { chooseLanguage, type Detection } from "../shared/languages.ts";
+import { LANGUAGES, type LangCode } from "../shared/languages.ts";
+import type { KnewReply, KnowAllReply, LookupReply, Request } from "../shared/messages.ts";
 import { getDirty, getSettings } from "../shared/storage.ts";
-import { readTap, type Tap } from "../shared/tap.ts";
+import { readTap } from "../shared/tap.ts";
 import type { LookupRequest } from "../shared/types.ts";
 import { finishSignIn, signInBegun, syncNow } from "../sync/client.ts";
-import { el, lookUp, STYLE, type HintHost } from "../hint-view.ts";
+import { el, lookUp, showSaved, STYLE, type HintHost } from "../hint-view.ts";
 
 const PANEL_STYLE = `
   .box { position: static; box-sizing: border-box; max-width: none; padding: 12px 16px 16px; border: 0; border-radius: 0;
@@ -24,6 +26,11 @@ const PANEL_STYLE = `
   .head .close { margin-left: auto; border-color: transparent; background: none; color: #666; font-size: 24px; line-height: 1; }
   .head .get { background: #2b6cb0; border-color: #1d5fa8; color: #fff; font-weight: 600; white-space: nowrap; }
   .body:not(:empty) { margin-top: 6px; }
+  .choice { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 10px; }
+  .choice button { flex: 1 1 auto; font-weight: 600; }
+  .choice .know, .head .all { border-color: #2a7a2a; background: #fff; color: #1f641f; }
+  .choice .get { background: #2b6cb0; border-color: #1d5fa8; color: #fff; }
+  .head .all { font-weight: 600; }
   button { font-size: 16px; min-height: 44px; min-width: 44px; padding: 6px 16px; border-radius: 8px; }
   button.small { font-size: 15px; padding: 4px 14px; }
   .grammar, .note, .nonfinite { font-size: 14px; }
@@ -53,10 +60,17 @@ let pageUrl = "";
 /** As last told to the app. */
 let height: number | null = null;
 
+/** What the panel shows when it is not about a word: the button for the rest of an
+ *  article, or what was just marked as known. A tap beside the text leaves it there. */
+let bar: "rest" | "saved" | null = null;
+let restCount = 0;
+
 function show(next: Shown) {
   shown = next;
+  if (next !== "panel") bar = null;
   document.documentElement.dataset.shown = next;
   measure();
+  if (next === "nothing") void offerRest();
 }
 
 /** The app gives this page the height its content needs. */
@@ -100,44 +114,137 @@ function openHome(view: string, fromReading: boolean) {
 setLeave(() => show("nothing"));
 
 /** Replaces the panel's content: a title, buttons beside it, and what goes below. */
-function fill(title: string, buttons: HTMLElement[], below: HTMLElement) {
+function fill(title: string | HTMLElement, buttons: HTMLElement[], below: HTMLElement, onClose = () => {}) {
   const close = el("button", "close", "×");
   close.setAttribute("aria-label", text().app.close);
-  close.addEventListener("click", () => show("nothing"));
+  close.addEventListener("click", () => {
+    onClose();
+    show("nothing");
+  });
   const head = el("div", "head", "");
-  head.append(el("div", "word", title), ...buttons, close);
+  head.append(typeof title === "string" ? el("div", "word", title) : title, ...buttons, close);
+  bar = null;
   box.className = "box";
   box.replaceChildren(head, below);
   window.scrollTo(0, 0);
   show("panel");
 }
 
-function detector(tap: Tap) {
-  return async (sample: string): Promise<string | null> => {
-    let detected: Detection | null = null;
-    try {
-      detected = (await ext.i18n.detectLanguage(sample)) as Detection;
-    } catch {
-      // The phone cannot tell: go by the page's own language.
-    }
-    return chooseLanguage(detected, tap.pageLang || null);
-  };
-}
+const ask = <T,>(msg: Request) => ext.runtime.sendMessage(msg).catch(() => ({ ok: false })) as Promise<T>;
 
 /** A word was tapped or a phrase selected. Shows it; nothing is sent until the button. */
 function onTap(json: string, url: string) {
   const tap = readTap(json);
   if (!tap || shown === "home") return;
   pageUrl = url;
+  const { word } = tap.request;
   const body = el("div", "body", "");
   const get = el("button", "get", text().app.getHints);
-  get.addEventListener("click", () => {
-    get.remove();
+  const req: LookupRequest = { ...tap.request, language: "", level: "" };
+  const detect = (sample: string) => detectIn(sample, tap.pageLang);
+  const marked = wordOn(tap.page, word);
+  if (!marked) {
+    get.addEventListener("click", () => {
+      get.remove();
+      body.textContent = "…";
+      void lookUp(host, body, req, detect);
+    });
+    fill(word, [get], body);
+    return;
+  }
+
+  // A marked word: the user may know it by now, or see the hints from last time again.
+  const { language, match } = marked;
+  const lang = LANGUAGES[language];
+  const know = el("button", "know", `✓ ${text().app.know}`);
+  const choice = el("div", "choice", "");
+  choice.append(know, get);
+  const below = el("div", "", "");
+  below.append(choice, body);
+  get.addEventListener("click", async () => {
+    choice.remove();
     body.textContent = "…";
-    const req: LookupRequest = { ...tap.request, language: "", level: "" };
-    void lookUp(host, body, req, detector(tap));
+    const saved = match.item ? await ask<LookupReply>({ type: "again", item: match.item.key, form: word, url }) : null;
+    if (!saved?.ok) return lookUp(host, body, req, detect, language);
+    showSaved(host, body, lang, saved.id, saved.result, { ...req, language });
+    const more = el("div", "row", "");
+    const fresh = el("button", "small", text().app.newHints);
+    fresh.addEventListener("click", () => {
+      more.remove();
+      body.textContent = "…";
+      void lookUp(host, body, req, detect, language);
+    });
+    more.append(fresh);
+    body.after(more);
   });
-  fill(tap.request.word, [get], body);
+  know.addEventListener("click", async () => {
+    choice.remove();
+    if (!match.item) return knowAll(language, [match.form]);
+    const reply = await ask<KnewReply>({ type: "knew", item: match.item.key, form: word, url });
+    if (!reply.ok) {
+      body.replaceChildren(el("div", "err", text().reloadAndRetry));
+      return;
+    }
+    // The saved translation to check against, and a way back.
+    body.lang = lang.code;
+    box.querySelector(".word")!.prepend(el("span", "knew", "✓ "));
+    if (reply.translation) body.append(el("div", "label", lang.ui.translation[reply.native]), el("div", "hint", reply.translation));
+    const row = el("div", "row", "");
+    const oops = el("button", "", lang.ui.marked.oops);
+    oops.addEventListener("click", () => {
+      // Counts as having needed the translation.
+      void ask({ type: "hintDepth", id: reply.id, depth: 3 });
+      show("nothing");
+    });
+    row.append(oops);
+    body.append(row);
+  });
+  fill(word, [], below);
+}
+
+/** Shows "I know all the rest" while the end of an article is on the screen. */
+async function offerRest() {
+  const words = await restOfArticle();
+  if (shown !== "nothing" && bar !== "rest") return;
+  if (!words) {
+    if (bar === "rest") show("nothing");
+    return;
+  }
+  if (bar === "rest" && restCount === words.forms.length) return;
+  const button = el("button", "all", `✓ ${LANGUAGES[words.language].ui.many.rest(words.forms.length)}`);
+  button.lang = words.language;
+  button.addEventListener("click", async () => {
+    // Counted again: words may have been looked up since the button was drawn.
+    const now = await restOfArticle();
+    if (now) await knowAll(now.language, now.forms);
+  });
+  fill(button, [], el("div", "body", ""), () => dismissRest(words.page));
+  bar = "rest";
+  restCount = words.forms.length;
+}
+onDrawn(() => void offerRest());
+
+/** Marks words as known without a lookup, and offers to undo it. */
+async function knowAll(language: LangCode, forms: string[]) {
+  const { many } = LANGUAGES[language].ui;
+  const reply = await ask<KnowAllReply>({ type: "knowAll", language, forms, url: pageUrl || "https://page.invalid/" });
+  if (!reply.ok) {
+    fill(text().reloadAndRetry, [], el("div", "body", ""));
+    return;
+  }
+  const undo = el("button", "", many.undo);
+  undo.lang = language;
+  undo.addEventListener("click", () => {
+    void ask({ type: "undoKnowAll", ids: reply.ids, url: pageUrl || "https://page.invalid/" });
+    show("nothing");
+  });
+  const saved = el("div", "", many.saved(forms.length));
+  saved.lang = language;
+  fill(saved, [undo], el("div", "body", ""));
+  bar = "saved";
+  setTimeout(() => {
+    if (saved.isConnected && shown === "panel") show("nothing");
+  }, 12_000);
 }
 
 type Note = "pageFailed" | "siteError" | "otherApp";
@@ -153,6 +260,7 @@ function onBack() {
   const dialog = document.querySelector<HTMLDialogElement>("dialog[open]");
   const view = location.hash.slice(1);
   if (dialog) dialog.close();
+  else if (shown === "panel" && bar) native.pageBack(); // it asks nothing: go back in the page
   else if (shown === "panel" || (cameTo && (view === cameTo || view === "home"))) show("nothing");
   else if (view !== "home") {
     location.hash = "home"; // from there, back goes to the page being read, if there is one
@@ -208,7 +316,14 @@ ext.storage.onChanged.addListener((changes) => {
   resume: onResume,
   pause: onPause,
   /** A tap beside the text. */
-  miss: () => shown === "panel" && show("nothing"),
+  miss: () => shown === "panel" && !bar && show("nothing"),
+  /** Another page is on its way, or a window the page opened came or went. */
+  leave: () => {
+    leavePages();
+    if (shown === "panel") show("nothing");
+  },
+  text: onText,
+  end: onEnd,
 };
 
 show("nothing");

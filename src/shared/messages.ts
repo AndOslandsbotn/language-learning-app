@@ -12,6 +12,9 @@ export type Request =
   | { type: "hintDepth"; id: string; depth: HintDepth }
   /** "I know it" on a highlighted word; `item` is its key (src/shared/strength.ts). */
   | { type: "knew"; item: string; form: string; url: string }
+  /** Shows the hints saved with the last lookup of a marked word again, free. Recorded as a
+   *  lookup, since the user needed them. Not ok when there are none for the user's level. */
+  | { type: "again"; item: string; form: string; url: string }
   /** The result of a flashcard, from the home page: the hints needed for the word of
    *  this lookup. Answered with a KnewReply. */
   | { type: "review"; lookupId: string; depth: HintDepth; choice: boolean }

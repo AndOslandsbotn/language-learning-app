@@ -54,7 +54,7 @@ import org.json.JSONObject;
 
 /**
  * Two browsers in one screen. `web` shows the page being read, and gets only a small
- * script that reports the word tapped (src/app/reader.ts). `own` is Ainos's own page
+ * script that reports the text and the word tapped, and colours words (src/app/reader.ts). `own` is Ainos's own page
  * (src/app/app.ts): the hint panel, the home page, the stored data and the API key.
  * It loads nothing but the app's own files, and web pages cannot reach it.
  */
@@ -283,6 +283,22 @@ public class MainActivity extends Activity {
       });
     }
 
+    /** Hands a page the places to colour. The json is quoted, so it can only ever be text. */
+    @JavascriptInterface
+    public void marks(String host, String json) {
+      runOnUiThread(() -> {
+        for (WebView view : new WebView[] {web, popup}) {
+          if (view == null || view.getUrl() == null || !host.equals(Uri.parse(view.getUrl()).getHost())) continue;
+          view.evaluateJavascript("window.ainosMarks&&ainosMarks(" + JSONObject.quote(json) + ")", null);
+        }
+      });
+    }
+
+    @JavascriptInterface
+    public void pageBack() {
+      runOnUiThread(MainActivity.this::pageBack);
+    }
+
     @JavascriptInterface
     public void exit() {
       runOnUiThread(() -> moveTaskToBack(true));
@@ -383,6 +399,24 @@ public class MainActivity extends Activity {
       });
     }
 
+    /** The page's text, for finding the user's words in it: it stays on the phone. */
+    @JavascriptInterface
+    public void text(String from, String json) {
+      if (!token.equals(from) || json == null || json.length() > 400_000) return;
+      runOnUiThread(() -> {
+        if (view.getUrl() != null) call("text", json, view.getUrl());
+      });
+    }
+
+    /** The end of the article is on the screen, or no longer. */
+    @JavascriptInterface
+    public void end(String from, String json) {
+      if (!token.equals(from) || json == null || json.length() > 400_000) return;
+      runOnUiThread(() -> {
+        if (view == front()) call("end", json);
+      });
+    }
+
     @JavascriptInterface
     public void miss(String from) {
       if (token.equals(from)) runOnUiThread(() -> call("miss"));
@@ -418,8 +452,10 @@ public class MainActivity extends Activity {
 
     @Override
     public void onPageStarted(WebView view, String url, Bitmap icon) {
-      call("miss");
-      if (view == front()) showSite(url);
+      if (view == front()) {
+        call("leave");
+        showSite(url);
+      }
     }
 
     // Twice: early, so words work before slow ads are done, and again at the end.
@@ -480,7 +516,7 @@ public class MainActivity extends Activity {
       ((WebView.WebViewTransport) result.obj).setWebView(popup);
       result.sendToTarget();
       popup.requestFocus();
-      call("miss");
+      call("leave");
       return true;
     }
 
@@ -501,6 +537,7 @@ public class MainActivity extends Activity {
     popup = null;
     pages.removeView(old);
     showSite(web.getUrl());
+    call("leave");
     // Not while it is still telling us that it closed.
     old.post(old::destroy);
     web.requestFocus();
@@ -524,7 +561,11 @@ public class MainActivity extends Activity {
   @Override
   public void onBackPressed() {
     if (ownHeight != 0) call("back");
-    else if (popup != null) {
+    else pageBack();
+  }
+
+  private void pageBack() {
+    if (popup != null) {
       if (popup.canGoBack()) popup.goBack();
       else closePopup();
     } else if (web.canGoBack()) web.goBack();

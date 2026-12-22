@@ -2,25 +2,18 @@
 // Everything happens in the browser: no page text is sent anywhere. The marks use
 // the CSS Custom Highlight API (styles in static/content.css), which leaves the
 // page's own elements alone. Browsers without it show no marks.
+import { inArticle, NOT_TEXT, SKIP, textBefore, textNodes, type Article } from "./page-text.ts";
 import { ext } from "./shared/ext.ts";
 import { learningCodes } from "./shared/languages.ts";
 import { buildIndex, findWords, isEmpty, learnNames, noNames, type Match, type Names, type WordIndex } from "./shared/match.ts";
+import { colourOf } from "./shared/page-marks.ts";
 import { getKnown, getLookups, getSettings } from "./shared/storage.ts";
 import { track, type Item } from "./shared/strength.ts";
 
 type Mark = Match & { range: StaticRange; name: string };
 
 const NAMES = ["llr-weak", "llr-mid", "llr-strong", "llr-new"] as const;
-const nameFor = (item: Item | null) => NAMES[!item ? 3 : item.strength < 30 ? 0 : item.strength < 60 ? 1 : 2]!;
-
-/** Text we never mark: code, form fields and text being edited. */
-const SKIP = "script, style, noscript, textarea, select, option, code, pre, svg, math, [contenteditable=''], [contenteditable=true]";
-
-/** Where new words are not marked: menus and the like, not text to read. */
-const NOT_TEXT = "nav, footer, aside, button, dialog, form, address, [role=navigation], [role=dialog], [role=button], [role=menu], [aria-hidden=true]";
-
-/** Elements whose text reads as one piece, to see what comes before a word. */
-const BLOCK = "p, li, h1, h2, h3, h4, h5, h6, td, th, dt, dd, blockquote, figcaption, div, section, article, main, body";
+const nameFor = (item: Item | null) => NAMES[colourOf(item)];
 
 /** Time for one stretch of work before the page gets its turn. */
 const SLICE_MS = 8;
@@ -41,19 +34,6 @@ function unmark(node: Text) {
   marks.delete(node);
 }
 
-/** The end of the text before this node in the same paragraph or heading. */
-function textBefore(node: Text): string {
-  const block = node.parentElement?.closest(BLOCK);
-  let at: Node | null = node;
-  while (at && at !== block) {
-    let prev: Node | null = at.previousSibling;
-    while (prev && !prev.textContent) prev = prev.previousSibling;
-    if (prev) return prev instanceof Element && prev.matches(BLOCK) ? "" : (prev.textContent ?? "").slice(-6);
-    at = at.parentNode;
-  }
-  return "";
-}
-
 function markNode(node: Text) {
   unmark(node);
   const parent = node.parentElement;
@@ -67,14 +47,6 @@ function markNode(node: Text) {
   if (!found.length) return;
   marks.set(node, found);
   for (const m of found) CSS.highlights.get(m.name)!.add(m.range);
-}
-
-function textNodes(root: Node): Text[] {
-  if (root instanceof Text) return [root];
-  const walker = document.createTreeWalker(root, NodeFilter.SHOW_TEXT);
-  const nodes: Text[] = [];
-  while (walker.nextNode()) nodes.push(walker.currentNode as Text);
-  return nodes;
 }
 
 /** Marks these nodes a slice at a time, so a long page stays responsive. */
@@ -149,29 +121,8 @@ export const newWordsIn = (range: Range): NewWords | null =>
       (node !== range.endContainer || m.end <= range.endOffset),
   );
 
-/** The page's article: its element and last paragraph. Null on front pages and
- *  other pages without a long running text. */
-export function findArticle(): { root: Element; last: Element } | null {
-  const groups = new Map<Element, { chars: number; last: Element }>();
-  for (const p of document.querySelectorAll("p")) {
-    const chars = p.textContent!.trim().length;
-    if (chars < 60 || p.closest(NOT_TEXT)) continue;
-    const root = p.closest("article, main, [role=main]") ?? document.body;
-    groups.set(root, { chars: (groups.get(root)?.chars ?? 0) + chars, last: p });
-  }
-  const [root, best] = [...groups].sort((a, b) => b[1].chars - a[1].chars)[0] ?? [];
-  return root && best && best.chars >= 600 ? { root, last: best.last } : null;
-}
-
-/** The new words of the article, headline included. What follows its last
- *  paragraph (links to other articles, comments) is left out. */
-export const newWordsOf = (article: { root: Element; last: Element }): NewWords | null =>
-  newWords(
-    (node) =>
-      article.last.contains(node) ||
-      (article.root.contains(node) &&
-        Boolean(article.last.compareDocumentPosition(node) & Node.DOCUMENT_POSITION_PRECEDING)),
-  );
+/** The new words of the article. */
+export const newWordsOf = (article: Article): NewWords | null => newWords((node) => inArticle(article, node));
 
 /** The marked word at a point of the window, with the box around it. */
 function markAt(x: number, y: number): { mark: Mark; rect: DOMRect } | null {

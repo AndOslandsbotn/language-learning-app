@@ -1,6 +1,7 @@
 // What the phone app adds to the home page (src/home/home.ts): the start of the app with
 // languages, a search bar and newspapers, a page for flashcards, and the menu at the
 // bottom. Must be imported before home.ts, which draws the rest into these elements.
+import { getShows } from "./marks.ts";
 import { native } from "./native.ts";
 import { ext } from "../shared/ext.ts";
 import { APP_TEXT } from "../shared/app-text.ts";
@@ -91,6 +92,24 @@ const sticky = $("sticky");
 cardsView.append(sticky.previousElementSibling!, sticky);
 $("settings-view").querySelector("h1")!.after($("outfit"), $("profile"));
 
+const marksBox = make("section");
+marksBox.id = "marks";
+const marksTitle = make("h2");
+marksBox.append(marksTitle);
+const switches = (["own", "new"] as const).map((kind) => {
+  const label = make("label");
+  const input = make("input");
+  input.type = "checkbox";
+  const name = make("span");
+  label.append(input, name);
+  marksBox.append(label);
+  input.addEventListener("change", async () => {
+    await ext.storage.local.set({ marks: { ...(await getShows()), [kind]: input.checked } });
+  });
+  return { kind, input, name };
+});
+$("account").after(marksBox);
+
 const menu = make("nav");
 menu.id = "menu";
 const ICONS = {
@@ -173,6 +192,13 @@ async function draw() {
     }),
   );
   if (!mine.length) langs.append(make("p", text.noLanguages, "hint"));
+
+  const shows = await getShows();
+  marksTitle.textContent = t.marks;
+  for (const { kind, input, name } of switches) {
+    input.checked = shows[kind];
+    name.textContent = kind === "own" ? t.markOwn : t.markNew;
+  }
 
   typed.placeholder = t.search;
   typed.setAttribute("aria-label", t.search);

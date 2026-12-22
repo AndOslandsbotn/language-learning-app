@@ -80,6 +80,14 @@ export interface AppText {
   /** The phone app. */
   app: {
     getHints: string;
+    /** On a marked word. */
+    know: string;
+    savedHints: string;
+    newHints: string;
+    /** The switches for marks, in the settings. */
+    marks: string;
+    markOwn: string;
+    markNew: string;
     close: string;
     /** The start of the app. */
     search: string;
@@ -226,6 +234,12 @@ const en: AppText = {
   failed: (why) => `Could not get hints: ${why}`,
   app: {
     getHints: "Get hints",
+    know: "I know it",
+    savedHints: "Saved from an earlier lookup. Free.",
+    newHints: "New hints for this sentence",
+    marks: "Words in articles",
+    markOwn: "Colour the words I am learning",
+    markNew: "Dotted line under new words",
     close: "Close",
     search: "Search or web address",
     go: "Open",
@@ -359,6 +373,12 @@ const nb: AppText = {
   failed: (why) => `Kunne ikke hente hint: ${why}`,
   app: {
     getHints: "Få hint",
+    know: "Jeg kan det",
+    savedHints: "Lagret fra et tidligere oppslag. Gratis.",
+    newHints: "Nye hint for denne setningen",
+    marks: "Ord i artikler",
+    markOwn: "Farg ordene jeg lærer",
+    markNew: "Prikket linje under nye ord",
     close: "Lukk",
     search: "Søk eller nettadresse",
     go: "Åpne",
@@ -504,6 +524,12 @@ const es: AppText = {
   failed: (why) => `No se han podido obtener las pistas: ${why}`,
   app: {
     getHints: "Ver pistas",
+    know: "La conozco",
+    savedHints: "Guardadas de una consulta anterior. Gratis.",
+    newHints: "Pistas nuevas para esta frase",
+    marks: "Palabras en los artículos",
+    markOwn: "Colorear las palabras que estoy aprendiendo",
+    markNew: "Línea de puntos bajo las palabras nuevas",
     close: "Cerrar",
     search: "Buscar o escribir una dirección",
     go: "Abrir",
@@ -649,6 +675,12 @@ const fr: AppText = {
   failed: (why) => `Impossible d'obtenir les indices : ${why}`,
   app: {
     getHints: "Voir les indices",
+    know: "Je le connais",
+    savedHints: "Enregistrés lors d’une recherche précédente. Gratuit.",
+    newHints: "Nouveaux indices pour cette phrase",
+    marks: "Mots dans les articles",
+    markOwn: "Colorer les mots que j’apprends",
+    markNew: "Pointillés sous les mots nouveaux",
     close: "Fermer",
     search: "Rechercher ou saisir une adresse",
     go: "Ouvrir",

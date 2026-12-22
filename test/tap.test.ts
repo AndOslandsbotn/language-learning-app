@@ -4,10 +4,11 @@ import { readTap } from "../src/shared/tap.ts";
 import { sentenceAround } from "../src/shared/text.ts";
 
 test("a tapped word is read with its context", () => {
-  const tap = readTap(JSON.stringify({ word: "barco,", sentence: "El  barco salió.", paragraph: "El barco salió.", pageTitle: "Uno", heading: "Dos", pageLang: "es-ES" }));
+  const tap = readTap(JSON.stringify({ word: "barco,", sentence: "El  barco salió.", paragraph: "El barco salió.", pageTitle: "Uno", heading: "Dos", pageLang: "es-ES", page: "p1" }));
   assert.deepEqual(tap, {
     request: { word: "barco", sentence: "El barco salió.", paragraph: "El barco salió.", pageTitle: "Uno", heading: "Dos" },
     pageLang: "es-ES",
+    page: "p1",
   });
 });
 

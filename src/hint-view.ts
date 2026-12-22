@@ -178,6 +178,12 @@ function renderHints(
   draw();
 }
 
+/** Shows hints saved with an earlier lookup: free, and with a note that says so. */
+export function showSaved(host: HintHost, body: HTMLElement, lang: Language, id: string | null, result: HintResult, req: LookupRequest) {
+  body.lang = lang.code;
+  renderHints(host, body, lang, id, result, [APP_TEXT[host.native].app.savedHints], req);
+}
+
 const FLAG_REASONS: FlagReason[] = ["gives_away", "wrong_meaning", "wrong_grammar", "other"];
 
 /** The short form for flagging bad hints: what is wrong, and a note. */

@@ -118,6 +118,41 @@ async function knew(key: string, form: string, url: string): Promise<KnewReply> 
   return { ok: true, id, translation: told?.translation ?? null, native: translationLang(told ?? last) };
 }
 
+/** The saved hints of a marked word, recorded as a new lookup. Free: no call to Claude. */
+async function again(key: string, form: string, url: string): Promise<LookupReply> {
+  const none: LookupReply = { ok: false, error: "failed", message: "" };
+  const same = (await getLookups()).filter((l) => itemKey(l) === key);
+  const last = same.at(-1);
+  const settings = await getSettings();
+  const level = last && isLangCode(last.language) ? settings.languages[last.language]?.level : undefined;
+  if (!last || !level) return none;
+  // Written for the user's level and main language, and not marked as bad.
+  const usable = (l: LookupRecord) =>
+    l.explanation && l.synonyms && l.translation && l.level === level && translationLang(l) === settings.native &&
+    pistasOf(l, same, level).includes(l.explanation);
+  const from = same.filter(usable).at(-1);
+  if (!from) return none;
+  const { explanation, synonyms, translation } = from as Required<LookupRecord>;
+  const id = crypto.randomUUID();
+  const word = wordOf(from);
+  await addLookup({
+    ...word,
+    id,
+    at: new Date().toISOString(),
+    url,
+    formSeen: from.partOfSpeech === "noun" || from.partOfSpeech === "adjective" ? form.slice(0, 80) : from.formSeen,
+    hintsShown: 1,
+    explanation,
+    synonyms,
+    translation,
+    native: settings.native,
+    level,
+  });
+  const { lemma, partOfSpeech, gender, verb } = word;
+  const result = { hint1: explanation, hint2: synonyms, hint3: translation, lemma, partOfSpeech, gender, verb };
+  return { ok: true, id, result, placeholder: false, budgetWarning: false };
+}
+
 /** Most words in one record: far below the database's 32 KB per record. */
 const KNOWN_PER_RECORD = 1000;
 
@@ -480,6 +515,14 @@ ext.runtime.onMessage.addListener((msg: Request, sender, sendResponse) => {
     allowed(url)
       .then((ok) => (ok ? knew(msg.item, msg.form, url) : ({ ok: false } satisfies KnewReply)))
       .catch((): KnewReply => ({ ok: false }))
+      .then(sendResponse);
+    return true;
+  }
+  if (msg.type === "again") {
+    const url = sender.tab?.url ?? msg.url;
+    allowed(url)
+      .then((ok): Promise<LookupReply> | LookupReply => (ok ? again(msg.item, msg.form, url) : { ok: false, error: "failed", message: "" }))
+      .catch((err): LookupReply => ({ ok: false, error: "failed", message: String(err) }))
       .then(sendResponse);
     return true;
   }

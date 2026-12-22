@@ -13,6 +13,10 @@ export interface Native {
   labels(json: string): void;
   /** Opens a web page (https only) to read, under this one. */
   open(url: string): void;
+  /** Colours words on the page being read, if it is on this site: for ainosMarks in reader.ts. */
+  marks(host: string, json: string): void;
+  /** Goes a page back, as the phone's back button does while reading. */
+  pageBack(): void;
   /** Leaves the app, as the phone's back button does. */
   exit(): void;
   /** Opens an address in the phone's own browser, for signing in; false if there is none. */
