@@ -1,0 +1,43 @@
+{
+  "storyId": "lost-phone",
+  "level": "A1",
+  "title": "L’homme du téléphone",
+  "grammarFocus": {
+    "id": "futur-proche",
+    "name": "Le futur proche",
+    "purpose": "Plans, and what is about to happen",
+    "example": "Je vais attendre à la gare."
+  },
+  "alsoAppears": ["questions", "present"],
+  "targetWords": ["bureau", "téléphone", "gare", "attendre", "porter", "sonner", "mère"],
+  "paragraphs": [
+    "Marion est au bureau, mais son téléphone est dans le train. Elle appelle son numéro avec un autre téléphone.",
+    "— Allô ? répond un vieil homme.",
+    "— Bonjour ! C’est mon téléphone, dit Marion. Qu’est-ce qu’on va faire ?",
+    "— D’abord, je vais voir ma petite-fille, dit-il. Après, je vais reprendre le train.",
+    "— Vous allez arriver à quelle heure ?",
+    "— Je vais arriver à cinq heures.",
+    "— Très bien. Je vais attendre à la gare. Merci beaucoup !",
+    "— Et comment est-ce que je vais vous trouver ?",
+    "— Je vais porter un sac rouge, dit Marion. Et vous ?",
+    "— Moi, je vais avoir votre téléphone à la main.",
+    "À cinq heures, il y a beaucoup de monde à la gare. Et tout le monde a un téléphone à la main !",
+    "Un téléphone sonne tout près. Un homme regarde le téléphone et rit. Marion le voit.",
+    "— C’est votre mère, dit l’homme. Encore !",
+    "— Oh non ! dit Marion. Elle va parler pendant une heure !"
+  ],
+  "focusSpans": [
+    { "paragraph": 2, "start": 61, "end": 69, "text": "va faire" },
+    { "paragraph": 3, "start": 14, "end": 23, "text": "vais voir" },
+    { "paragraph": 3, "start": 59, "end": 73, "text": "vais reprendre" },
+    { "paragraph": 4, "start": 7, "end": 20, "text": "allez arriver" },
+    { "paragraph": 5, "start": 5, "end": 17, "text": "vais arriver" },
+    { "paragraph": 6, "start": 16, "end": 29, "text": "vais attendre" },
+    { "paragraph": 7, "start": 27, "end": 44, "text": "vais vous trouver" },
+    { "paragraph": 8, "start": 5, "end": 16, "text": "vais porter" },
+    { "paragraph": 9, "start": 10, "end": 20, "text": "vais avoir" },
+    { "paragraph": 13, "start": 28, "end": 37, "text": "va parler" }
+  ],
+  "sources": [],
+  "status": "approved"
+}

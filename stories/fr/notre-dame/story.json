@@ -1,0 +1,19 @@
+{
+  "id": "notre-dame",
+  "language": "fr",
+  "variety": "fr-FR",
+  "category": "history",
+  "factual": true,
+  "title": "Notre-Dame de Paris",
+  "levels": ["A1", "A2", "B1", "B2"],
+  "images": [
+    {
+      "file": "image-1.jpg",
+      "alt": "Notre-Dame de Paris avec ses deux tours et sa flèche, et beaucoup de monde devant",
+      "sourceUrl": "https://commons.wikimedia.org/wiki/File:Cathedrale_Notre-Dame_de_Paris_-_Parvis_Foule.jpg",
+      "author": "AlSepPhoenix",
+      "licence": "CC BY-SA 4.0",
+      "licenceUrl": "https://creativecommons.org/licenses/by-sa/4.0/"
+    }
+  ]
+}

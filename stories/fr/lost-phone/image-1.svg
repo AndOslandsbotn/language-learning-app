@@ -1,0 +1,38 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 800 520" role="img" aria-labelledby="title">
+<title id="title">Un téléphone sur un siège du train</title>
+<rect width="800" height="520" fill="#fbf3e4"/>
+<g stroke="#3b3a40" stroke-width="5" stroke-linejoin="round" stroke-linecap="round">
+<g id="window">
+<rect x="60" y="50" width="420" height="210" rx="26" fill="#6b9ac4"/>
+<path d="M70 214C140 170 190 210 250 190C320 160 390 210 470 186V234A26 26 0 0 1 454 256H86A26 26 0 0 1 64 234Z" fill="#6fa66b"/>
+<path d="M120 82l-10 26" fill="none"/>
+<path d="M190 110l-10 26" fill="none"/>
+<path d="M260 78l-10 26" fill="none"/>
+<path d="M330 116l-10 26" fill="none"/>
+<path d="M400 84l-10 26" fill="none"/>
+<path d="M440 130l-10 26" fill="none"/>
+<path d="M150 140l-10 26" fill="none"/>
+<path d="M290 136l-10 26" fill="none"/>
+</g>
+<g id="seat">
+<rect x="520" y="90" width="190" height="270" rx="34" fill="#d9534f"/>
+<rect x="556" y="60" width="118" height="60" rx="20" fill="#ffffff"/>
+<rect x="330" y="350" width="380" height="82" rx="34" fill="#d9534f"/>
+<path d="M370 432V486M670 432V486" fill="none"/>
+<rect x="690" y="280" width="40" height="110" rx="16" fill="#b9855a"/>
+</g>
+<g id="phone">
+<g transform="rotate(-8 450 330)">
+<rect x="378" y="306" width="136" height="60" rx="12" fill="#3b3a40"/>
+<rect x="392" y="314" width="102" height="44" rx="4" fill="#ffffff"/>
+<circle cx="443" cy="336" r="12" fill="#6fa66b"/>
+</g>
+</g>
+<g id="ringing">
+<path d="M356 292c-16 14-20 32-16 50M334 276c-22 20-28 48-22 76" fill="none"/>
+</g>
+<g id="floor">
+<path d="M40 490H760" fill="none"/>
+</g>
+</g>
+</svg>

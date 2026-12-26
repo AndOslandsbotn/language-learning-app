@@ -4,7 +4,7 @@ import { readdirSync, readFileSync } from "node:fs";
 import { APP_TEXT, languageName, listOf, translated } from "../src/shared/app-text.ts";
 import { ITEMS } from "../src/shared/avatar.ts";
 import { hintsOf } from "../src/shared/cards.ts";
-import { LANGUAGES, learningCodes, NATIVE_CODES, nativeFrom } from "../src/shared/languages.ts";
+import { genderName, grammarLine, LANGUAGES, learningCodes, markLabels, NATIVE_CODES, nativeFrom, setReader, textCode, typeName, uiOf } from "../src/shared/languages.ts";
 import { buildSystemPrompt } from "../src/hints/prompt.ts";
 import type { LookupRecord } from "../src/shared/types.ts";
 
@@ -28,8 +28,8 @@ test("the prompt translates into the main language and explains in the language 
 
 test("a translation keeps the language it was made in", () => {
   const r = { translation: "house" } as LookupRecord;
-  assert.equal(hintsOf(r)[0]!.native, "en");
-  assert.equal(hintsOf({ ...r, translation: "hus", native: "nb" })[0]!.native, "nb");
+  assert.equal(hintsOf(r, "B1")[0]!.native, "en");
+  assert.equal(hintsOf({ ...r, translation: "hus", native: "nb" }, "B1")[0]!.native, "nb");
 });
 
 test("every main language has every text", () => {
@@ -56,4 +56,31 @@ test("the messages translated are messages the code has, and the pages name text
       assert.ok(key! in APP_TEXT.en.page, `${page}: ${key}`);
     }
   }
+});
+
+test("beginners read the texts in their main language, the others in the one they learn", () => {
+  const at = (level: string, native: "en" | "nb" | "es" | "fr" = "en") => setReader({ native, languages: { es: { level }, fr: { level: "B1" } } });
+  const { es, fr } = LANGUAGES;
+  at("B1");
+  assert.deepEqual([textCode("es"), uiOf("es").thisWeek, typeName(es, "noun", "feminine")], ["es", "Esta semana", "sustantivo femenino"]);
+  for (const level of ["A1", "A2"]) {
+    at(level);
+    assert.deepEqual([textCode("es"), uiOf("es").thisWeek, markLabels("es").stop], ["en", "This week", "Stop"]);
+    assert.deepEqual([typeName(es, "noun", "feminine"), genderName(es, "feminine"), typeName(es, "verb", null)], ["noun, feminine", "feminine", "verb"]);
+    // Each language by its own level.
+    assert.deepEqual([textCode("fr"), uiOf("fr").thisWeek, genderName(fr, "masculine")], ["fr", "Cette semaine", "masculin"]);
+  }
+  at("A1", "nb");
+  assert.deepEqual([uiOf("es").thisWeek, genderName(es, "both")], ["Denne uken", "hankjønn og hunkjønn"]);
+  // The tenses keep their names.
+  const verb = { lemma: "decir", partOfSpeech: "verb", gender: null, verb: { form: "ind_present", person: 3, number: "singular" } } as const;
+  assert.match(grammarLine(es, verb), /^verb · decir — Indicativo presente/);
+  at("A2", "fr");
+  assert.equal(uiOf("es").thisWeek, "Cette semaine");
+});
+
+test("the texts say the same things in every language", () => {
+  const shape = (o: object): unknown => Object.fromEntries(Object.entries(o).map(([k, v]) => [k, v && typeof v === "object" && !Array.isArray(v) ? shape(v) : Array.isArray(v) ? v.length : typeof v]));
+  setReader({ native: "nb", languages: { es: { level: "A1" } } });
+  assert.deepEqual(shape(uiOf("es")), shape(LANGUAGES.en.ui));
 });

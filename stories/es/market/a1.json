@@ -1,0 +1,49 @@
+{
+  "storyId": "market",
+  "level": "A1",
+  "title": "Una manzana para Paul",
+  "grammarFocus": {
+    "id": "preguntas",
+    "name": "Preguntas",
+    "purpose": "Asking questions",
+    "example": "¿Cuánto cuestan las manzanas?"
+  },
+  "alsoAppears": ["presente"],
+  "targetWords": ["mercado", "precio", "manzana", "kilo", "bolsa", "moneda", "regalo"],
+  "paragraphs": [
+    "Paul es nuevo en la ciudad. Hoy va al mercado. Quiere comprar fruta, pero no conoce los precios.",
+    "—Buenos días —dice la vendedora—. ¿Qué le pongo?",
+    "—Buenos días. ¿Cuánto cuestan las manzanas?",
+    "—Dos euros el kilo. Son estas.",
+    "—¿Cómo son? ¿Son dulces?",
+    "—Sí, muy dulces. ¿Cuántas quiere?",
+    "—Un kilo, por favor.",
+    "—¿De dónde es usted?",
+    "—Soy de Irlanda.",
+    "—¡Qué bien! ¿Y dónde vive ahora?",
+    "—Aquí cerca, en la calle Mayor.",
+    "La vendedora pesa seis manzanas: es un kilo. Las pone en una bolsa.",
+    "—¿Algo más? ¿Peras? ¿Naranjas?",
+    "—No, gracias. ¿Cuánto es?",
+    "—Dos euros.",
+    "Paul le da una moneda de dos euros. Después mira en la bolsa.",
+    "—Perdón —dice—. Hay siete manzanas. ¿Por qué?",
+    "—Una es un regalo —dice la vendedora—. ¿Cuándo vuelve?",
+    "Paul prueba la manzana. Está muy buena.",
+    "—¡Mañana!"
+  ],
+  "focusSpans": [
+    { "paragraph": 1, "start": 35, "end": 38, "text": "Qué" },
+    { "paragraph": 2, "start": 15, "end": 21, "text": "Cuánto" },
+    { "paragraph": 4, "start": 2, "end": 6, "text": "Cómo" },
+    { "paragraph": 5, "start": 18, "end": 25, "text": "Cuántas" },
+    { "paragraph": 7, "start": 2, "end": 10, "text": "De dónde" },
+    { "paragraph": 9, "start": 15, "end": 20, "text": "dónde" },
+    { "paragraph": 12, "start": 2, "end": 10, "text": "Algo más" },
+    { "paragraph": 13, "start": 15, "end": 21, "text": "Cuánto" },
+    { "paragraph": 16, "start": 37, "end": 44, "text": "Por qué" },
+    { "paragraph": 17, "start": 40, "end": 46, "text": "Cuándo" }
+  ],
+  "sources": [],
+  "status": "approved"
+}

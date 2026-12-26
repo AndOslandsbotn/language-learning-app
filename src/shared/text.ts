@@ -39,3 +39,6 @@ export function sentenceAround(text: string, offset: number, lang: string): stri
   }
   return text.trim();
 }
+
+/** How many words a text has. */
+export const wordCount = (text: string): number => text.match(/\p{L}[\p{L}\p{M}\p{N}]*(?:['’-][\p{L}\p{N}][\p{L}\p{M}\p{N}]*)*/gu)?.length ?? 0;

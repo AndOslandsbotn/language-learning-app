@@ -1,0 +1,16 @@
+{
+  "id": "big-trip",
+  "language": "es",
+  "variety": "es-ES",
+  "category": "plans",
+  "factual": false,
+  "title": "El gran viaje",
+  "levels": ["A0", "A1", "A2", "B1"],
+  "images": [
+    {
+      "file": "image-1.svg",
+      "alt": "Un mapa con un tren rojo, el mar y tres ciudades",
+      "own": true
+    }
+  ]
+}

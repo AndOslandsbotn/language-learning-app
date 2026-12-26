@@ -2,6 +2,8 @@
 // (src/highlight.ts) and by the app's script in pages (src/app/reader.ts), so nothing here
 // may know anything about the user.
 
+import { STORY_ID } from "./shared/story-id.ts";
+
 /** Text we never mark: code, form fields and text being edited. */
 export const SKIP = "script, style, noscript, textarea, select, option, code, pre, svg, math, [contenteditable=''], [contenteditable=true]";
 
@@ -39,12 +41,15 @@ export interface Article {
 
 /** The page's article: its element and last paragraph. Null on front pages and
  *  other pages without a long running text. */
-export function findArticle(): Article | null {
+export function findArticle(page: Document = document): Article | null {
+  const story = page.getElementById(STORY_ID);
+  const end = story?.querySelector(":scope > p:last-of-type");
+  if (story && end) return { root: story, last: end };
   const groups = new Map<Element, { chars: number; last: Element }>();
-  for (const p of document.querySelectorAll("p")) {
+  for (const p of page.querySelectorAll("p")) {
     const chars = p.textContent!.trim().length;
     if (chars < 60 || p.closest(NOT_TEXT)) continue;
-    const root = p.closest("article, main, [role=main]") ?? document.body;
+    const root = p.closest("article, main, [role=main]") ?? page.body;
     groups.set(root, { chars: (groups.get(root)?.chars ?? 0) + chars, last: p });
   }
   const [root, best] = [...groups].sort((a, b) => b[1].chars - a[1].chars)[0] ?? [];
@@ -57,3 +62,31 @@ export const inArticle = (article: Article, node: Node): boolean =>
   article.last.contains(node) ||
   (article.root.contains(node) &&
     Boolean(article.last.compareDocumentPosition(node) & Node.DOCUMENT_POSITION_PRECEDING));
+
+/** True when more than half of an element's text is links: a list of other articles. */
+function mostlyLinks(el: Element, length: number): boolean {
+  let linked = 0;
+  for (const a of el.querySelectorAll("a[href]")) linked += a.textContent!.trim().length;
+  return linked > length / 2;
+}
+
+/** The paragraphs of the article that can be checked as read, in order. */
+export const paragraphsOf = (article: Article): Element[] =>
+  [...article.root.querySelectorAll("p, li, blockquote")].filter((el) => {
+    const length = el.textContent!.trim().length;
+    return (
+      length >= (article.root.id === STORY_ID ? 1 : el.matches("p") ? 20 : 60) &&
+      inArticle(article, el) &&
+      !el.closest(`${NOT_TEXT}, ${SKIP}, figure`) &&
+      !el.querySelector("p, li, blockquote, div") && // its own parts are the paragraphs
+      !mostlyLinks(el, length)
+    );
+  });
+
+/** The text nodes of a paragraph that are read. */
+export const readNodes = (paragraph: Element): Text[] =>
+  textNodes(paragraph).filter((n) => /\p{L}/u.test(n.data) && !n.parentElement?.closest(`${SKIP}, ${NOT_TEXT}`));
+
+/** A paragraph's text to read aloud, in the order it is read. */
+export const spokenText = (paragraph: Element): string =>
+  textNodes(paragraph).filter((n) => !n.parentElement?.closest(`${SKIP}, ${NOT_TEXT}`)).map((n) => n.data).join("");

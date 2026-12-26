@@ -1,0 +1,52 @@
+{
+  "storyId": "new-apartment",
+  "level": "A1",
+  "title": "L’appartement de l’annonce",
+  "grammarFocus": {
+    "id": "questions",
+    "name": "Les questions",
+    "purpose": "Asking questions",
+    "example": "Où est-il ?"
+  },
+  "alsoAppears": ["present"],
+  "targetWords": ["annonce", "appartement", "propriétaire", "chambre", "cuisine", "étage", "ascenseur", "escalier"],
+  "paragraphs": [
+    "Laura et Nico sont amis. Ils cherchent un appartement. Ils n’ont pas beaucoup d’argent. Aujourd’hui, Laura voit une bonne annonce et elle téléphone.",
+    "— Combien coûte l’appartement ?",
+    "— Cinq cents euros par mois, dit le propriétaire.",
+    "— Ce n’est pas cher ! Où est-il ?",
+    "— Il est au centre de la ville.",
+    "— Combien de chambres y a-t-il ?",
+    "— Deux, avec un salon, une cuisine et une salle de bains.",
+    "— Comment est la cuisine ?",
+    "— Elle est moderne. Et très originale !",
+    "— Qu’est-ce qu’il y a près de l’appartement ?",
+    "— Un parc et une école de musique.",
+    "— Pourquoi est-ce qu’il n’est pas cher ?",
+    "L’homme ne répond pas tout de suite.",
+    "— C’est un peu haut, dit-il.",
+    "— À quel étage ?",
+    "— Au cinquième.",
+    "— Est-ce qu’il y a un ascenseur ?",
+    "— Il y a un très bel escalier.",
+    "— Quand est-ce qu’on peut voir l’appartement ?",
+    "— Ce soir, à six heures.",
+    "Nico regarde son amie.",
+    "— Qu’est-ce qu’il dit ? demande-t-il.",
+    "— Il dit qu’on va faire beaucoup de sport."
+  ],
+  "focusSpans": [
+    { "paragraph": 1, "start": 2, "end": 9, "text": "Combien" },
+    { "paragraph": 3, "start": 22, "end": 24, "text": "Où" },
+    { "paragraph": 5, "start": 2, "end": 9, "text": "Combien" },
+    { "paragraph": 7, "start": 2, "end": 9, "text": "Comment" },
+    { "paragraph": 9, "start": 2, "end": 15, "text": "Qu’est-ce qu’" },
+    { "paragraph": 11, "start": 2, "end": 10, "text": "Pourquoi" },
+    { "paragraph": 14, "start": 2, "end": 8, "text": "À quel" },
+    { "paragraph": 16, "start": 2, "end": 12, "text": "Est-ce qu’" },
+    { "paragraph": 18, "start": 2, "end": 7, "text": "Quand" },
+    { "paragraph": 21, "start": 2, "end": 15, "text": "Qu’est-ce qu’" }
+  ],
+  "sources": [],
+  "status": "approved"
+}

@@ -1,0 +1,45 @@
+{
+  "storyId": "cafe",
+  "level": "A1",
+  "title": "Le thé du monsieur",
+  "grammarFocus": {
+    "id": "partitifs",
+    "name": "Du, de la, de l’, des",
+    "purpose": "Talking about some of something",
+    "example": "Le serveur apporte un thé et une tartine avec du fromage."
+  },
+  "alsoAppears": ["present"],
+  "targetWords": ["serveur", "pain", "tartine", "beurre", "confiture", "thé", "addition"],
+  "paragraphs": [
+    "Camille est au café. Elle a faim.",
+    "— Bonjour, dit le serveur. Vous désirez ?",
+    "— Bonjour. Un café crème, s’il vous plaît. Et de l’eau. Qu’est-ce qu’il y a à manger ?",
+    "— J’ai du pain et des croissants.",
+    "— Alors, une tartine, s’il vous plaît.",
+    "— Avec du beurre ou de la confiture ?",
+    "— Avec de la confiture.",
+    "Le serveur apporte un thé et une tartine avec du fromage.",
+    "— Pardon, dit Camille. Ce n’est pas pour moi.",
+    "À la table d’à côté, un monsieur regarde son petit déjeuner. Il a un café crème et une tartine avec de la confiture.",
+    "— Excusez-moi, dit-il. Moi, je voudrais un thé et du fromage.",
+    "Le serveur regarde les deux tables. Il devient tout rouge.",
+    "— Ce n’est pas grave, dit Camille au serveur. Monsieur, je peux manger ici, avec vous ?",
+    "— Bien sûr !",
+    "Une heure après, Camille appelle le serveur.",
+    "— L’addition, s’il vous plaît !",
+    "— Non, dit le serveur. Pas d’addition aujourd’hui. Désolé !"
+  ],
+  "focusSpans": [
+    { "paragraph": 2, "start": 46, "end": 51, "text": "de l’" },
+    { "paragraph": 3, "start": 7, "end": 9, "text": "du" },
+    { "paragraph": 3, "start": 18, "end": 21, "text": "des" },
+    { "paragraph": 5, "start": 7, "end": 9, "text": "du" },
+    { "paragraph": 5, "start": 20, "end": 25, "text": "de la" },
+    { "paragraph": 6, "start": 7, "end": 12, "text": "de la" },
+    { "paragraph": 7, "start": 46, "end": 48, "text": "du" },
+    { "paragraph": 9, "start": 100, "end": 105, "text": "de la" },
+    { "paragraph": 10, "start": 50, "end": 52, "text": "du" }
+  ],
+  "sources": [],
+  "status": "approved"
+}

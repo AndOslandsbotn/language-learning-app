@@ -1,0 +1,50 @@
+{
+  "storyId": "new-apartment",
+  "level": "A2",
+  "title": "Un appartement très clair",
+  "grammarFocus": {
+    "id": "futur-simple",
+    "name": "Le futur simple",
+    "purpose": "What will happen, and promises",
+    "example": "Au printemps, l’arbre sera magnifique."
+  },
+  "alsoAppears": ["present"],
+  "targetWords": ["annonce", "étage", "propriétaire", "pièce", "canapé", "frigo", "voisin", "porter"],
+  "paragraphs": [
+    "Laura et Nico visitent un appartement. L’annonce était parfaite : « Appartement moderne et très clair, à côté d’un parc. Calme et pas cher. »",
+    "L’appartement est au cinquième étage, sans ascenseur. En haut de l’escalier, les deux amis ne peuvent plus parler.",
+    "— Vous verrez, dit le propriétaire, dans un mois, vous monterez en deux minutes !",
+    "Le salon est petit. Le canapé est devant la fenêtre, et la pièce est très sombre.",
+    "— Où est la lumière ? demande Laura.",
+    "— Derrière le canapé ! Vous le mettrez contre l’autre mur, et vous aurez du soleil toute la journée.",
+    "La cuisine est moderne, mais le frigo est dans le couloir, à côté de la salle de bains.",
+    "— Comme ça, la cuisine est plus grande, explique le propriétaire. Et la nuit, vous n’irez pas loin pour manger.",
+    "— Et le parc ? demande Nico.",
+    "Le propriétaire ouvre la fenêtre de la salle de bains. En bas, dans la rue, il y a un arbre et un banc.",
+    "— Voilà le parc, dit-il. Au printemps, l’arbre sera magnifique.",
+    "À ce moment-là, ils entendent de la musique au-dessus.",
+    "— Le voisin est musicien ? demande Laura.",
+    "— Oui, mais il est très gentil. Et le lundi, vous n’entendrez rien : il n’est pas là.",
+    "Les deux amis descendent l’escalier en silence. Dans la rue, Nico regarde Laura.",
+    "— Cet appartement est horrible, dit-il. Nous monterons cinq étages tous les jours, nous mangerons dans le couloir et nous ne dormirons pas.",
+    "— Oui, mais il est au centre et nous paierons très peu, répond-elle.",
+    "— Alors, on le prend ?",
+    "— Bien sûr ! Mais c’est toi qui porteras les valises."
+  ],
+  "focusSpans": [
+    { "paragraph": 2, "start": 7, "end": 13, "text": "verrez" },
+    { "paragraph": 2, "start": 55, "end": 63, "text": "monterez" },
+    { "paragraph": 5, "start": 31, "end": 38, "text": "mettrez" },
+    { "paragraph": 5, "start": 67, "end": 72, "text": "aurez" },
+    { "paragraph": 7, "start": 85, "end": 89, "text": "irez" },
+    { "paragraph": 10, "start": 47, "end": 51, "text": "sera" },
+    { "paragraph": 13, "start": 52, "end": 61, "text": "entendrez" },
+    { "paragraph": 15, "start": 45, "end": 54, "text": "monterons" },
+    { "paragraph": 15, "start": 88, "end": 97, "text": "mangerons" },
+    { "paragraph": 15, "start": 125, "end": 134, "text": "dormirons" },
+    { "paragraph": 16, "start": 37, "end": 45, "text": "paierons" },
+    { "paragraph": 18, "start": 32, "end": 40, "text": "porteras" }
+  ],
+  "sources": [],
+  "status": "approved"
+}

@@ -428,6 +428,48 @@
       "partOfSpeech": "phrase",
       "gender": null,
       "verb": null
+    },
+    {
+      "language": "en",
+      "sentence": "If I were the mayor, I would close the street to cars.",
+      "word": "were",
+      "why": "past subjunctive: something unreal",
+      "lemma": "be",
+      "partOfSpeech": "verb",
+      "gender": null,
+      "verb": {
+        "form": "subj_past",
+        "person": 1,
+        "number": "singular"
+      }
+    },
+    {
+      "language": "en",
+      "sentence": "The shops were closed when we arrived.",
+      "word": "were",
+      "why": "the same word, but something that really happened",
+      "lemma": "be",
+      "partOfSpeech": "verb",
+      "gender": null,
+      "verb": {
+        "form": "ind_past",
+        "person": 3,
+        "number": "plural"
+      }
+    },
+    {
+      "language": "en",
+      "sentence": "The union insists that the minister resign at once.",
+      "word": "resign",
+      "why": "present subjunctive after a demand",
+      "lemma": "resign",
+      "partOfSpeech": "verb",
+      "gender": null,
+      "verb": {
+        "form": "subj_present",
+        "person": 3,
+        "number": "singular"
+      }
     }
   ]
 }

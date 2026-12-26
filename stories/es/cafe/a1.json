@@ -1,0 +1,48 @@
+{
+  "storyId": "cafe",
+  "level": "A1",
+  "title": "El té del señor",
+  "grammarFocus": {
+    "id": "pedir-con-cortesia",
+    "name": "Pedir con cortesía",
+    "purpose": "Asking for something politely",
+    "example": "Quisiera un café con leche, por favor."
+  },
+  "alsoAppears": ["presente"],
+  "targetWords": ["camarero", "leche", "tostada", "tomate", "mermelada", "té", "cuenta"],
+  "paragraphs": [
+    "Ana está en un café. Tiene hambre y sed.",
+    "—Buenos días —dice el camarero—. ¿Qué le pongo?",
+    "—Buenos días. Quisiera un café con leche, por favor. Y me gustaría comer algo. ¿Tienen tostadas?",
+    "—Sí, con tomate o con mermelada.",
+    "—Con tomate, por favor.",
+    "Cinco minutos después, el camarero vuelve. Trae un té y una tostada con mermelada.",
+    "—Perdón —dice Ana—. Esto no es para mí.",
+    "—¡Ay, lo siento!",
+    "En la mesa de al lado, un señor mira su desayuno. Tiene un café con leche y una tostada con tomate.",
+    "—Perdón —dice el señor—. Yo quisiera un té, por favor.",
+    "El camarero mira las dos mesas y se pone muy rojo.",
+    "Ana se ríe.",
+    "—No pasa nada —dice—. ¿Puedo desayunar aquí con usted?",
+    "—¡Claro! —dice el señor.",
+    "Media hora después, Ana llama al camarero.",
+    "—¿Me trae la cuenta, por favor?",
+    "—No, no —dice él—. Hoy no hay cuenta."
+  ],
+  "focusSpans": [
+    { "paragraph": 2, "start": 14, "end": 22, "text": "Quisiera" },
+    { "paragraph": 2, "start": 42, "end": 51, "text": "por favor" },
+    { "paragraph": 2, "start": 55, "end": 66, "text": "me gustaría" },
+    { "paragraph": 4, "start": 13, "end": 22, "text": "por favor" },
+    { "paragraph": 6, "start": 1, "end": 7, "text": "Perdón" },
+    { "paragraph": 7, "start": 6, "end": 15, "text": "lo siento" },
+    { "paragraph": 9, "start": 1, "end": 7, "text": "Perdón" },
+    { "paragraph": 9, "start": 28, "end": 36, "text": "quisiera" },
+    { "paragraph": 9, "start": 44, "end": 53, "text": "por favor" },
+    { "paragraph": 12, "start": 23, "end": 28, "text": "Puedo" },
+    { "paragraph": 15, "start": 2, "end": 9, "text": "Me trae" },
+    { "paragraph": 15, "start": 21, "end": 30, "text": "por favor" }
+  ],
+  "sources": [],
+  "status": "approved"
+}

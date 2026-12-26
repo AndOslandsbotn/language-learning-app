@@ -1,0 +1,57 @@
+{
+  "storyId": "sevilla",
+  "level": "B1",
+  "title": "Una lista para Diego",
+  "grammarFocus": {
+    "id": "subjuntivo",
+    "name": "Presente de subjuntivo",
+    "purpose": "Wishes, advice and feelings about what others do",
+    "example": "Os recomiendo que salgáis pronto, antes de que haga calor."
+  },
+  "alsoAppears": ["indefinido-imperfecto", "futuro"],
+  "targetWords": ["consejo", "palacio", "provincia", "azulejo", "mermelada", "símbolo", "leyenda", "guerra", "historiador", "cartera"],
+  "paragraphs": [
+    "En abril, Diego volvió a Sevilla, esta vez con su madre. Carmen tenía que trabajar aquel sábado, así que les dejó una lista en la mesa de la cocina.",
+    "«Queridos Diego y Mercedes:",
+    "Aquí tenéis mis consejos para el día. Os recomiendo que salgáis pronto, antes de que haga calor. No es necesario que cojáis un taxi, porque el centro se puede ver andando.",
+    "Primero, quiero que vayáis al Real Alcázar. Muchos turistas piensan que es solo un museo, pero todavía es un palacio de verdad: la familia real se queda allí cuando visita la ciudad.",
+    "Después, id a la plaza de España, que tiene casi cincuenta bancos de azulejos, cada uno dedicado a una provincia. Diego, es importante que encuentres el de Madrid y que te hagas una foto. Así no dirás que en Sevilla no hay nada de tu ciudad.",
+    "Y un favor: si todavía quedan naranjas en la calle, no quiero que comáis ninguna, aunque parezcan muy buenas. Son amargas. En el campo crecen otras iguales, y muchas viajan cada año a Inglaterra, donde las convierten en mermelada.",
+    "Por último, os propongo un juego. En las calles hay un símbolo muy curioso, NO8DO, y os pido que lo busquéis y que penséis qué significa. Quien lo descubra primero no pagará la cena.",
+    "Un abrazo, Carmen».",
+    "A las nueve de la noche, Diego y su madre llegaron muy cansados al restaurante donde los esperaba Carmen. Habían visto el símbolo en autobuses, en taxis y hasta en el suelo, en las tapas de las alcantarillas.",
+    "—Yo creo que es el número de un autobús —dijo Diego.",
+    "—Eso no es un ocho, sino una madeja de lana, como las de mi abuela —contestó Mercedes—. No, madeja, do: «No me ha dejado».",
+    "Carmen la miró con la boca abierta.",
+    "—Según una leyenda, son palabras del rey Alfonso X, porque Sevilla no lo dejó solo en una guerra contra su propio hijo —explicó—. Algunos historiadores no creen que sea verdad, pero a los sevillanos nos encanta.",
+    "—A mí también, y es verdad que esta ciudad no te deja —dijo Mercedes—: mañana todavía me dolerán los pies.",
+    "Diego sacó la cartera y suspiró.",
+    "—Pago yo —dijo—, pero quiero que el próximo viaje sea a Madrid. Allí los símbolos los entiendo yo."
+  ],
+  "focusSpans": [
+    { "paragraph": 2, "start": 56, "end": 63, "text": "salgáis" },
+    { "paragraph": 2, "start": 85, "end": 89, "text": "haga" },
+    { "paragraph": 2, "start": 117, "end": 123, "text": "cojáis" },
+    { "paragraph": 3, "start": 20, "end": 26, "text": "vayáis" },
+    { "paragraph": 4, "start": 139, "end": 149, "text": "encuentres" },
+    { "paragraph": 4, "start": 172, "end": 177, "text": "hagas" },
+    { "paragraph": 5, "start": 66, "end": 72, "text": "comáis" },
+    { "paragraph": 5, "start": 89, "end": 97, "text": "parezcan" },
+    { "paragraph": 6, "start": 100, "end": 108, "text": "busquéis" },
+    { "paragraph": 6, "start": 115, "end": 122, "text": "penséis" },
+    { "paragraph": 6, "start": 147, "end": 155, "text": "descubra" },
+    { "paragraph": 12, "start": 165, "end": 168, "text": "sea" },
+    { "paragraph": 15, "start": 50, "end": 53, "text": "sea" }
+  ],
+  "sources": [
+    "https://es.wikipedia.org/wiki/NO8DO",
+    "https://www.upo.es/patio-colorado/2024/05/20/no8do-el-simbolo-de-sevilla-y-su-significado/",
+    "https://es.wikipedia.org/wiki/Real_Alc%C3%A1zar_de_Sevilla",
+    "https://es.wikipedia.org/wiki/Plaza_de_Espa%C3%B1a_(Sevilla)",
+    "https://es.wikipedia.org/wiki/Citrus_%C3%97_aurantium",
+    "https://en.wikipedia.org/wiki/Marmalade",
+    "https://maldita.es/malditaciencia/20230329/mermelada-arboles-sevilla-contaminacion/",
+    "https://www.sevilla.org/servicios/medio-ambiente-parques-jardines/e-articulos-tecnicos/naranjo_amargo.pdf"
+  ],
+  "status": "approved"
+}

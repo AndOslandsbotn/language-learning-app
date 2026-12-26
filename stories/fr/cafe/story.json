@@ -1,0 +1,16 @@
+{
+  "id": "cafe",
+  "language": "fr",
+  "variety": "fr-FR",
+  "category": "dialogue",
+  "factual": false,
+  "title": "Le petit déjeuner au café",
+  "levels": ["A0", "A1", "A2", "B1"],
+  "images": [
+    {
+      "file": "image-1.svg",
+      "alt": "Une table avec un café crème, une tartine à la confiture et un thé",
+      "own": true
+    }
+  ]
+}

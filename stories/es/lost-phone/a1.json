@@ -1,0 +1,43 @@
+{
+  "storyId": "lost-phone",
+  "level": "A1",
+  "title": "El hombre del teléfono",
+  "grammarFocus": {
+    "id": "ir-a-infinitivo",
+    "name": "Ir a + infinitivo",
+    "purpose": "Plans: what somebody is going to do",
+    "example": "Voy a esperar en la estación."
+  },
+  "alsoAppears": ["presente"],
+  "targetWords": ["teléfono", "tren", "estación", "oficina", "hombre", "mano", "madre"],
+  "paragraphs": [
+    "Marina está en la oficina, pero su teléfono está en el tren. Llama a su número con otro teléfono.",
+    "—¿Sí? —contesta un hombre mayor.",
+    "—¡Hola! Ese teléfono es mío —dice Marina—. ¿Qué vamos a hacer?",
+    "—Primero voy a ver a mi nieta —dice él—. Después voy a volver en tren.",
+    "—¿Cuándo va a llegar?",
+    "—Voy a llegar a las cinco.",
+    "—Muy bien. Voy a esperar en la estación. ¡Muchas gracias!",
+    "—¿Y cómo voy a saber quién es usted?",
+    "—Voy a llevar un bolso rojo —dice Marina—. ¿Y usted?",
+    "—Yo voy a tener su teléfono en la mano.",
+    "A las cinco hay mucha gente en la estación. ¡Y todos tienen un teléfono en la mano!",
+    "Un teléfono suena muy cerca. Un hombre mira el teléfono y se ríe. Marina lo ve.",
+    "—Es su madre —dice el hombre—. ¡Otra vez!",
+    "—¡Ay, no! —dice Marina—. ¡Va a hablar una hora!"
+  ],
+  "focusSpans": [
+    { "paragraph": 2, "start": 48, "end": 61, "text": "vamos a hacer" },
+    { "paragraph": 3, "start": 9, "end": 18, "text": "voy a ver" },
+    { "paragraph": 3, "start": 49, "end": 61, "text": "voy a volver" },
+    { "paragraph": 4, "start": 9, "end": 20, "text": "va a llegar" },
+    { "paragraph": 5, "start": 1, "end": 13, "text": "Voy a llegar" },
+    { "paragraph": 6, "start": 11, "end": 24, "text": "Voy a esperar" },
+    { "paragraph": 7, "start": 9, "end": 20, "text": "voy a saber" },
+    { "paragraph": 8, "start": 1, "end": 13, "text": "Voy a llevar" },
+    { "paragraph": 9, "start": 4, "end": 15, "text": "voy a tener" },
+    { "paragraph": 13, "start": 26, "end": 37, "text": "Va a hablar" }
+  ],
+  "sources": [],
+  "status": "approved"
+}

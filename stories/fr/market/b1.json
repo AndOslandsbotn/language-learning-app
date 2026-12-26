@@ -1,0 +1,49 @@
+{
+  "storyId": "market",
+  "level": "B1",
+  "title": "La balance de Lucette",
+  "grammarFocus": {
+    "id": "plus-que-parfait",
+    "name": "Le plus-que-parfait",
+    "purpose": "What had happened before something else",
+    "example": "Sa mère, Lucette, avait ouvert cet étal très jeune, avant d’avoir des enfants."
+  },
+  "alsoAppears": ["passe-compose", "imparfait-passe-compose"],
+  "targetWords": ["étal", "balance", "rêver", "comptabilité", "bureau", "jambe", "aube", "tromper", "quartier", "tendresse"],
+  "paragraphs": [
+    "Quand Paul est arrivé au marché cet après-midi-là, Nadine, la marchande, avait déjà rangé la moitié de son étal. Il restait trois pommes, une salade un peu triste et une vieille balance qui brillait plus que tout le reste.",
+    "— Pourquoi est-ce que vous n’achetez pas une balance moderne ? lui a-t-il demandé.",
+    "Nadine a posé une caisse par terre et elle s’est assise dessus.",
+    "— Parce que tout a commencé avec cette balance, a-t-elle répondu. Vous avez cinq minutes ?",
+    "Sa mère, Lucette, avait ouvert cet étal très jeune, avant d’avoir des enfants. Nadine avait grandi entre les caisses de tomates et elle avait appris à compter avec des oranges. Pourtant, elle ne voulait pas travailler au marché. Pendant des années, elle avait vu sa mère se lever à quatre heures du matin, hiver comme été, et elle rêvait d’une autre vie. Elle a donc étudié la comptabilité et elle a trouvé une place dans un bureau, avec du chauffage, du silence et une chaise confortable.",
+    "Un matin de janvier, le téléphone a sonné. Lucette était tombée dans l’escalier et elle s’était cassé la jambe. Mais ce n’était pas la jambe qui l’inquiétait : c’étaient les fruits qu’elle avait achetés à l’aube et qui ne pouvaient pas attendre.",
+    "— Ce sera seulement pour une semaine, a-t-elle promis à Nadine.",
+    "Nadine a pris quelques jours de congé et elle a ouvert l’étal. Le premier jour a été une catastrophe. Elle n’avait jamais utilisé cette balance, et à midi, elle a découvert qu’elle avait vendu toutes les tomates à moitié prix. L’après-midi, une vieille cliente est revenue avec quelques pièces dans la main.",
+    "— Ce matin, je n’ai pas assez payé, lui a-t-elle expliqué. Quand j’ai perdu mon travail, votre mère m’a donné des fruits pendant des mois. Je ne vais pas tromper sa fille maintenant.",
+    "Cette semaine-là, Nadine a entendu beaucoup d’histoires comme celle-ci. Sa mère avait aidé la moitié du quartier et elle n’en avait jamais parlé à personne. Nadine avait toujours pensé que Lucette vendait seulement des fruits, et tout à coup, elle a compris que sa mère faisait beaucoup plus.",
+    "La jambe a mis deux mois à guérir. Quand Lucette est enfin revenue au marché, elle a trouvé un étal propre, des caisses bien rangées et une longue file de clients. Elle a regardé sa fille, puis la balance, et elle est restée silencieuse un long moment.",
+    "— C’est bien, a-t-elle dit à la fin. Mais tu as mis les poires trop loin.",
+    "En mars, Nadine a quitté son bureau. C’était il y a vingt ans.",
+    "— Et votre mère est contente ? a demandé Paul.",
+    "— Elle vient tous les samedis. Elle dit qu’elle passe seulement dire bonjour, mais elle change toujours les poires de place.",
+    "Paul a ri. Nadine a nettoyé la balance et elle l’a regardée avec tendresse.",
+    "— Ma fille a quinze ans et elle ne veut pas entendre parler du marché, a-t-elle ajouté. J’espère qu’elle trouvera son propre chemin. Mais, au cas où, je lui ai déjà montré comment marche la balance."
+  ],
+  "focusSpans": [
+    { "paragraph": 0, "start": 73, "end": 89, "text": "avait déjà rangé" },
+    { "paragraph": 4, "start": 18, "end": 30, "text": "avait ouvert" },
+    { "paragraph": 4, "start": 86, "end": 98, "text": "avait grandi" },
+    { "paragraph": 4, "start": 136, "end": 148, "text": "avait appris" },
+    { "paragraph": 4, "start": 254, "end": 262, "text": "avait vu" },
+    { "paragraph": 5, "start": 51, "end": 63, "text": "était tombée" },
+    { "paragraph": 5, "start": 90, "end": 101, "text": "était cassé" },
+    { "paragraph": 5, "start": 189, "end": 202, "text": "avait achetés" },
+    { "paragraph": 7, "start": 109, "end": 129, "text": "avait jamais utilisé" },
+    { "paragraph": 7, "start": 181, "end": 192, "text": "avait vendu" },
+    { "paragraph": 9, "start": 80, "end": 90, "text": "avait aidé" },
+    { "paragraph": 9, "start": 126, "end": 144, "text": "avait jamais parlé" },
+    { "paragraph": 9, "start": 164, "end": 184, "text": "avait toujours pensé" }
+  ],
+  "sources": [],
+  "status": "approved"
+}

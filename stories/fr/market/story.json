@@ -1,0 +1,16 @@
+{
+  "id": "market",
+  "language": "fr",
+  "variety": "fr-FR",
+  "category": "dialogue",
+  "factual": false,
+  "title": "Au marché",
+  "levels": ["A0", "A1", "A2", "B1"],
+  "images": [
+    {
+      "file": "image-1.svg",
+      "alt": "Un étal de marché avec une caisse de pommes, une caisse de poires et un sac",
+      "own": true
+    }
+  ]
+}

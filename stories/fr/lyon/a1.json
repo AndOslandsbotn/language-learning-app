@@ -1,0 +1,63 @@
+{
+  "storyId": "lyon",
+  "level": "A1",
+  "title": "Une porte à Lyon",
+  "grammarFocus": {
+    "id": "present",
+    "name": "Le présent",
+    "purpose": "What happens now, or always",
+    "example": "Une grande porte est ouverte."
+  },
+  "alsoAppears": ["questions"],
+  "targetWords": ["ville", "traverser", "rue", "porte", "traboule", "cour", "escalier", "pâtisserie"],
+  "paragraphs": [
+    "Inès est à Lyon avec sa tante Claire. C’est une grande ville. Le Rhône et la Saône traversent la ville.",
+    "Elles marchent dans le Vieux Lyon. Il pleut.",
+    "— Vite ! dit sa tante. Je connais un chemin.",
+    "Une grande porte est ouverte. Sa tante entre.",
+    "— Mais c’est une maison ! dit Inès. Des gens habitent ici.",
+    "— Oui. Alors on ne parle pas fort.",
+    "Il y a un long couloir. Puis il y a une cour avec un vieil escalier. Inès regarde les murs roses. Après la cour, il y a un autre couloir. Elle ouvre une autre porte. Elle est dans une autre rue !",
+    "— C’est de la magie ? demande-t-elle.",
+    "— Non, c’est une traboule. C’est un passage entre deux rues. Lyon a environ cinq cents traboules.",
+    "— Et pourquoi par ici ?",
+    "Sa tante montre l’autre côté de la rue. Il y a une pâtisserie avec des tartes roses.",
+    "— Ah ! dit Inès. Je comprends."
+  ],
+  "focusSpans": [
+    { "paragraph": 0, "start": 5, "end": 8, "text": "est" },
+    { "paragraph": 0, "start": 40, "end": 43, "text": "est" },
+    { "paragraph": 0, "start": 83, "end": 93, "text": "traversent" },
+    { "paragraph": 1, "start": 6, "end": 14, "text": "marchent" },
+    { "paragraph": 1, "start": 38, "end": 43, "text": "pleut" },
+    { "paragraph": 2, "start": 9, "end": 12, "text": "dit" },
+    { "paragraph": 2, "start": 26, "end": 33, "text": "connais" },
+    { "paragraph": 3, "start": 17, "end": 20, "text": "est" },
+    { "paragraph": 3, "start": 39, "end": 44, "text": "entre" },
+    { "paragraph": 4, "start": 9, "end": 12, "text": "est" },
+    { "paragraph": 4, "start": 26, "end": 29, "text": "dit" },
+    { "paragraph": 4, "start": 45, "end": 53, "text": "habitent" },
+    { "paragraph": 5, "start": 19, "end": 24, "text": "parle" },
+    { "paragraph": 6, "start": 5, "end": 6, "text": "a" },
+    { "paragraph": 6, "start": 34, "end": 35, "text": "a" },
+    { "paragraph": 6, "start": 74, "end": 81, "text": "regarde" },
+    { "paragraph": 6, "start": 118, "end": 119, "text": "a" },
+    { "paragraph": 6, "start": 143, "end": 148, "text": "ouvre" },
+    { "paragraph": 6, "start": 171, "end": 174, "text": "est" },
+    { "paragraph": 7, "start": 4, "end": 7, "text": "est" },
+    { "paragraph": 7, "start": 22, "end": 29, "text": "demande" },
+    { "paragraph": 8, "start": 9, "end": 12, "text": "est" },
+    { "paragraph": 8, "start": 29, "end": 32, "text": "est" },
+    { "paragraph": 8, "start": 66, "end": 67, "text": "a" },
+    { "paragraph": 10, "start": 9, "end": 15, "text": "montre" },
+    { "paragraph": 10, "start": 45, "end": 46, "text": "a" },
+    { "paragraph": 11, "start": 7, "end": 10, "text": "dit" },
+    { "paragraph": 11, "start": 20, "end": 29, "text": "comprends" }
+  ],
+  "sources": [
+    "https://fr.wikipedia.org/wiki/Traboule",
+    "https://fr.wikipedia.org/wiki/Lyon",
+    "https://fr.wikipedia.org/wiki/Tarte_aux_pralines"
+  ],
+  "status": "approved"
+}

@@ -70,16 +70,16 @@ const now = new Date(2026, 11, 21, 12);
 const item = (language: string, lemma: string, partOfSpeech: PartOfSpeech, seen: string[], over: Partial<Item> = {}): Item => ({
   key: `${language}:${lemma}:${partOfSpeech}`,
   word: "",
-  chosen: false,
   language,
   lemma,
   partOfSpeech,
   forms: seen,
-  strength: 0,
+  points: 0,
   known: false,
   day: "2026-12-01",
   result: 3,
   knownSince: null,
+  check: null,
   translation: null,
   ...over,
 });
@@ -118,8 +118,8 @@ test("known words, words answered today and other languages are not marked", () 
 });
 
 test("the weakest word wins when two share a form", () => {
-  const vino = item("es", "vino", "noun", ["vino"], { strength: 40 });
-  const venir = item("es", "venir", "verb", ["vino"], { strength: 5 });
+  const vino = item("es", "vino", "noun", ["vino"], { points: 4 });
+  const venir = item("es", "venir", "verb", ["vino"], { points: 0 });
   assert.equal(findWords("vino", buildIndex([venir, vino], "es", now))[0]!.item, venir);
 });
 

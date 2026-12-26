@@ -1,0 +1,49 @@
+{
+  "storyId": "ramon-y-cajal",
+  "level": "A1",
+  "title": "El niño que dibuja",
+  "grammarFocus": {
+    "id": "ser-y-tener",
+    "name": "Ser y tener",
+    "purpose": "Who somebody is, and what they have",
+    "example": "Tiene once años."
+  },
+  "alsoAppears": ["presente"],
+  "targetWords": ["dibujar", "secreto", "artista", "médico", "científico", "cerebro", "célula"],
+  "paragraphs": [
+    "Es el año 1863. Santiago es un niño español. Tiene once años.",
+    "Es muy listo, pero no es un niño tranquilo. Tiene muchas ideas. Un día hace un cañón en casa. ¡Bum! La puerta del vecino ya no es una puerta.",
+    "Santiago también tiene un secreto: le gusta mucho dibujar. Quiere ser artista.",
+    "Su padre es médico y tiene otra idea. Para él, el arte no es un buen trabajo. Quiere un médico en la familia.",
+    "Pasan los años. Ahora Santiago es médico y científico. Tiene un microscopio y mira células del cerebro. Son muy pequeñas y muy bonitas, como árboles.",
+    "¿Y qué hace Santiago con ellas? ¡Las dibuja!",
+    "En 1906 gana el Premio Nobel. Es médico, es científico y también es artista. Hoy sus dibujos son famosos en todo el mundo."
+  ],
+  "focusSpans": [
+    { "paragraph": 0, "start": 0, "end": 2, "text": "Es" },
+    { "paragraph": 0, "start": 25, "end": 27, "text": "es" },
+    { "paragraph": 0, "start": 45, "end": 50, "text": "Tiene" },
+    { "paragraph": 1, "start": 0, "end": 2, "text": "Es" },
+    { "paragraph": 1, "start": 22, "end": 24, "text": "es" },
+    { "paragraph": 1, "start": 44, "end": 49, "text": "Tiene" },
+    { "paragraph": 1, "start": 127, "end": 129, "text": "es" },
+    { "paragraph": 2, "start": 17, "end": 22, "text": "tiene" },
+    { "paragraph": 2, "start": 66, "end": 69, "text": "ser" },
+    { "paragraph": 3, "start": 9, "end": 11, "text": "es" },
+    { "paragraph": 3, "start": 21, "end": 26, "text": "tiene" },
+    { "paragraph": 3, "start": 58, "end": 60, "text": "es" },
+    { "paragraph": 4, "start": 31, "end": 33, "text": "es" },
+    { "paragraph": 4, "start": 55, "end": 60, "text": "Tiene" },
+    { "paragraph": 4, "start": 104, "end": 107, "text": "Son" },
+    { "paragraph": 6, "start": 30, "end": 32, "text": "Es" },
+    { "paragraph": 6, "start": 41, "end": 43, "text": "es" },
+    { "paragraph": 6, "start": 65, "end": 67, "text": "es" },
+    { "paragraph": 6, "start": 93, "end": 96, "text": "son" }
+  ],
+  "sources": [
+    "https://en.wikipedia.org/wiki/Santiago_Ram%C3%B3n_y_Cajal",
+    "https://www.nobelprize.org/prizes/medicine/1906/cajal/biographical/",
+    "https://www.encyclopedia.com/science/dictionaries-thesauruses-pictures-and-press-releases/ramon-y-cajal-santiago-0"
+  ],
+  "status": "approved"
+}

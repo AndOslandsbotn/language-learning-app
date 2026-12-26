@@ -1,0 +1,53 @@
+{
+  "storyId": "notre-dame",
+  "level": "A2",
+  "title": "Les abeilles de Notre-Dame",
+  "grammarFocus": {
+    "id": "passe-compose",
+    "name": "Le passé composé",
+    "purpose": "What happened",
+    "example": "À huit heures moins dix, la flèche est tombée."
+  },
+  "alsoAppears": ["imparfait-passe-compose"],
+  "targetWords": ["fumée", "brûler", "pompier", "tour", "abeille", "ruche", "vivant"],
+  "paragraphs": [
+    "Le 15 avril 2019, Jeanne a quitté son bureau vers sept heures du soir. Au bord de la Seine, elle a vu de la fumée. Notre-Dame brûlait !",
+    "Beaucoup de gens se sont arrêtés près de l’église. Certains ont chanté, d’autres ont pleuré. À huit heures moins dix, la flèche est tombée. Jeanne n’a rien dit. Elle a pris la main d’une femme à côté d’elle.",
+    "Des centaines de pompiers ont travaillé toute la nuit. Une vingtaine de pompiers sont entrés dans l’église pour sauver les tours. Le grand toit a brûlé, mais les deux tours sont restées debout.",
+    "Le lendemain, Jeanne a pensé aux abeilles. Depuis 2013, il y avait trois ruches à Notre-Dame, sur un petit toit à côté de l’église. Environ deux cent mille abeilles y habitaient. Est-ce qu’elles étaient mortes ?",
+    "Quelques jours plus tard, elle a lu une bonne nouvelle dans le journal : les abeilles étaient vivantes ! Le feu n’a pas touché leurs ruches.",
+    "Après, des ouvriers ont travaillé pendant plus de cinq ans. En décembre 2024, Notre-Dame a de nouveau ouvert ses portes. Un matin, Jeanne y est allée avec sa petite-fille. Elles ont attendu longtemps dehors, parce qu’il y avait beaucoup de monde.",
+    "— Et pendant le feu, les abeilles ont eu peur ? a demandé l’enfant.",
+    "— Je ne sais pas, a répondu Jeanne. Elles n’ont rien dit au journal."
+  ],
+  "focusSpans": [
+    { "paragraph": 0, "start": 25, "end": 33, "text": "a quitté" },
+    { "paragraph": 0, "start": 97, "end": 101, "text": "a vu" },
+    { "paragraph": 1, "start": 20, "end": 32, "text": "sont arrêtés" },
+    { "paragraph": 1, "start": 60, "end": 70, "text": "ont chanté" },
+    { "paragraph": 1, "start": 81, "end": 91, "text": "ont pleuré" },
+    { "paragraph": 1, "start": 128, "end": 138, "text": "est tombée" },
+    { "paragraph": 1, "start": 149, "end": 159, "text": "a rien dit" },
+    { "paragraph": 1, "start": 166, "end": 172, "text": "a pris" },
+    { "paragraph": 2, "start": 26, "end": 39, "text": "ont travaillé" },
+    { "paragraph": 2, "start": 81, "end": 92, "text": "sont entrés" },
+    { "paragraph": 2, "start": 144, "end": 151, "text": "a brûlé" },
+    { "paragraph": 2, "start": 173, "end": 185, "text": "sont restées" },
+    { "paragraph": 3, "start": 21, "end": 28, "text": "a pensé" },
+    { "paragraph": 4, "start": 31, "end": 35, "text": "a lu" },
+    { "paragraph": 4, "start": 114, "end": 126, "text": "a pas touché" },
+    { "paragraph": 5, "start": 20, "end": 33, "text": "ont travaillé" },
+    { "paragraph": 5, "start": 140, "end": 149, "text": "est allée" },
+    { "paragraph": 5, "start": 178, "end": 189, "text": "ont attendu" },
+    { "paragraph": 6, "start": 34, "end": 40, "text": "ont eu" },
+    { "paragraph": 6, "start": 48, "end": 57, "text": "a demandé" },
+    { "paragraph": 7, "start": 18, "end": 27, "text": "a répondu" },
+    { "paragraph": 7, "start": 44, "end": 56, "text": "ont rien dit" }
+  ],
+  "sources": [
+    "https://fr.wikipedia.org/wiki/Incendie_de_Notre-Dame_de_Paris",
+    "https://fr.wikipedia.org/wiki/Cath%C3%A9drale_Notre-Dame_de_Paris",
+    "https://www.bbc.com/news/world-europe-47941794"
+  ],
+  "status": "approved"
+}

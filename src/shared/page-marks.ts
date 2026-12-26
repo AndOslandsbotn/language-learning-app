@@ -1,12 +1,18 @@
 // Marked words in the phone app. The page sends its text to WordRaven, which finds the user's
 // words there and answers with positions and colours only: numbers, never words. Pure
 // functions; the drawing is in src/app/reader.ts, the state in src/app/marks.ts.
+import type { ArticleText } from "./article.ts";
+import { NEW } from "./mark-colours.ts";
+import { MAX_SPOKEN } from "./speech.ts";
+import { stepOf } from "./strength.ts";
 import { findWords, type Match, type Names, type WordIndex } from "./match.ts";
-import type { Item } from "./strength.ts";
 
-/** 0 to 2: a word being learned, from weak to strong. 3: a word new to the user. */
-export type Colour = 0 | 1 | 2 | 3;
-export const colourOf = (item: Item | null): Colour => (!item ? 3 : item.strength < 30 ? 0 : item.strength < 60 ? 1 : 2);
+/** The colour number of a word (COLOURS in mark-colours.ts): fainter as its points go up. */
+export function colourOf({ item, form }: Pick<Match, "item" | "form">, index: Pick<WordIndex, "read">): number {
+  const points = item ? item.points : (index.read.get(form) ?? 0);
+  const step = stepOf(points);
+  return item ? step : NEW + Math.max(1, step) - 1;
+}
 
 /** A piece of text on the page (a text node), by the number the page gave it. */
 export interface Piece {
@@ -72,6 +78,65 @@ export function readArticleEnd(json: string): { page: string; pieces: number[] }
   return raw && Array.isArray(raw.pieces) ? { page: raw.page as string, pieces: raw.pieces.filter(isId) } : null;
 }
 
+/** What a page says about its paragraphs: which there are, by its own numbers, with the
+ *  pieces of text in each; or that the user pressed the check mark on one, or its
+ *  loudspeaker: `say` is the text to read aloud, empty to stop; or that a summary of `sum`
+ *  is wanted. */
+export type Paragraphs = { page: string } & (
+  | { paragraphs: Map<number, number[]> }
+  | { paragraph: number; on: boolean }
+  | { paragraph: number; say: string }
+  | { paragraph: number; sum: string }
+  /** The button for the article's level was pressed. */
+  | { level: true }
+  /** On the page of a story: the user has finished it, or takes that back; or wants the list. */
+  | { finish: boolean }
+  | { stories: true }
+  /** The name of a thing in the picture of a story, to read aloud. */
+  | { thing: string }
+  /** The addresses of the page's headlines. */
+  | { headlines: string[] }
+  /** A finger is held on the headline with this address; then what its article says, null when
+   *  the page's script could not read it. */
+  | { peek: string; article?: ArticleText | null }
+);
+
+const isAddress = (x: unknown): x is string => typeof x === "string" && x.length <= 2000 && /^https?:\/\//.test(x) && URL.canParse(x);
+
+function readArticle(raw: unknown): ArticleText | null {
+  if (typeof raw !== "object" || raw === null) return null;
+  const { lang, paragraphs, other } = raw as Record<string, unknown>;
+  if (!Array.isArray(paragraphs) || !Array.isArray(other)) return null;
+  const pieces = (list: unknown): [string, string][] =>
+    Array.isArray(list)
+      ? list.flatMap((p): [string, string][] => (Array.isArray(p) && typeof p[0] === "string" && typeof p[1] === "string" ? [[p[0], p[1].slice(-6)]] : []))
+      : [];
+  return { lang: typeof lang === "string" ? lang.slice(0, 20) : "", paragraphs: paragraphs.map(pieces), other: pieces(other) };
+}
+
+export function readParagraphs(json: string): Paragraphs | null {
+  const raw = parse(json);
+  if (!raw) return null;
+  const page = raw.page as string;
+  if (isId(raw.paragraph) && typeof raw.on === "boolean") return { page, paragraph: raw.paragraph, on: raw.on };
+  if (isId(raw.paragraph) && typeof raw.say === "string") return { page, paragraph: raw.paragraph, say: raw.say.slice(0, MAX_SPOKEN) };
+  if (isId(raw.paragraph) && typeof raw.sum === "string") return { page, paragraph: raw.paragraph, sum: raw.sum.slice(0, MAX_SPOKEN) };
+  if (raw.level === true) return { page, level: true };
+  if (typeof raw.finish === "boolean") return { page, finish: raw.finish };
+  if (typeof raw.thing === "string") return { page, thing: raw.thing.slice(0, 100) };
+  if (raw.stories === true) return { page, stories: true };
+  if (Array.isArray(raw.headlines)) return { page, headlines: raw.headlines.filter(isAddress).slice(0, 400) };
+  if (isAddress(raw.peek)) {
+    return raw.article === undefined ? { page, peek: raw.peek } : { page, peek: raw.peek, article: readArticle(raw.article) };
+  }
+  if (!Array.isArray(raw.paragraphs)) return null;
+  const paragraphs = new Map<number, number[]>();
+  for (const p of raw.paragraphs.slice(0, 2000)) {
+    if (Array.isArray(p) && isId(p[0]) && Array.isArray(p[1])) paragraphs.set(p[0], p[1].filter(isId));
+  }
+  return { page, paragraphs };
+}
+
 /** Which marks are turned on. */
 export interface Shows {
   own: boolean;
@@ -82,17 +147,7 @@ export interface Shows {
 export function marksIn(piece: Piece, index: WordIndex, names: Names, shows: Shows): number[] {
   return findWords(piece.text, index, shows.new && piece.reads ? names : null, piece.before)
     .filter((m) => shows.own || !m.item)
-    .flatMap((m) => [m.start, m.end, colourOf(m.item)]);
-}
-
-/** The words new to the user in these pieces, each once. */
-export function newForms(pieces: Iterable<Piece>, index: WordIndex, names: Names): string[] {
-  const forms = new Set<string>();
-  for (const p of pieces) {
-    if (!p.reads) continue;
-    for (const m of findWords(p.text, index, names, p.before)) if (!m.item) forms.add(m.form);
-  }
-  return [...forms];
+    .flatMap((m) => [m.start, m.end, colourOf(m, index)]);
 }
 
 /** What a tapped word is, when it is marked: a word being learned, or a new one. */

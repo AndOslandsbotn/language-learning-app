@@ -1,0 +1,44 @@
+{
+  "storyId": "market",
+  "level": "A0",
+  "title": "Cosas del mercado",
+  "grammarFocus": {
+    "id": "articulos",
+    "name": "El, la, un, una",
+    "purpose": "The words for “the” and “a”",
+    "example": "La manzana es roja."
+  },
+  "alsoAppears": ["presente"],
+  "scene": {
+    "image": {
+      "file": "scene-1.svg",
+      "alt": "Un puesto del mercado con fruta, una caja, una balanza, una bolsa, un precio y una moneda",
+      "own": true
+    },
+    "words": [
+      { "objectId": "apple", "article": "la", "word": "manzana", "box": [78, 456, 156, 156] },
+      { "objectId": "pear", "article": "la", "word": "pera", "box": [270, 388, 236, 112] },
+      { "objectId": "banana", "article": "el", "word": "plátano", "box": [446, 206, 156, 150] },
+      { "objectId": "orange", "article": "la", "word": "naranja", "box": [520, 486, 112, 124] },
+      { "objectId": "tomato", "article": "el", "word": "tomate", "box": [632, 486, 116, 126] },
+      { "objectId": "box", "article": "la", "word": "caja", "box": [262, 500, 252, 112] },
+      { "objectId": "bag", "article": "la", "word": "bolsa", "box": [296, 180, 130, 172] },
+      { "objectId": "scales", "article": "la", "word": "balanza", "box": [98, 198, 160, 154] },
+      { "objectId": "coin", "article": "la", "word": "moneda", "box": [340, 646, 120, 112] },
+      { "objectId": "price", "article": "el", "word": "precio", "box": [622, 200, 120, 152] }
+    ]
+  },
+  "targetWords": ["manzana", "pera", "plátano", "naranja", "tomate", "caja", "bolsa", "balanza", "moneda", "precio"],
+  "paragraphs": ["Es una manzana. La manzana es roja.", "Es un plátano. El plátano es amarillo.", "Hay tres peras en la caja.", "La bolsa está al lado de la balanza."],
+  "focusSpans": [
+    { "paragraph": 0, "start": 3, "end": 6, "text": "una" },
+    { "paragraph": 0, "start": 16, "end": 18, "text": "La" },
+    { "paragraph": 1, "start": 3, "end": 5, "text": "un" },
+    { "paragraph": 1, "start": 15, "end": 17, "text": "El" },
+    { "paragraph": 2, "start": 18, "end": 20, "text": "la" },
+    { "paragraph": 3, "start": 0, "end": 2, "text": "La" },
+    { "paragraph": 3, "start": 25, "end": 27, "text": "la" }
+  ],
+  "sources": [],
+  "status": "approved"
+}

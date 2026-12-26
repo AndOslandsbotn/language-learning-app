@@ -1,0 +1,53 @@
+{
+  "storyId": "big-trip",
+  "level": "A2",
+  "title": "Un appel de Bordeaux",
+  "grammarFocus": {
+    "id": "passe-compose",
+    "name": "Le passé composé",
+    "purpose": "What happened",
+    "example": "Hugo a appris une chanson dans le train."
+  },
+  "alsoAppears": ["present"],
+  "targetWords": ["voyager", "camping", "tente", "trou", "chaussure", "chanson", "place", "joie"],
+  "paragraphs": [
+    "Lucie et Hugo sont frère et sœur. Ils voyagent en train en France avec très peu d’argent. Aujourd’hui, ils sont à Bordeaux, et Lucie appelle leur mère.",
+    "— Allô, maman ? Nous sommes arrivés à Bordeaux !",
+    "— Enfin ! Et le voyage ? Vous avez bien mangé ?",
+    "— Euh… Cette semaine, nous avons mangé quatorze sandwichs.",
+    "— Ma pauvre fille ! Et où est-ce que vous avez dormi ?",
+    "— Dans des campings pas chers. Cette nuit, il a plu, et la tente a un trou !",
+    "— Oh là là ! Vous avez perdu quelque chose ?",
+    "— Moi, je n’ai rien perdu, mais Hugo a perdu une chaussure à la plage.",
+    "— Ah, Hugo ! Toujours le même ! Et le meilleur moment du voyage ?",
+    "Lucie regarde son frère. Il joue de la guitare devant la tente.",
+    "— La guitare, maman. Hugo a appris une chanson dans le train.",
+    "— Une seule ?",
+    "— Oui, une seule. Je l’ai entendue cent fois ! Mais ce matin, Hugo est allé sur une place et il a joué. Les gens nous ont donné vingt euros.",
+    "— Vingt euros ! Et qu’est-ce que vous avez fait avec cet argent ?",
+    "— Nous sommes allés au restaurant. Hugo a pris une soupe chaude et il a presque pleuré de joie.",
+    "— Et toi ?",
+    "— Moi aussi, maman. Moi aussi."
+  ],
+  "focusSpans": [
+    { "paragraph": 1, "start": 21, "end": 35, "text": "sommes arrivés" },
+    { "paragraph": 2, "start": 30, "end": 45, "text": "avez bien mangé" },
+    { "paragraph": 3, "start": 27, "end": 38, "text": "avons mangé" },
+    { "paragraph": 4, "start": 42, "end": 52, "text": "avez dormi" },
+    { "paragraph": 5, "start": 46, "end": 51, "text": "a plu" },
+    { "paragraph": 6, "start": 18, "end": 28, "text": "avez perdu" },
+    { "paragraph": 7, "start": 12, "end": 25, "text": "ai rien perdu" },
+    { "paragraph": 7, "start": 37, "end": 44, "text": "a perdu" },
+    { "paragraph": 10, "start": 26, "end": 34, "text": "a appris" },
+    { "paragraph": 12, "start": 23, "end": 34, "text": "ai entendue" },
+    { "paragraph": 12, "start": 67, "end": 75, "text": "est allé" },
+    { "paragraph": 12, "start": 96, "end": 102, "text": "a joué" },
+    { "paragraph": 12, "start": 118, "end": 127, "text": "ont donné" },
+    { "paragraph": 13, "start": 38, "end": 47, "text": "avez fait" },
+    { "paragraph": 14, "start": 7, "end": 19, "text": "sommes allés" },
+    { "paragraph": 14, "start": 40, "end": 46, "text": "a pris" },
+    { "paragraph": 14, "start": 70, "end": 86, "text": "a presque pleuré" }
+  ],
+  "sources": [],
+  "status": "approved"
+}

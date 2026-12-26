@@ -1,4 +1,4 @@
-// Conjugation rules: the regular patterns of Spanish and French (English: verbs/en.ts), with their
+// Conjugation rules: the regular patterns of Spanish and French (the other languages: verbs/), with their
 // spelling changes (busqué, empecé, mangeons, commençons) and stem changes
 // (piensa, achète). Used for the built-in tables (scripts/verbs-by-hand.ts) and,
 // in the extension, for any regular verb that is not built in (ruleTable),
@@ -6,6 +6,10 @@
 import { elide, type PackedTable } from "./conjugate.ts";
 import type { LangCode } from "./languages.ts";
 import { enVerb } from "./verbs/en.ts";
+import { itVerb } from "./verbs/it.ts";
+import { deVerb } from "./verbs/de.ts";
+import { nbVerb } from "./verbs/nb.ts";
+import { svVerb } from "./verbs/sv.ts";
 
 const j = (xs: string[]) => xs.join("|");
 const P6 = [0, 1, 2, 3, 4, 5];
@@ -342,5 +346,9 @@ export function frRule(lemma: string): PackedTable | null {
 export function ruleTable(lang: LangCode, lemma: string): PackedTable | null {
   // Every irregular English verb is in verbs/en.ts, so what is left is regular.
   if (lang === "en") return /^[a-z]{2,}$/.test(lemma) ? enVerb(lemma) : null;
+  if (lang === "it") return itVerb(lemma);
+  if (lang === "sv") return svVerb(lemma);
+  if (lang === "nb") return nbVerb(lemma);
+  if (lang === "de") return deVerb(lemma);
   return lang === "es" ? esRule(lemma) : frRule(lemma);
 }

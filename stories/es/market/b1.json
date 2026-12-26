@@ -1,0 +1,49 @@
+{
+  "storyId": "market",
+  "level": "B1",
+  "title": "La balanza de Pilar",
+  "grammarFocus": {
+    "id": "pluscuamperfecto",
+    "name": "Pretérito pluscuamperfecto",
+    "purpose": "What had happened before something else in the past",
+    "example": "Rosa había crecido entre cajas de tomates y había aprendido a contar con naranjas."
+  },
+  "alsoAppears": ["indefinido-imperfecto"],
+  "targetWords": ["balanza", "puesto", "culpa", "contabilidad", "calefacción", "desastre", "cliente", "barrio", "cola", "camino"],
+  "paragraphs": [
+    "Cuando Paul llegó al mercado aquella tarde, Rosa, la vendedora, ya había cerrado la mitad del puesto. Quedaban tres manzanas, una lechuga triste y una balanza muy antigua que brillaba más que todo lo demás.",
+    "—¿Por qué no compra una balanza moderna? —le preguntó Paul.",
+    "Rosa dejó una caja en el suelo y se sentó encima.",
+    "—Porque esta tiene la culpa de todo —respondió—. ¿Tiene cinco minutos?",
+    "Su madre, Pilar, había abierto el puesto muy joven, antes de tener hijos. Rosa había crecido entre cajas de tomates y había aprendido a contar con naranjas. Sin embargo, no quería saber nada del mercado. Durante años había visto a su madre levantarse a las cuatro de la mañana, en invierno y en verano, y soñaba con una vida diferente. Por eso estudió contabilidad y encontró trabajo en una oficina con calefacción, silencio y una silla cómoda.",
+    "Una mañana de enero sonó el teléfono. Pilar se había caído por la escalera y se había roto una pierna. Pero no le preocupaba la pierna, sino la fruta que había comprado esa misma madrugada y que no podía esperar.",
+    "—Será solo una semana —le prometió a Rosa.",
+    "Rosa pidió unos días libres y abrió el puesto. El primer día fue un desastre: nunca había usado aquella balanza, y a mediodía descubrió que había vendido todos los tomates a mitad de precio. Por la tarde, una clienta mayor volvió con unas monedas en la mano.",
+    "—Esta mañana he pagado demasiado poco —le explicó—. Cuando perdí el trabajo, tu madre me regaló fruta durante meses. No voy a engañar ahora a su hija.",
+    "Esa semana Rosa escuchó muchas historias parecidas. Su madre había ayudado a medio barrio y nunca se lo había contado a nadie. Rosa siempre había pensado que Pilar solo vendía fruta, y de pronto entendió que hacía mucho más.",
+    "La pierna tardó dos meses en curarse. Cuando Pilar volvió por fin al mercado, encontró el puesto limpio, las cajas ordenadas y una larga cola de clientes. Miró a su hija, miró la balanza y no dijo nada durante un rato.",
+    "—Está bien —dijo al final—, pero has puesto las peras demasiado lejos.",
+    "Rosa dejó la oficina en marzo, y de eso hacía ya veinte años.",
+    "—¿Y está contenta su madre? —preguntó Paul.",
+    "—Viene todos los sábados. Dice que solo quiere saludar, pero siempre cambia las peras de sitio.",
+    "Paul se rio, y Rosa limpió la balanza y la miró con cariño.",
+    "—Tengo una hija de quince años que no quiere saber nada del mercado —añadió—. Espero que encuentre su propio camino. Pero, por si acaso, ya le he enseñado a usar la balanza."
+  ],
+  "focusSpans": [
+    { "paragraph": 0, "start": 67, "end": 80, "text": "había cerrado" },
+    { "paragraph": 4, "start": 17, "end": 30, "text": "había abierto" },
+    { "paragraph": 4, "start": 79, "end": 92, "text": "había crecido" },
+    { "paragraph": 4, "start": 118, "end": 133, "text": "había aprendido" },
+    { "paragraph": 4, "start": 217, "end": 228, "text": "había visto" },
+    { "paragraph": 5, "start": 47, "end": 58, "text": "había caído" },
+    { "paragraph": 5, "start": 80, "end": 90, "text": "había roto" },
+    { "paragraph": 5, "start": 154, "end": 168, "text": "había comprado" },
+    { "paragraph": 7, "start": 84, "end": 95, "text": "había usado" },
+    { "paragraph": 7, "start": 140, "end": 153, "text": "había vendido" },
+    { "paragraph": 9, "start": 61, "end": 74, "text": "había ayudado" },
+    { "paragraph": 9, "start": 104, "end": 117, "text": "había contado" },
+    { "paragraph": 9, "start": 140, "end": 153, "text": "había pensado" }
+  ],
+  "sources": [],
+  "status": "approved"
+}

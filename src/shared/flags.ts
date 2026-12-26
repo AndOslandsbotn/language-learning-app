@@ -40,6 +40,8 @@ export function toTestCases(flags: FlagRecord[]) {
         url: f.url,
         model: f.model,
         hint1: f.result.hint1,
+        ...(f.result.easy ? { easy: f.result.easy } : {}),
+        ...(f.result.gloss ? { gloss: f.result.gloss } : {}),
         hint2: f.result.hint2,
         hint3: f.result.hint3,
       },

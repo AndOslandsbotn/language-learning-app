@@ -1,7 +1,11 @@
 // The text of everything that is not about one language being learned: the user's own
 // page, the settings, the toolbar popup and the messages. In the user's main language.
 // The text of the language pages is in languages.ts, in the language itself.
+import type { Source } from "./types.ts";
 import { LEVELS, type NativeCode } from "./languages.ts";
+import type { HintKind } from "./hint-plan.ts";
+import type { SummaryKind } from "./summary.ts";
+import type { Category, GrammarGroup } from "./story.ts";
 import type { FlagReason } from "./types.ts";
 
 type Level = (typeof LEVELS)[number];
@@ -13,27 +17,102 @@ export interface AppText {
   /** What the avatar earns, in the order of ITEMS (avatar.ts). */
   items: readonly string[];
   avatarLabel: (items: string) => string;
-  learnedHere: (n: number) => string;
-  nextItem: (words: number, item: string) => string;
-  allItems: (items: string) => string;
+  /** Before the number of words known. */
+  vocabularyIs: string;
+  /** What is left to the raven's next item. */
+  toItem: (left: string, item: string) => string;
+  /** The orders for verb tenses (orders.ts), on a language's page. */
+  orders: {
+    title: string;
+    note: string;
+    /** Verbs known of those for the next degree, and when it is the first already. */
+    verbs: (n: number, of: number | null) => string;
+    /** Only these irregular verbs are missing. */
+    missing: (verbs: string) => string;
+    grand: (done: number, of: number) => string;
+    /** The one that is the raven's title, and the button for another. */
+    shown: string;
+    choose: string;
+    /** For screen readers, the medals on the front page. */
+    medals: (n: number) => string;
+  };
+  /** The way to the next item: words learned of the words it takes. */
+  wayTo: (n: string, of: string) => string;
+  /** For screen readers: an item that is not shown yet. */
+  surprise: string;
+  allItems: string;
+  /** The celebration of a new item. */
+  newItem: (item: string) => string;
   week: (lookups: number, firstHint: number) => string;
   noWeek: string;
   learnedThisWeek: (n: number) => string;
-  youKnow: (n: number) => string;
+  /** The daily goal: words read of the goal, and days in a row (`done`: with today). */
+  readToday: (n: number, goal: number) => string;
+  /** In the search box on the home page. */
+  searchLabel: (language: string) => string;
+  searchNone: (text: string, language: string) => string;
+  /** Above the words that a compound is made of. */
+  searchParts: (text: string) => string;
+  streak: (days: number, done: boolean) => string;
+  /** Words read on a day, and on all of the latest days; `shown` is the number as written. */
+  readOn: (day: string, n: number, shown: string, reached: boolean) => string;
+  readLately: (n: number, shown: string, days: number) => string;
+  /** After the number of words in a vocabulary, and how many of them are new. */
+  words: (n: number) => string;
+  /** The choice of all languages together. */
+  allLanguages: string;
   noWords: string;
-  lastWord: string;
-  lookedUp: (known: number, learning: number, fresh: number) => string;
   noLanguages: string;
   noSticky: string;
   makeCards: string;
   noCards: string;
   noHints: string;
+  /** Where a word's texts come from. */
+  source: Record<Source, string>;
+  /** The graded stories: their list and their pages. */
+  story: {
+    title: string;
+    intro: string;
+    showAll: (n: number) => string;
+    categories: Record<Category, string>;
+    grammar: string;
+    groups: Record<GrammarGroup, string>;
+    minutes: (n: number) => string;
+    focus: string;
+    example: string;
+    highlight: string;
+    level: string;
+    category: string;
+    any: string;
+    none: string;
+    photo: string;
+    /** What a text at A0 is. */
+    firstWords: string;
+    sceneHint: string;
+    finish: string;
+    finished: string;
+    undo: string;
+    sameStory: (level: string) => string;
+    newStory: (level: string) => string;
+    all: string;
+    progress: (level: string, done: number, all: number) => string;
+  };
+  /** The same for a conjugation that is in the app. */
+  tableSource: string;
+  askClaude: string;
   showTranslation: string;
   showSynonyms: string;
+  showExplanation: string;
   times: (n: number) => string;
   saved: string;
   levels: Record<Level, string>;
   levelIn: (language: string) => string;
+  /** The table in the settings with the hints to get. */
+  hintTable: { hint: (n: number) => string; of: (n: number, language: string) => string; off: string; reset: (level: string) => string } & Record<Exclude<HintKind, "gloss">, string>;
+  /** An explanation in this language. */
+  glossHint: string;
+  /** The column with the summaries of paragraphs. */
+  summaryMenu: { label: string; of: (language: string) => string } & Record<SummaryKind, string>;
   /** Next to the language that cannot be learned, being the main one. */
   isMain: string;
   spent: (spent: string, limit: string) => string;
@@ -73,6 +152,13 @@ export interface AppText {
   unknownLanguage: string;
   looksLike: (language: string) => string;
   reloadAndRetry: string;
+  /** The article behind a headline could not be read. */
+  noPeek: string;
+  /** Reading aloud: `language` is its name, empty when it is not known. */
+  listen: string;
+  sentence: string;
+  stopListening: string;
+  noVoice: (language: string) => string;
   nearLimit: string;
   /** The phone app. */
   app: {
@@ -95,7 +181,6 @@ export interface AppText {
     more: string;
     less: string;
     removePaper: (name: string) => string;
-    words: (n: number) => string;
     flashcards: string;
     pageFailed: string;
     siteError: (code: string) => string;
@@ -114,10 +199,23 @@ export interface AppText {
 const PAGE_EN = {
   tabHome: "Home",
   settings: "Settings",
-  changeProfile: "Change name",
+  rewards: "Your raven's rewards",
+    searchTitle: "Look up a word",
+    searchButton: "Search",
+  wordsRead: "Words read",
+  today: "Today",
+  lastWeek: "7 days",
+  inTotal: "In total",
+  wordsPerDay: "Words read per day",
+  goalDone: "Reading goal reached",
+  changeGoal: "Change reading goal",
+  goalWords: "Words to read a day",
+  goalNote: "This is how much you read, not how many words you have learned. Counts all words in the paragraphs you check with ✓, and words you mark as known one by one.",
   name: "Name",
   save: "Save",
-  yourLanguages: "Your languages",
+  yourLanguages: "Your ravens",
+  aboutVocabulary: "About vocabulary size",
+  vocabularyNote: "Vocabulary size counts the words WordRaven has seen that you know: words you needed a hint for and later knew without, words you marked as known, and words you read in two articles, in paragraphs you checked. A word you need a hint for again drops out until you know it once more. All forms of a word count as one. You probably know more words than this.",
   keepLookingUp: "Words you keep looking up",
   account: "Account and sync",
   accountOff: "Sync is not set up in this build of WordRaven.",
@@ -142,7 +240,8 @@ const PAGE_EN = {
   languages: "Languages and API key",
   mainLanguage: "Your main language",
   mainLanguageNote: "Translations, this page and the settings are in this language. Words you have already looked up keep the translation they have.",
-  learning: "Languages you are learning, and your level in each",
+  learning: "Languages you are learning: your level and hints in each",
+  hintsNote: "The hints come in this order when you look up a word. The summary is what you get for a paragraph: in your main language, or in the language you are learning. All of it follows your level until you change it.",
   apiKey: "Anthropic API key",
   model: "Model",
   limit: "Spending limit (USD)",
@@ -150,6 +249,7 @@ const PAGE_EN = {
   homePage: "Home page",
   highlight: "Highlight my words on pages",
   newWords: "Dotted line under new words",
+  searchReading: "Search while reading",
 };
 export type PageKey = keyof typeof PAGE_EN;
 
@@ -158,29 +258,91 @@ const n1 = (n: number, one: string, many: string) => `${n} ${n === 1 ? one : man
 const en: AppText = {
   page: PAGE_EN,
   hi: (name) => (name ? `Hi, ${name}` : "Hi"),
-  items: ["a book", "glasses", "a bow tie", "a scholar's coat", "a graduation hat"],
+  items: ["a book", "glasses", "a cup of coffee", "a bow tie", "rollerblades", "a scholar's coat", "a globe", "a graduation hat", "a quill", "a pile of books", "a dog", "a throne", "a sceptre", "a royal cape", "a crown"],
   avatarLabel: (items) => `Your avatar: a raven${items ? ` with ${items}` : ""}`,
-  learnedHere: (n) => `${n1(n, "word", "words")} learned with WordRaven.`,
-  nextItem: (words, item) => `At ${words}, your raven gets ${item}.`,
-  allItems: (items) => `Your raven has everything: ${items}.`,
+  vocabularyIs: "Vocabulary:",
+  toItem: (left, item) => `${left} to ${item}`,
+  orders: {
+    title: "Verb orders",
+    note: "Practise a tense in the conjugation quiz until it is full (10). Five such verbs give you the order of that tense in the third degree, 15 the second, and 40 the first, with the ten most common irregular verbs among them.",
+    verbs: (n, of) => (of === null ? n1(n, "verb", "verbs") : `${n} of ${of} verbs`),
+    missing: (verbs) => `Still missing: ${verbs}`,
+    grand: (done, of) => `${done} of ${of} orders in the first degree`,
+    shown: "✓ Raven's title",
+    choose: "Use as title",
+    medals: (n) => n1(n, "verb order", "verb orders"),
+  },
+  wayTo: (n, of) => `${n} of ${of}`,
+  surprise: "A surprise",
+  allItems: "Your raven has everything.",
+  newItem: (item) => `Your raven got ${item}!`,
   week: (n, first) => `${n1(n, "lookup", "lookups")} this week, ${first} solved with the first hint.`,
   noWeek: "No lookups yet this week.",
   learnedThisWeek: (n) => `${n1(n, "word", "words")} learned this week.`,
-  youKnow: (n) => `You know ${n1(n, "word", "words")}`,
+  searchLabel: (language) => `A word in ${language}`,
+  searchNone: (text, language) => `No word in ${language} found for “${text}”.`,
+  searchParts: (text) => `“${text}” is made of these words:`,
+  readToday: (n, goal) => (n < goal ? `${n} of ${goal} words read today` : `${n} words read today. Reading goal reached!`),
+  streak: (days, done) =>
+    days ? `${n1(days, "day", "days")} in a row.${done ? "" : " Read today to keep it going."}` : "Reach your reading goal today to start a streak.",
+  readOn: (day, n, shown, reached) => `${day}: ${shown} ${n === 1 ? "word" : "words"} read${reached ? ", reading goal reached" : ""}`,
+  readLately: (n, shown, days) => `${shown} ${n === 1 ? "word" : "words"} read in the last ${days} days`,
+  words: (n) => (n === 1 ? "word" : "words"),
+  allLanguages: "All",
   noWords: "No words yet. Select one on a page you're reading.",
-  lastWord: "Last word:",
-  lookedUp: (k, l, f) => `Looked up: ${k} known, ${l} learning, ${f} new`,
   noLanguages: "No languages yet. Choose them in Settings.",
   noSticky: "Words you look up three times or more show up here.",
   makeCards: "Make flashcards",
   noCards: "These words have no saved hints yet. Look one up again on a page.",
+  source: { list: "From the word list built into WordRaven. Free.", new: "Written by Claude just now, with your API key.", saved: "Written by Claude earlier and saved. Free.", story: "Written for this story. Free." },
+  story: {
+    title: "Stories",
+    intro: "Short stories at your level. The hints were written along with them, so tapping a word is free and needs no API key.",
+    categories: { history: "History", cities: "Cities", "famous-people": "Famous people", plans: "Plans", dialogue: "Dialogue", "mini-story": "Mini-story" },
+    grammar: "Grammar",
+    groups: { present: "Present", past: "Past", future: "Future and conditional", words: "Words and phrases" },
+    minutes: (n) => `${n} min`,
+    focus: "Grammar focus",
+    example: "Example",
+    highlight: "Highlight these forms",
+    level: "Level",
+    showAll: (n) => `Show all ${n} stories`,
+    category: "Category",
+    any: "All",
+    none: "No stories with these choices.",
+    photo: "Photo:",
+    firstWords: "First words",
+    sceneHint: "Tap a thing to see and hear its name.",
+    finish: "I have finished this story",
+    finished: "Finished",
+    undo: "Undo",
+    sameStory: (level) => `Read the same story at ${level}`,
+    newStory: (level) => `Read a new story at ${level}`,
+    all: "All stories",
+    progress: (level, done, all) => `${level}: ${done} of ${all}`,
+  },
+  tableSource: "Conjugation built into WordRaven. Free.",
+  askClaude: "Not the right word? Ask Claude",
   noHints: "No saved hints for this word. Look it up again on a page to save them.",
   showTranslation: "Show translation",
   showSynonyms: "Show synonyms",
+  showExplanation: "Show the explanation",
   times: (n) => n1(n, "time", "times"),
   saved: "Saved.",
   levels: { A1: "beginner", A2: "elementary", B1: "intermediate", B2: "upper intermediate", C1: "advanced", C2: "near-native" },
   levelIn: (l) => `Your level in ${l}`,
+  hintTable: {
+    hint: (n) => `Hint ${n}`,
+    of: (n, l) => `Hint ${n}, ${l}`,
+    off: "Off",
+    reset: (level) => `Use the defaults for ${level}`,
+    easy: "Easy explanation",
+    explanation: "Explanation",
+    synonyms: "Synonyms",
+    translation: "Translation",
+  },
+  glossHint: "Explanation in English",
+  summaryMenu: { label: "Summary", of: (l) => `Summary, ${l}`, main: "In English", easy: "Simple language", normal: "Normal language" },
   isMain: "your main language",
   spent: (a, b) => `${a} of ${b} used`,
   noSites: "No sites yet.",
@@ -216,7 +378,12 @@ const en: AppText = {
   askAbout: (w) => `Get hints for "${w}"`,
   unknownLanguage: "an unknown language",
   looksLike: (l) => `This text looks like ${l}. WordRaven is set up for:`,
+  listen: "Listen",
+  sentence: "Sentence",
+  stopListening: "Stop",
+  noVoice: (l) => `This device has no voice for ${l || "this language"}. You can add one in its settings, under text-to-speech.`,
   reloadAndRetry: "Could not save this. Reload the page (F5) and try again.",
+  noPeek: "Couldn't read this article from here. You can still open it.",
   nearLimit: "Over 80% of your spending limit is used.",
   limitReached: (a, b) => `Spending limit reached (${a} of ${b}). Raise it on the home page to continue.`,
   accountLimit: "Your Anthropic account is out of credits or at its spend limit.",
@@ -239,7 +406,6 @@ const en: AppText = {
     more: "More",
     less: "Less",
     removePaper: (name) => `Remove ${name} from the list?`,
-    words: (n) => `${n} ${n === 1 ? "word" : "words"}`,
     flashcards: "Flashcards",
     pageFailed: "The page did not open",
     siteError: (code) => `The site answered with error ${code}`,
@@ -252,10 +418,23 @@ const nb: AppText = {
   page: {
     tabHome: "Hjem",
     settings: "Innstillinger",
-    changeProfile: "Endre navn",
+    rewards: "Ravnens belønninger",
+    searchTitle: "Slå opp et ord",
+    searchButton: "Søk",
+    wordsRead: "Ord lest",
+    today: "I dag",
+    lastWeek: "7 dager",
+    inTotal: "Totalt",
+    wordsPerDay: "Leste ord per dag",
+    goalDone: "Lesemålet nådd",
+    changeGoal: "Endre lesemålet",
+    goalWords: "Lesemål: ord per dag",
+    goalNote: "Dette er hvor mye du leser, ikke hvor mange ord du har lært. Teller alle ordene i avsnittene du merker med ✓, og ord du merker som kjent hver for seg.",
     name: "Navn",
     save: "Lagre",
-    yourLanguages: "Språkene dine",
+    yourLanguages: "Ravnene dine",
+    aboutVocabulary: "Om ordforrådet",
+    vocabularyNote: "Ordforrådet er ordene WordRaven har sett at du kan: ord du trengte hint til og senere kunne uten, ord du har merket som kjent, og ord du har lest i to artikler, i avsnitt du har merket med ✓. Et ord du trenger hint til igjen, faller ut til du kan det på nytt. Alle former av et ord teller som ett. Du kan nok flere ord enn dette.",
     keepLookingUp: "Ord du stadig slår opp",
     account: "Konto og synkronisering",
     accountOff: "Synkronisering er ikke satt opp i denne versjonen av WordRaven.",
@@ -280,7 +459,8 @@ const nb: AppText = {
     languages: "Språk og API-nøkkel",
     mainLanguage: "Hovedspråket ditt",
     mainLanguageNote: "Oversettelser, hjemmesiden og innstillingene er på dette språket. Ord du allerede har slått opp, beholder oversettelsen de har.",
-    learning: "Språk du lærer, og nivået ditt i hvert av dem",
+    learning: "Språk du lærer: nivå og hint i hvert av dem",
+    hintsNote: "Hintene kommer i denne rekkefølgen når du slår opp et ord. Sammendraget er det du får for et avsnitt: på hovedspråket ditt, eller på språket du lærer. Alt følger nivået ditt til du endrer det.",
     apiKey: "API-nøkkel fra Anthropic",
     model: "Modell",
     limit: "Forbruksgrense (USD)",
@@ -288,31 +468,94 @@ const nb: AppText = {
     homePage: "Hjemmeside",
     highlight: "Marker ordene mine på nettsider",
     newWords: "Prikket linje under nye ord",
+    searchReading: "Søk mens jeg leser",
   },
   hi: (name) => (name ? `Hei, ${name}` : "Hei"),
-  items: ["en bok", "briller", "en sløyfe", "en professorfrakk", "en doktorhatt"],
+  items: ["en bok", "briller", "en kopp kaffe", "en sløyfe", "rulleskøyter", "en professorfrakk", "en globus", "en doktorhatt", "en fjærpenn", "en bokstabel", "en hund", "en trone", "et septer", "en kongekappe", "en krone"],
   avatarLabel: (items) => `Avataren din: en ravn${items ? ` med ${items}` : ""}`,
-  learnedHere: (n) => `${n} ord lært med WordRaven.`,
-  nextItem: (words, item) => `Ved ${words} får ravnen din ${item}.`,
-  allItems: (items) => `Ravnen din har alt: ${items}.`,
+  vocabularyIs: "Ordforråd:",
+  toItem: (left, item) => `${left} til ${item}`,
+  orders: {
+    title: "Verbordener",
+    note: "Øv på en tid i bøyningsquizen til den er full (10). Fem slike verb gir deg ordenen for den tiden i tredje grad, 15 gir andre grad, og 40 gir første grad når de ti vanligste uregelmessige verbene er med.",
+    verbs: (n, of) => (of === null ? `${n} verb` : `${n} av ${of} verb`),
+    missing: (verbs) => `Mangler ennå: ${verbs}`,
+    grand: (done, of) => `${done} av ${of} ordener i første grad`,
+    shown: "✓ Ravnens tittel",
+    choose: "Bruk som tittel",
+    medals: (n) => n1(n, "verborden", "verbordener"),
+  },
+  wayTo: (n, of) => `${n} av ${of}`,
+  surprise: "En overraskelse",
+  allItems: "Ravnen din har alt.",
+  newItem: (item) => `Ravnen din fikk ${item}!`,
   week: (n, first) => `${n} oppslag denne uken, ${first} løst med det første hintet.`,
   noWeek: "Ingen oppslag denne uken ennå.",
   learnedThisWeek: (n) => `${n} ord lært denne uken.`,
-  youKnow: (n) => `Du kan ${n} ord`,
+  searchLabel: (language) => `Et ord på ${language}`,
+  searchNone: (text, language) => `Fant ikke noe ord på ${language} for «${text}».`,
+  searchParts: (text) => `«${text}» er satt sammen av disse ordene:`,
+  readToday: (n, goal) => (n < goal ? `${n} av ${goal} ord lest i dag` : `${n} ord lest i dag. Lesemålet er nådd!`),
+  streak: (days, done) =>
+    days ? `${n1(days, "dag", "dager")} på rad.${done ? "" : " Les i dag for å holde den gående."}` : "Nå lesemålet i dag for å starte en rekke.",
+  readOn: (day, _, shown, reached) => `${day}: ${shown} ord lest${reached ? ", lesemålet nådd" : ""}`,
+  readLately: (_, shown, days) => `${shown} ord lest de siste ${days} dagene`,
+  words: () => "ord",
+  allLanguages: "Alle",
   noWords: "Ingen ord ennå. Marker et på en side du leser.",
-  lastWord: "Siste ord:",
-  lookedUp: (k, l, f) => `Slått opp: ${k} kan du, ${l} lærer du, ${f} nye`,
   noLanguages: "Ingen språk ennå. Velg dem i innstillingene.",
   noSticky: "Ord du slår opp tre ganger eller mer, vises her.",
   makeCards: "Lag ordkort",
   noCards: "Disse ordene har ingen lagrede hint ennå. Slå opp et av dem på nytt på en nettside.",
+  source: { list: "Fra ordlisten som følger med WordRaven. Gratis.", new: "Skrevet av Claude nå, med API-nøkkelen din.", saved: "Skrevet av Claude tidligere og lagret. Gratis.", story: "Skrevet til denne historien. Gratis." },
+  story: {
+    title: "Historier",
+    intro: "Korte historier på ditt nivå. Hintene ble skrevet sammen med dem, så det er gratis å trykke på et ord, og du trenger ingen API-nøkkel.",
+    categories: { history: "Historie", cities: "Byer", "famous-people": "Kjente personer", plans: "Planer", dialogue: "Samtale", "mini-story": "Minihistorie" },
+    grammar: "Grammatikk",
+    groups: { present: "Nåtid", past: "Fortid", future: "Framtid og kondisjonalis", words: "Ord og uttrykk" },
+    minutes: (n) => `${n} min`,
+    focus: "Grammatikk",
+    example: "Eksempel",
+    highlight: "Marker disse formene",
+    level: "Nivå",
+    showAll: (n) => `Vis alle ${n} historiene`,
+    category: "Kategori",
+    any: "Alle",
+    none: "Ingen historier med disse valgene.",
+    photo: "Foto:",
+    firstWords: "De første ordene",
+    sceneHint: "Trykk på en ting for å se og høre navnet.",
+    finish: "Jeg er ferdig med denne historien",
+    finished: "Ferdig",
+    undo: "Angre",
+    sameStory: (level) => `Les den samme historien på ${level}`,
+    newStory: (level) => `Les en ny historie på ${level}`,
+    all: "Alle historier",
+    progress: (level, done, all) => `${level}: ${done} av ${all}`,
+  },
+  tableSource: "Bøyningen følger med WordRaven. Gratis.",
+  askClaude: "Ikke riktig ord? Spør Claude",
   noHints: "Ingen lagrede hint for dette ordet. Slå det opp på nytt på en nettside for å lagre dem.",
   showTranslation: "Vis oversettelse",
   showSynonyms: "Vis synonymer",
+  showExplanation: "Vis forklaringen",
   times: (n) => n1(n, "gang", "ganger"),
   saved: "Lagret.",
   levels: { A1: "nybegynner", A2: "grunnleggende", B1: "mellomnivå", B2: "høyere mellomnivå", C1: "avansert", C2: "nesten som morsmål" },
   levelIn: (l) => `Nivået ditt i ${l}`,
+  hintTable: {
+    hint: (n) => `Hint ${n}`,
+    of: (n, l) => `Hint ${n}, ${l}`,
+    off: "Av",
+    reset: (level) => `Bruk standard for ${level}`,
+    easy: "Enkel forklaring",
+    explanation: "Forklaring",
+    synonyms: "Synonymer",
+    translation: "Oversettelse",
+  },
+  glossHint: "Forklaring på norsk",
+  summaryMenu: { label: "Sammendrag", of: (l) => `Sammendrag, ${l}`, main: "På norsk", easy: "Enkelt språk", normal: "Vanlig språk" },
   isMain: "hovedspråket ditt",
   spent: (a, b) => `${a} av ${b} brukt`,
   noSites: "Ingen nettsteder ennå.",
@@ -348,7 +591,12 @@ const nb: AppText = {
   askAbout: (w) => `Få hint om «${w}»`,
   unknownLanguage: "et ukjent språk",
   looksLike: (l) => `Teksten ser ut til å være på ${l}. WordRaven er satt opp for:`,
+  listen: "Hør",
+  sentence: "Setning",
+  stopListening: "Stopp",
+  noVoice: (l) => `Denne enheten har ingen stemme for ${l || "dette språket"}. Du kan legge til en i innstillingene, under tekst til tale.`,
   reloadAndRetry: "Kunne ikke lagre dette. Last siden på nytt (F5) og prøv igjen.",
+  noPeek: "Kunne ikke lese artikkelen herfra. Du kan fortsatt åpne den.",
   nearLimit: "Du har brukt over 80 % av forbruksgrensen.",
   limitReached: (a, b) => `Forbruksgrensen er nådd (${a} av ${b}). Øk den på hjemmesiden for å fortsette.`,
   accountLimit: "Anthropic-kontoen din er tom for penger eller har nådd forbruksgrensen.",
@@ -371,7 +619,6 @@ const nb: AppText = {
     more: "Flere",
     less: "Færre",
     removePaper: (name) => `Fjerne ${name} fra listen?`,
-    words: (n) => `${n} ord`,
     flashcards: "Ordkort",
     pageFailed: "Siden ble ikke åpnet",
     siteError: (code) => `Nettstedet svarte med feil ${code}`,
@@ -384,6 +631,12 @@ const nb: AppText = {
     "Claude declined to give hints for this text.": "Claude ville ikke gi hint for denne teksten.",
     "The reply was cut off. Try again.": "Svaret ble avbrutt. Prøv igjen.",
     "The conjugation was cut off. Try again.": "Bøyningen ble avbrutt. Prøv igjen.",
+    "Claude declined to summarise this text.": "Claude ville ikke lage et sammendrag av denne teksten.",
+    "The reply had no summary. Try again.": "Svaret hadde ikke noe sammendrag. Prøv igjen.",
+    "Claude declined to judge this text.": "Claude ville ikke vurdere denne teksten.",
+    "The reply had no level. Try again.": "Svaret hadde ikke noe nivå. Prøv igjen.",
+    "Claude declined to explain this word.": "Claude ville ikke forklare dette ordet.",
+    "The reply had no explanation.": "Svaret hadde ingen forklaring.",
     "This does not look like a verb.": "Dette ser ikke ut som et verb.",
     "WordRaven is turned off for this site. Turn it on with the toolbar button.": "WordRaven er slått av for dette nettstedet. Slå det på med knappen i verktøylinjen.",
     "The extension was updated. Reload this page (F5) and try again.": "Utvidelsen er oppdatert. Last siden på nytt (F5) og prøv igjen.",
@@ -396,10 +649,23 @@ const es: AppText = {
   page: {
     tabHome: "Inicio",
     settings: "Ajustes",
-    changeProfile: "Cambiar nombre",
+    rewards: "Recompensas de tu cuervo",
+    searchTitle: "Buscar una palabra",
+    searchButton: "Buscar",
+    wordsRead: "Palabras leídas",
+    today: "Hoy",
+    lastWeek: "7 días",
+    inTotal: "En total",
+    wordsPerDay: "Palabras leídas por día",
+    goalDone: "Meta de lectura cumplida",
+    changeGoal: "Cambiar la meta de lectura",
+    goalWords: "Palabras que leer al día",
+    goalNote: "Es cuánto lees, no cuántas palabras has aprendido. Cuenta todas las palabras de los párrafos que marcas con ✓ y las que marcas como conocidas una a una.",
     name: "Nombre",
     save: "Guardar",
-    yourLanguages: "Tus idiomas",
+    yourLanguages: "Tus cuervos",
+    aboutVocabulary: "Sobre el vocabulario",
+    vocabularyNote: "El vocabulario son las palabras que WordRaven ha visto que conoces: las que necesitaron una pista y después supiste sin ayuda, las que marcaste como conocidas y las que leíste en dos artículos, en párrafos marcados. Una palabra para la que vuelves a necesitar una pista sale hasta que la sepas otra vez. Todas las formas de una palabra cuentan como una. Seguramente conoces más.",
     keepLookingUp: "Palabras que consultas a menudo",
     account: "Cuenta y sincronización",
     accountOff: "La sincronización no está configurada en esta versión de WordRaven.",
@@ -424,7 +690,8 @@ const es: AppText = {
     languages: "Idiomas y clave de API",
     mainLanguage: "Tu idioma principal",
     mainLanguageNote: "Las traducciones, la página de inicio y los ajustes están en este idioma. Las palabras ya consultadas conservan la traducción que tienen.",
-    learning: "Idiomas que estás aprendiendo y tu nivel en cada uno",
+    learning: "Idiomas que estás aprendiendo: tu nivel y las pistas de cada uno",
+    hintsNote: "Las pistas aparecen en este orden cuando consultas una palabra. El resumen es el de un párrafo: en tu idioma principal o en el que estás aprendiendo. Todo depende de tu nivel hasta que lo cambies.",
     apiKey: "Clave de API de Anthropic",
     model: "Modelo",
     limit: "Límite de gasto (USD)",
@@ -432,31 +699,94 @@ const es: AppText = {
     homePage: "Página de inicio",
     highlight: "Resaltar mis palabras en las páginas",
     newWords: "Línea de puntos bajo las palabras nuevas",
+    searchReading: "Buscar mientras leo",
   },
   hi: (name) => (name ? `Hola, ${name}` : "Hola"),
-  items: ["un libro", "unas gafas", "una pajarita", "una toga", "un birrete"],
+  items: ["un libro", "unas gafas", "una taza de café", "una pajarita", "unos patines", "una toga", "un globo terráqueo", "un birrete", "una pluma para escribir", "una pila de libros", "un perro", "un trono", "un cetro", "una capa real", "una corona"],
   avatarLabel: (items) => `Tu avatar: un cuervo${items ? ` con ${items}` : ""}`,
-  learnedHere: (n) => `${n1(n, "palabra aprendida", "palabras aprendidas")} con WordRaven.`,
-  nextItem: (words, item) => `Con ${words}, tu cuervo recibe ${item}.`,
-  allItems: (items) => `Tu cuervo lo tiene todo: ${items}.`,
+  vocabularyIs: "Vocabulario:",
+  toItem: (left, item) => `${left} para ${item}`,
+  orders: {
+    title: "Órdenes de verbos",
+    note: "Practica un tiempo en el juego de conjugación hasta llenarlo (10). Con cinco verbos así recibes la orden de ese tiempo en tercer grado, con 15 en segundo grado y con 40 en primer grado, si están los diez irregulares más comunes.",
+    verbs: (n, of) => (of === null ? n1(n, "verbo", "verbos") : `${n} de ${of} verbos`),
+    missing: (verbs) => `Todavía faltan: ${verbs}`,
+    grand: (done, of) => `${done} de ${of} órdenes en primer grado`,
+    shown: "✓ Título del cuervo",
+    choose: "Usar como título",
+    medals: (n) => n1(n, "orden de verbos", "órdenes de verbos"),
+  },
+  wayTo: (n, of) => `${n} de ${of}`,
+  surprise: "Una sorpresa",
+  allItems: "Tu cuervo lo tiene todo.",
+  newItem: (item) => `¡Tu cuervo tiene ${item}!`,
   week: (n, first) => `${n1(n, "consulta", "consultas")} esta semana, ${first} ${first === 1 ? "resuelta" : "resueltas"} con la primera pista.`,
   noWeek: "Todavía no hay consultas esta semana.",
   learnedThisWeek: (n) => `${n1(n, "palabra aprendida", "palabras aprendidas")} esta semana.`,
-  youKnow: (n) => `Conoces ${n1(n, "palabra", "palabras")}`,
+  searchLabel: (language) => `Una palabra en ${language}`,
+  searchNone: (text, language) => `No hay ninguna palabra en ${language} para «${text}».`,
+  searchParts: (text) => `«${text}» está formada por estas palabras:`,
+  readToday: (n, goal) => (n < goal ? `${n} de ${goal} palabras leídas hoy` : `${n} palabras leídas hoy. ¡Meta de lectura cumplida!`),
+  streak: (days, done) =>
+    days ? `${n1(days, "día seguido", "días seguidos")}.${done ? "" : " Lee hoy para mantener la racha."}` : "Cumple hoy la meta de lectura para empezar una racha.",
+  readOn: (day, n, shown, reached) => `${day}: ${shown} ${n === 1 ? "palabra leída" : "palabras leídas"}${reached ? ", meta de lectura cumplida" : ""}`,
+  readLately: (n, shown, days) => `${shown} ${n === 1 ? "palabra leída" : "palabras leídas"} en los últimos ${days} días`,
+  words: (n) => (n === 1 ? "palabra" : "palabras"),
+  allLanguages: "Todos",
   noWords: "Todavía no hay palabras. Selecciona una en una página que estés leyendo.",
-  lastWord: "Última palabra:",
-  lookedUp: (k, l, f) => `Consultadas: ${n1(k, "conocida", "conocidas")}, ${l} en aprendizaje, ${n1(f, "nueva", "nuevas")}`,
   noLanguages: "Todavía no hay idiomas. Elígelos en Ajustes.",
   noSticky: "Aquí aparecen las palabras que consultas tres veces o más.",
   makeCards: "Crear tarjetas",
   noCards: "Estas palabras todavía no tienen pistas guardadas. Vuelve a consultar alguna en una página.",
+  source: { list: "De la lista de palabras incluida en WordRaven. Gratis.", new: "Escrito por Claude ahora, con tu clave de API.", saved: "Escrito por Claude antes y guardado. Gratis.", story: "Escrito para esta historia. Gratis." },
+  story: {
+    title: "Historias",
+    intro: "Historias cortas de tu nivel. Las pistas se escribieron con ellas: tocar una palabra es gratis y no hace falta ninguna clave de API.",
+    categories: { history: "Historia", cities: "Ciudades", "famous-people": "Personas famosas", plans: "Planes", dialogue: "Diálogo", "mini-story": "Minihistoria" },
+    grammar: "Gramática",
+    groups: { present: "Presente", past: "Pasado", future: "Futuro y condicional", words: "Palabras y frases" },
+    minutes: (n) => `${n} min`,
+    focus: "Gramática",
+    example: "Ejemplo",
+    highlight: "Resaltar estas formas",
+    level: "Nivel",
+    showAll: (n) => `Ver las ${n} historias`,
+    category: "Categoría",
+    any: "Todas",
+    none: "No hay historias con estas opciones.",
+    photo: "Foto:",
+    firstWords: "Primeras palabras",
+    sceneHint: "Toca una cosa para ver y oír su nombre.",
+    finish: "He terminado esta historia",
+    finished: "Terminada",
+    undo: "Deshacer",
+    sameStory: (level) => `Leer la misma historia en ${level}`,
+    newStory: (level) => `Leer otra historia en ${level}`,
+    all: "Todas las historias",
+    progress: (level, done, all) => `${level}: ${done} de ${all}`,
+  },
+  tableSource: "Conjugación incluida en WordRaven. Gratis.",
+  askClaude: "¿No es esta palabra? Pregunta a Claude",
   noHints: "No hay pistas guardadas para esta palabra. Vuelve a consultarla en una página para guardarlas.",
   showTranslation: "Ver traducción",
   showSynonyms: "Ver sinónimos",
+  showExplanation: "Ver la explicación",
   times: (n) => n1(n, "vez", "veces"),
   saved: "Guardado.",
   levels: { A1: "principiante", A2: "elemental", B1: "intermedio", B2: "intermedio alto", C1: "avanzado", C2: "casi nativo" },
   levelIn: (l) => `Tu nivel de ${l}`,
+  hintTable: {
+    hint: (n) => `Pista ${n}`,
+    of: (n, l) => `Pista ${n}, ${l}`,
+    off: "Ninguna",
+    reset: (level) => `Usar lo habitual en ${level}`,
+    easy: "Explicación fácil",
+    explanation: "Explicación",
+    synonyms: "Sinónimos",
+    translation: "Traducción",
+  },
+  glossHint: "Explicación en español",
+  summaryMenu: { label: "Resumen", of: (l) => `Resumen, ${l}`, main: "En español", easy: "Lenguaje sencillo", normal: "Lenguaje normal" },
   isMain: "tu idioma principal",
   spent: (a, b) => `${a} de ${b} gastados`,
   noSites: "Todavía no hay sitios.",
@@ -492,7 +822,12 @@ const es: AppText = {
   askAbout: (w) => `Pedir pistas sobre «${w}»`,
   unknownLanguage: "un idioma desconocido",
   looksLike: (l) => `Este texto parece estar en ${l}. WordRaven está configurado para:`,
+  listen: "Escuchar",
+  sentence: "Frase",
+  stopListening: "Parar",
+  noVoice: (l) => `Este dispositivo no tiene voz para ${l ? `el ${l}` : "este idioma"}. Puedes añadir una en los ajustes, en texto a voz.`,
   reloadAndRetry: "No se ha podido guardar. Recarga la página (F5) e inténtalo de nuevo.",
+  noPeek: "No se ha podido leer el artículo desde aquí. Puedes abrirlo igualmente.",
   nearLimit: "Has gastado más del 80 % de tu límite.",
   limitReached: (a, b) => `Has llegado al límite de gasto (${a} de ${b}). Auméntalo en la página de inicio para continuar.`,
   accountLimit: "Tu cuenta de Anthropic no tiene saldo o ha llegado a su límite de gasto.",
@@ -515,7 +850,6 @@ const es: AppText = {
     more: "Más",
     less: "Menos",
     removePaper: (name) => `¿Quitar ${name} de la lista?`,
-    words: (n) => `${n} ${n === 1 ? "palabra" : "palabras"}`,
     flashcards: "Tarjetas",
     pageFailed: "No se ha podido abrir la página",
     siteError: (code) => `El sitio ha respondido con el error ${code}`,
@@ -528,6 +862,12 @@ const es: AppText = {
     "Claude declined to give hints for this text.": "Claude no ha querido dar pistas para este texto.",
     "The reply was cut off. Try again.": "La respuesta se ha cortado. Inténtalo de nuevo.",
     "The conjugation was cut off. Try again.": "La conjugación se ha cortado. Inténtalo de nuevo.",
+    "Claude declined to summarise this text.": "Claude no ha querido resumir este texto.",
+    "The reply had no summary. Try again.": "La respuesta no tenía resumen. Inténtalo de nuevo.",
+    "Claude declined to judge this text.": "Claude no ha querido valorar este texto.",
+    "The reply had no level. Try again.": "La respuesta no tenía nivel. Inténtalo de nuevo.",
+    "Claude declined to explain this word.": "Claude no ha querido explicar esta palabra.",
+    "The reply had no explanation.": "La respuesta no tenía explicación.",
     "This does not look like a verb.": "Esto no parece un verbo.",
     "WordRaven is turned off for this site. Turn it on with the toolbar button.": "WordRaven está desactivado en este sitio. Actívalo con el botón de la barra de herramientas.",
     "The extension was updated. Reload this page (F5) and try again.": "La extensión se ha actualizado. Recarga la página (F5) e inténtalo de nuevo.",
@@ -540,10 +880,23 @@ const fr: AppText = {
   page: {
     tabHome: "Accueil",
     settings: "Paramètres",
-    changeProfile: "Changer de nom",
+    rewards: "Récompenses de votre corbeau",
+    searchTitle: "Chercher un mot",
+    searchButton: "Chercher",
+    wordsRead: "Mots lus",
+    today: "Aujourd'hui",
+    lastWeek: "7 jours",
+    inTotal: "Au total",
+    wordsPerDay: "Mots lus par jour",
+    goalDone: "Objectif de lecture atteint",
+    changeGoal: "Changer l'objectif de lecture",
+    goalWords: "Mots à lire par jour",
+    goalNote: "C'est ce que vous lisez, pas le nombre de mots appris. Compte tous les mots des paragraphes que vous cochez avec ✓ et ceux que vous marquez comme connus un par un.",
     name: "Nom",
     save: "Enregistrer",
-    yourLanguages: "Vos langues",
+    yourLanguages: "Vos corbeaux",
+    aboutVocabulary: "À propos du vocabulaire",
+    vocabularyNote: "Le vocabulaire compte les mots que WordRaven vous a vu connaître : ceux qui ont demandé un indice et que vous avez sus ensuite sans aide, ceux que vous avez marqués comme connus et ceux que vous avez lus dans deux articles, dans des paragraphes cochés. Un mot qui demande de nouveau un indice sort jusqu'à ce que vous le sachiez encore. Toutes les formes d'un mot comptent pour un. Vous en connaissez sans doute davantage.",
     keepLookingUp: "Mots que vous recherchez souvent",
     account: "Compte et synchronisation",
     accountOff: "La synchronisation n'est pas configurée dans cette version de WordRaven.",
@@ -568,7 +921,8 @@ const fr: AppText = {
     languages: "Langues et clé API",
     mainLanguage: "Votre langue principale",
     mainLanguageNote: "Les traductions, la page d'accueil et les paramètres sont dans cette langue. Les mots déjà recherchés gardent la traduction qu'ils ont.",
-    learning: "Langues que vous apprenez, et votre niveau dans chacune",
+    learning: "Langues que vous apprenez : votre niveau et les indices de chacune",
+    hintsNote: "Les indices viennent dans cet ordre quand vous cherchez un mot. Le résumé est celui d'un paragraphe : dans votre langue principale, ou dans celle que vous apprenez. Tout suit votre niveau jusqu'à ce que vous le changiez.",
     apiKey: "Clé API Anthropic",
     model: "Modèle",
     limit: "Limite de dépenses (USD)",
@@ -576,31 +930,94 @@ const fr: AppText = {
     homePage: "Page d'accueil",
     highlight: "Surligner mes mots dans les pages",
     newWords: "Pointillés sous les mots nouveaux",
+    searchReading: "Rechercher pendant la lecture",
   },
   hi: (name) => (name ? `Bonjour, ${name}` : "Bonjour"),
-  items: ["un livre", "des lunettes", "un nœud papillon", "une toge", "une toque de diplômé"],
+  items: ["un livre", "des lunettes", "une tasse de café", "un nœud papillon", "des rollers", "une toge", "un globe terrestre", "une toque de diplômé", "une plume pour écrire", "une pile de livres", "un chien", "un trône", "un sceptre", "une cape royale", "une couronne"],
   avatarLabel: (items) => `Votre avatar : un corbeau${items ? ` avec ${items}` : ""}`,
-  learnedHere: (n) => `${n1(n, "mot appris", "mots appris")} avec WordRaven.`,
-  nextItem: (words, item) => `À ${words}, votre corbeau reçoit ${item}.`,
-  allItems: (items) => `Votre corbeau a tout : ${items}.`,
+  vocabularyIs: "Vocabulaire :",
+  toItem: (left, item) => `encore ${left} pour ${item}`,
+  orders: {
+    title: "Ordres des verbes",
+    note: "Exercez un temps dans le quiz de conjugaison jusqu'à le remplir (10). Cinq verbes donnent l'ordre de ce temps au troisième degré, 15 au deuxième et 40 au premier, si les dix verbes irréguliers les plus courants en font partie.",
+    verbs: (n, of) => (of === null ? n1(n, "verbe", "verbes") : `${n} verbes sur ${of}`),
+    missing: (verbs) => `Il manque encore : ${verbs}`,
+    grand: (done, of) => `${done} ordres sur ${of} au premier degré`,
+    shown: "✓ Titre du corbeau",
+    choose: "Prendre comme titre",
+    medals: (n) => n1(n, "ordre de verbes", "ordres de verbes"),
+  },
+  wayTo: (n, of) => `${n} sur ${of}`,
+  surprise: "Une surprise",
+  allItems: "Votre corbeau a tout.",
+  newItem: (item) => `Votre corbeau a reçu ${item} !`,
   week: (n, first) => `${n1(n, "recherche", "recherches")} cette semaine, dont ${first} ${first > 1 ? "résolues" : "résolue"} avec le premier indice.`,
   noWeek: "Aucune recherche cette semaine pour l'instant.",
   learnedThisWeek: (n) => `${n1(n, "mot appris", "mots appris")} cette semaine.`,
-  youKnow: (n) => `Vous connaissez ${n1(n, "mot", "mots")}`,
+  searchLabel: (language) => `Un mot en ${language}`,
+  searchNone: (text, language) => `Aucun mot en ${language} trouvé pour « ${text} ».`,
+  searchParts: (text) => `« ${text} » est composé de ces mots :`,
+  readToday: (n, goal) => (n < goal ? `${n} mots lus sur ${goal} aujourd'hui` : `${n} mots lus aujourd'hui. Objectif de lecture atteint !`),
+  streak: (days, done) =>
+    days ? `${n1(days, "jour", "jours")} de suite.${done ? "" : " Lisez aujourd'hui pour continuer."}` : "Atteignez l'objectif de lecture aujourd'hui pour commencer une série.",
+  readOn: (day, n, shown, reached) => `${day} : ${shown} ${n < 2 ? "mot lu" : "mots lus"}${reached ? ", objectif de lecture atteint" : ""}`,
+  readLately: (n, shown, days) => `${shown} ${n < 2 ? "mot lu" : "mots lus"} ces ${days} derniers jours`,
+  words: (n) => (n < 2 ? "mot" : "mots"),
+  allLanguages: "Toutes",
   noWords: "Aucun mot pour l'instant. Sélectionnez-en un dans une page que vous lisez.",
-  lastWord: "Dernier mot :",
-  lookedUp: (k, l, f) => `Recherchés : ${n1(k, "connu", "connus")}, ${l} en cours, ${n1(f, "nouveau", "nouveaux")}`,
   noLanguages: "Aucune langue pour l'instant. Choisissez-les dans les paramètres.",
   noSticky: "Les mots recherchés trois fois ou plus apparaissent ici.",
   makeCards: "Créer des cartes",
   noCards: "Ces mots n'ont pas encore d'indices enregistrés. Recherchez-en un de nouveau sur une page.",
+  source: { list: "De la liste de mots intégrée à WordRaven. Gratuit.", new: "Écrit par Claude à l'instant, avec votre clé API.", saved: "Écrit par Claude auparavant et enregistré. Gratuit.", story: "Écrit pour cette histoire. Gratuit." },
+  story: {
+    title: "Histoires",
+    intro: "De courtes histoires à votre niveau. Les indices ont été écrits avec elles : toucher un mot est gratuit et ne demande aucune clé API.",
+    categories: { history: "Histoire", cities: "Villes", "famous-people": "Personnes célèbres", plans: "Projets", dialogue: "Dialogue", "mini-story": "Mini-histoire" },
+    grammar: "Grammaire",
+    groups: { present: "Présent", past: "Passé", future: "Futur et conditionnel", words: "Mots et expressions" },
+    minutes: (n) => `${n} min`,
+    focus: "Grammaire",
+    example: "Exemple",
+    highlight: "Surligner ces formes",
+    level: "Niveau",
+    showAll: (n) => `Voir les ${n} histoires`,
+    category: "Catégorie",
+    any: "Toutes",
+    none: "Aucune histoire avec ces choix.",
+    photo: "Photo :",
+    firstWords: "Premiers mots",
+    sceneHint: "Touchez une chose pour voir et entendre son nom.",
+    finish: "J'ai terminé cette histoire",
+    finished: "Terminée",
+    undo: "Annuler",
+    sameStory: (level) => `Lire la même histoire en ${level}`,
+    newStory: (level) => `Lire une autre histoire en ${level}`,
+    all: "Toutes les histoires",
+    progress: (level, done, all) => `${level} : ${done} sur ${all}`,
+  },
+  tableSource: "Conjugaison intégrée à WordRaven. Gratuit.",
+  askClaude: "Ce n'est pas le bon mot ? Demandez à Claude",
   noHints: "Aucun indice enregistré pour ce mot. Recherchez-le de nouveau sur une page pour les enregistrer.",
   showTranslation: "Voir la traduction",
   showSynonyms: "Voir les synonymes",
+  showExplanation: "Voir l'explication",
   times: (n) => `${n} fois`,
   saved: "Enregistré.",
   levels: { A1: "débutant", A2: "élémentaire", B1: "intermédiaire", B2: "intermédiaire avancé", C1: "avancé", C2: "quasi natif" },
   levelIn: (l) => `Votre niveau en ${l}`,
+  hintTable: {
+    hint: (n) => `Indice ${n}`,
+    of: (n, l) => `Indice ${n}, ${l}`,
+    off: "Aucun",
+    reset: (level) => `Revenir aux réglages du niveau ${level}`,
+    easy: "Explication facile",
+    explanation: "Explication",
+    synonyms: "Synonymes",
+    translation: "Traduction",
+  },
+  glossHint: "Explication en français",
+  summaryMenu: { label: "Résumé", of: (l) => `Résumé, ${l}`, main: "En français", easy: "Langage simple", normal: "Langage normal" },
   isMain: "votre langue principale",
   spent: (a, b) => `${a} dépensés sur ${b}`,
   noSites: "Aucun site pour l'instant.",
@@ -636,7 +1053,12 @@ const fr: AppText = {
   askAbout: (w) => `Obtenir des indices pour « ${w} »`,
   unknownLanguage: "une langue inconnue",
   looksLike: (l) => `Langue détectée dans ce texte : ${l}. WordRaven est configuré pour :`,
+  listen: "Écouter",
+  sentence: "Phrase",
+  stopListening: "Arrêter",
+  noVoice: (l) => `Cet appareil n'a pas de voix pour ${l ? `la langue « ${l} »` : "cette langue"}. Vous pouvez en ajouter une dans les réglages, à la synthèse vocale.`,
   reloadAndRetry: "Impossible d'enregistrer. Rechargez la page (F5) et réessayez.",
+  noPeek: "Impossible de lire l'article d'ici. Vous pouvez quand même l'ouvrir.",
   nearLimit: "Vous avez dépensé plus de 80 % de votre limite.",
   limitReached: (a, b) => `Limite de dépenses atteinte (${a} sur ${b}). Augmentez-la sur la page d'accueil pour continuer.`,
   accountLimit: "Votre compte Anthropic n'a plus de crédits ou a atteint sa limite de dépenses.",
@@ -659,7 +1081,6 @@ const fr: AppText = {
     more: "Plus",
     less: "Moins",
     removePaper: (name) => `Retirer ${name} de la liste ?`,
-    words: (n) => `${n} ${n < 2 ? "mot" : "mots"}`,
     flashcards: "Cartes",
     pageFailed: "La page ne s'est pas ouverte",
     siteError: (code) => `Le site a répondu avec l'erreur ${code}`,
@@ -672,6 +1093,12 @@ const fr: AppText = {
     "Claude declined to give hints for this text.": "Claude a refusé de donner des indices pour ce texte.",
     "The reply was cut off. Try again.": "La réponse a été coupée. Réessayez.",
     "The conjugation was cut off. Try again.": "La conjugaison a été coupée. Réessayez.",
+    "Claude declined to summarise this text.": "Claude a refusé de résumer ce texte.",
+    "The reply had no summary. Try again.": "La réponse ne contenait pas de résumé. Réessayez.",
+    "Claude declined to judge this text.": "Claude a refusé d'évaluer ce texte.",
+    "The reply had no level. Try again.": "La réponse ne contenait pas de niveau. Réessayez.",
+    "Claude declined to explain this word.": "Claude a refusé d'expliquer ce mot.",
+    "The reply had no explanation.": "La réponse ne contenait pas d'explication.",
     "This does not look like a verb.": "Cela ne ressemble pas à un verbe.",
     "WordRaven is turned off for this site. Turn it on with the toolbar button.": "WordRaven est désactivé sur ce site. Activez-le avec le bouton de la barre d'outils.",
     "The extension was updated. Reload this page (F5) and try again.": "L'extension a été mise à jour. Rechargez la page (F5) et réessayez.",

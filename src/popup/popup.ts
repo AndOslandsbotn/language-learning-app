@@ -69,9 +69,11 @@ $("home").addEventListener("click", () => {
 // Open pages listen for these settings and change at once.
 const highlight = $<HTMLInputElement>("highlight");
 const newWords = $<HTMLInputElement>("new-words");
+const pageSearch = $<HTMLInputElement>("page-search");
 void getSettings().then((s) => {
   highlight.checked = s.highlight;
   newWords.checked = s.newWords;
+  pageSearch.checked = s.pageSearch;
   t = APP_TEXT[s.native];
   document.documentElement.lang = s.native;
   fillPage(document, t);
@@ -79,3 +81,4 @@ void getSettings().then((s) => {
 });
 highlight.addEventListener("change", () => void saveSettings({ highlight: highlight.checked }));
 newWords.addEventListener("change", () => void saveSettings({ newWords: newWords.checked }));
+pageSearch.addEventListener("change", () => void saveSettings({ pageSearch: pageSearch.checked }));

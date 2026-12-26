@@ -1,0 +1,53 @@
+{
+  "storyId": "big-trip",
+  "level": "A2",
+  "title": "Una llamada desde Granada",
+  "grammarFocus": {
+    "id": "preterito-perfecto",
+    "name": "Pretérito perfecto",
+    "purpose": "What has happened today, this week or up to now",
+    "example": "Hemos llegado a Granada."
+  },
+  "alsoAppears": ["presente"],
+  "targetWords": ["viaje", "camping", "bocadillo", "agujero", "perder", "zapatilla", "guitarra", "canción"],
+  "paragraphs": [
+    "Lucía y Hugo son hermanos y viajan en tren por España con muy poco dinero. Hoy están en Granada, y Lucía llama a su madre.",
+    "—¡Hola, mamá! Hemos llegado a Granada.",
+    "—¡Por fin! ¿Qué tal el viaje? ¿Habéis comido bien?",
+    "—Bueno... Esta semana hemos comido catorce bocadillos.",
+    "—¡Ay, hija! ¿Y dónde habéis dormido?",
+    "—En campings muy baratos. Esta noche ha llovido, ¡y la tienda de campaña tiene un agujero!",
+    "—¡Pobres! ¿Habéis perdido algo?",
+    "—Yo no he perdido nada, pero Hugo ha perdido una zapatilla en la playa.",
+    "—¡Este chico! ¿Y qué ha sido lo mejor del viaje?",
+    "Lucía mira a su hermano. Hugo está tocando la guitarra delante de la tienda.",
+    "—La guitarra, mamá. Hugo ha aprendido una canción en el tren.",
+    "—¿Solo una?",
+    "—Sí, solo una. ¡La he escuchado cien veces! Pero hoy Hugo ha tocado en la plaza, y la gente nos ha dado veinte euros.",
+    "—¡Veinte euros! ¿Y qué habéis hecho con el dinero?",
+    "—Hemos ido a un restaurante. Hugo ha pedido una sopa caliente y casi ha llorado de alegría.",
+    "—¿Y tú?",
+    "—Yo también, mamá. Yo también."
+  ],
+  "focusSpans": [
+    { "paragraph": 1, "start": 14, "end": 27, "text": "Hemos llegado" },
+    { "paragraph": 2, "start": 31, "end": 44, "text": "Habéis comido" },
+    { "paragraph": 3, "start": 22, "end": 34, "text": "hemos comido" },
+    { "paragraph": 4, "start": 21, "end": 35, "text": "habéis dormido" },
+    { "paragraph": 5, "start": 37, "end": 47, "text": "ha llovido" },
+    { "paragraph": 6, "start": 11, "end": 25, "text": "Habéis perdido" },
+    { "paragraph": 7, "start": 7, "end": 17, "text": "he perdido" },
+    { "paragraph": 7, "start": 34, "end": 44, "text": "ha perdido" },
+    { "paragraph": 8, "start": 21, "end": 28, "text": "ha sido" },
+    { "paragraph": 10, "start": 25, "end": 37, "text": "ha aprendido" },
+    { "paragraph": 12, "start": 19, "end": 31, "text": "he escuchado" },
+    { "paragraph": 12, "start": 58, "end": 67, "text": "ha tocado" },
+    { "paragraph": 12, "start": 96, "end": 103, "text": "ha dado" },
+    { "paragraph": 13, "start": 23, "end": 35, "text": "habéis hecho" },
+    { "paragraph": 14, "start": 1, "end": 10, "text": "Hemos ido" },
+    { "paragraph": 14, "start": 34, "end": 43, "text": "ha pedido" },
+    { "paragraph": 14, "start": 69, "end": 79, "text": "ha llorado" }
+  ],
+  "sources": [],
+  "status": "approved"
+}

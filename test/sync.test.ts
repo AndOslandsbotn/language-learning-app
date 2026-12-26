@@ -22,7 +22,11 @@ const base = (): LocalData => ({
   lookups: [lookup("a", "2026-12-21T10:00:00.000Z")],
   flags: [flag],
   known: [{ id: "k1", at: "2026-12-21T10:00:00.000Z", language: "es", forms: ["casa", "sol"] }],
+  reads: { "d1-es-2026-12-23-0": { id: "d1-es-2026-12-23-0", language: "es", day: "2026-12-23", words: "casa|sol:2" } },
+  articles: { a1: { id: "a1", at: "2026-12-23T10:00:00.000Z", language: "es", paragraphs: ["0000000a"] } },
   verbTables: { "es:vencer": { infinitive: "vencer" } as never },
+  drills: { "es:tener": { parts: { ind_present: { days: ["2026-12-23"] } } } },
+  levels: { ab12: { level: "B1", why: "Vanlige ord", lang: "nb" } },
   spend: { s1: { usd: 0.01, at: "2026-12-21T10:00:00.000Z" } },
   settings: {
     apiKey: "sk-ant-secret",
@@ -31,8 +35,9 @@ const base = (): LocalData => ({
     native: "nb",
     limitUsd: 10,
     profile: { name: "Ana" },
+    goal: 80,
     highlight: true,
-    newWords: true,
+    newWords: true, pageSearch: true,
   },
 });
 
@@ -43,14 +48,14 @@ test("splitKey keeps colons in the id", () => {
 });
 
 test("allKeys lists every record and the settings", () => {
-  assert.deepEqual(allKeys(base()), ["lookup:a", "flag:f1", "known:k1", "verb:es:vencer", "spend:s1", "settings:settings"]);
+  assert.deepEqual(allKeys(base()), ["lookup:a", "flag:f1", "known:k1", "read:d1-es-2026-12-23-0", "article:a1", "verb:es:vencer", "drill:es:tener", "level:ab12", "spend:s1", "settings:settings"]);
 });
 
 test("the API key never leaves the device", () => {
   const row = rowFor(base(), "settings:settings")!;
   assert.equal(JSON.stringify(row).includes("sk-ant"), false);
   assert.deepEqual(row.data, { model: "claude-haiku-5-5", languages: { es: { level: "B1" } }, native: "nb",
-    limitUsd: 10, profile: { name: "Ana" } });
+    limitUsd: 10, profile: { name: "Ana" }, goal: 80 });
 });
 
 test("a deleted flag is sent as deleted; a missing lookup is not sent", () => {
@@ -87,7 +92,7 @@ test("synced settings keep this device's API key and ignore bad values", () => {
   const row: SyncRow = {
     kind: "settings",
     id: "settings",
-    data: { model: "claude-sonnet-5-5", languages: { fr: { level: "A2" } }, limitUsd: -5, apiKey: "sk-ant-other" },
+    data: { model: "claude-sonnet-5-5", languages: { fr: { level: "A2" } }, limitUsd: -5, goal: 0, apiKey: "sk-ant-other" },
     deleted: false,
   };
   const out = applyRows(base(), [row]).settings;
@@ -95,6 +100,7 @@ test("synced settings keep this device's API key and ignore bad values", () => {
   assert.equal(out.model, "claude-sonnet-5-5");
   assert.deepEqual(out.languages, { fr: { level: "A2" } });
   assert.equal(out.limitUsd, 10);
+  assert.equal(out.goal, 80);
   // Settings changed here and not yet sent win over the server's.
   assert.equal(applyRows(base(), [row], new Set(["settings:settings"])).settings.model, "claude-haiku-5-5");
 });
@@ -155,4 +161,55 @@ test("explanations added on two devices are both kept", () => {
   const out = applyRows({ ...base(), lookups: [mine] }, [row], new Set(["lookup:p"])).lookups[0]!;
   assert.deepEqual([out.morePistas, out.badPistas], [["uno", "dos"], ["mal"]]);
   assert.deepEqual(out.pistaLevels, { uno: "A2", dos: "B2" });
+});
+
+test("card texts written on two devices, for two levels, are both kept", () => {
+  const texts = (explanation: string) => ({ explanation, synonyms: [], gap: "" });
+  const mine = { ...lookup("p", "2026-12-20T10:00:00.000Z"), cardTexts: { A1: texts("mine"), A2: texts("both") } };
+  const theirs = { ...mine, cardTexts: { A2: texts("theirs"), B1: texts("other") } };
+  const row: SyncRow = { kind: "lookup", id: "p", data: theirs as unknown as SyncRow["data"], deleted: false };
+  const kept = (pending: string[]) => applyRows({ ...base(), lookups: [mine] }, [row], new Set(pending)).lookups[0]!.cardTexts;
+  assert.deepEqual(kept(["lookup:p"]), { A1: texts("mine"), A2: texts("both"), B1: texts("other") });
+  assert.deepEqual(kept([]), { A1: texts("mine"), A2: texts("theirs"), B1: texts("other") });
+});
+
+test("reading: days of all devices are kept, and paragraphs checked here are never lost", () => {
+  const day = { id: "d2-es-2026-12-23-0", language: "es", day: "2026-12-23", words: "mar", articles: true as const, count: 60, goal: 50 };
+  const article = (paragraphs: unknown[]) => ({ id: "a1", at: "2026-12-24T10:00:00.000Z", language: "es", paragraphs });
+  const rows: SyncRow[] = [
+    { kind: "read", id: day.id, data: day, deleted: false },
+    { kind: "read", id: "bad", data: { ...day, day: "x" }, deleted: false },
+    { kind: "article", id: "a1", data: article(["0000000b", "<b>"]), deleted: false },
+  ];
+  const got = applyRows(base(), rows);
+  assert.deepEqual(Object.keys(got.reads), ["d1-es-2026-12-23-0", day.id]);
+  assert.deepEqual(got.articles.a1, { ...article(["0000000b"]), at: "2026-12-23T10:00:00.000Z" });
+  assert.deepEqual(applyRows(base(), rows, new Set(["article:a1"])).articles.a1!.paragraphs, ["0000000a", "0000000b"]);
+  assert.deepEqual(rowFor(base(), "article:a1")!.data, base().articles.a1);
+  assert.deepEqual(rowFor(base(), "read:d1-es-2026-12-23-0")!.data, base().reads["d1-es-2026-12-23-0"]);
+});
+
+test("the levels of articles sync, without anything about the article", () => {
+  assert.deepEqual(rowFor(base(), "level:ab12"), { kind: "level", id: "ab12", data: { level: "B1", why: "Vanlige ord", lang: "nb" }, deleted: false });
+  assert.equal(rowFor(base(), "level:zz"), null);
+  const row = (id: string, data: unknown): SyncRow => ({ kind: "level", id, data, deleted: false });
+  const got = applyRows(base(), [row("cd34", { level: "C1", why: "Lange setninger", lang: "nb", text: "x" }), row("ef56", { level: "Z9", why: "", lang: "nb" }), row("ab12", { level: "B2", why: "y", lang: "en" })]);
+  assert.deepEqual(got.levels, { ab12: { level: "B2", why: "y", lang: "en" }, cd34: { level: "C1", why: "Lange setninger", lang: "nb" } });
+  // One checked here and not yet sent stays.
+  assert.equal(applyRows(base(), [row("ab12", { level: "B2", why: "y", lang: "en" })], new Set(["level:ab12"])).levels.ab12!.level, "B1");
+  const many = applyRows(base(), Array.from({ length: 600 }, (_, i) => row(`n${i}`, { level: "A2", why: "", lang: "en" })));
+  assert.deepEqual([Object.keys(many.levels).length, "ab12" in many.levels, "n599" in many.levels], [500, false, true]);
+});
+
+test("a finished story syncs, and taking that back does too", () => {
+  const at = "2026-12-25T10:00:00.000Z";
+  const row = (data: object): SyncRow => ({ kind: "article", id: "a1", data: { ...base().articles.a1!, ...data }, deleted: false, updated_at: at }) as SyncRow;
+  const finished = applyRows(base(), [row({ finished: at })], new Set());
+  assert.equal(finished.articles.a1!.finished, at);
+  assert.equal((rowFor({ ...base(), articles: finished.articles }, "article:a1")!.data as { finished?: string }).finished, at);
+  const back = { ...base(), articles: finished.articles };
+  assert.equal(applyRows(back, [row({})], new Set()).articles.a1!.finished, undefined);
+  // Not sent yet: what was done here counts.
+  assert.equal(applyRows(back, [row({})], new Set(["article:a1"])).articles.a1!.finished, at);
+  assert.equal(applyRows(base(), [row({ finished: at })], new Set(["article:a1"])).articles.a1!.finished, undefined);
 });

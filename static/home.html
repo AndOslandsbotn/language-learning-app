@@ -18,66 +18,180 @@
     <!-- The user's own page: shared by all languages, in the user's main language
          (src/shared/app-text.ts fills in every data-t). -->
     <div id="home-view" hidden>
-      <div class="hello">
-        <div id="avatar"></div>
-        <div>
-          <h1 id="greeting"></h1>
-          <p id="week-line"></p>
-          <p id="learned-line"></p>
-          <p id="outfit" class="hint"></p>
-        </div>
-      </div>
-      <details id="profile">
-        <summary data-t="changeProfile">Change name</summary>
-        <form id="profile-form">
-          <label><span data-t="name">Name</span>
-            <input type="text" name="name" maxlength="40" autocomplete="given-name">
-          </label>
-          <button data-t="save" type="submit">Save</button> <span id="profile-saved" class="hint" role="status"></span>
+      <h1 id="greeting"></h1>
+      <section id="goal">
+        <div class="goal-head"><p id="goal-line"></p><p id="goal-streak"></p></div>
+        <div class="bar" aria-hidden="true"><div id="goal-fill"></div></div>
+        <details id="goal-days">
+          <summary data-t="wordsPerDay">Words read per day</summary>
+          <table id="read-table" class="numbers">
+            <thead><tr><th data-t="wordsRead">Words read</th><th data-t="today">Today</th><th data-t="lastWeek">7 days</th><th data-t="inTotal">In total</th></tr></thead>
+            <tbody id="read-rows"></tbody>
+          </table>
+          <div id="days-filter" class="joined" role="group" hidden></div>
+          <p id="days-line"></p>
+          <div id="days-plot" class="plot" role="slider" tabindex="0" aria-valuemin="0"></div>
+          <div id="days-dates" aria-hidden="true"></div>
+          <p class="hint" id="days-key"><i></i><span data-t="goalDone">Reading goal reached</span></p>
+        </details>
+        <details id="goal-change">
+          <summary data-t="changeGoal">Change reading goal</summary>
+          <form id="goal-form">
+            <label><span data-t="goalWords">Words to read a day</span>
+              <input type="number" name="goal" min="1" max="100000" step="1" required inputmode="numeric">
+            </label>
+            <button data-t="save" type="submit">Save</button>
+            <p data-t="goalNote" class="hint"></p>
+          </form>
+        </details>
+      </section>
+
+      <section id="find">
+        <h2 data-t="searchTitle">Look up a word</h2>
+        <div id="find-langs" class="joined" role="group" hidden></div>
+        <form id="find-form" role="search">
+          <input type="search" id="find-word" autocomplete="off" autocapitalize="none" autocorrect="off" spellcheck="false" enterkeyhint="search">
+          <button data-t="searchButton" type="submit">Search</button>
         </form>
-      </details>
+        <div id="find-result" aria-live="polite"></div>
+      </section>
 
-      <h2 data-t="yourLanguages">Your languages</h2>
+      <div class="titled">
+        <h2 data-t="yourLanguages">Your ravens</h2>
+        <button type="button" class="info" aria-expanded="false" aria-controls="languages-note"><span data-t="aboutVocabulary">About vocabulary size</span></button>
+      </div>
+      <p id="languages-note" class="note" data-t="vocabularyNote" hidden></p>
       <div id="lang-cards"></div>
-
-      <h2 data-t="keepLookingUp">Words you keep looking up</h2>
-      <section id="sticky"></section>
+      <p id="week-line"></p>
+      <p id="learned-line"></p>
     </div>
 
     <dialog id="cards"></dialog>
+    <dialog id="drill"></dialog>
 
-    <!-- One language: everything here is written in that language. -->
+    <!-- The raven of one language: everything it has and can get. -->
+    <div id="raven-view" hidden>
+      <!-- Stays in view: the page is long. -->
+      <div id="raven-bar">
+        <h1><a id="raven-back"></a></h1>
+        <a id="raven-close"></a>
+      </div>
+      <div id="raven-big"></div>
+      <p id="raven-name" class="raven-title"></p>
+      <section>
+        <h2 id="items-title"></h2>
+        <p id="items-next" class="hint"></p>
+        <div id="items-all"></div>
+      </section>
+      <section id="orders">
+        <h2 id="orders-title"></h2>
+        <p id="orders-note" class="hint"></p>
+        <ul id="orders-list"></ul>
+      </section>
+    </div>
+
+    <!-- One language: written in that language, or for a beginner in the main language. -->
     <div id="lang-view" hidden>
       <div class="lang-top">
         <h1 id="lang-title"></h1>
-        <label for="lang-level" id="lang-level-label"></label>
+        <label for="lang-level" id="lang-level-label" class="unseen"></label>
         <select id="lang-level" aria-describedby="lang-level-note"></select>
-        <p id="lang-level-note" class="hint"></p>
+        <p id="lang-level-note" class="unseen"></p>
       </div>
-      <section>
-        <h2 id="week-title"></h2>
-        <p id="week-text"></p>
-        <p id="learned-text"></p>
-        <p id="vocabulary-text" class="hint"></p>
-      </section>
-      <section>
-        <div class="words-head">
-          <h2 id="words-title"></h2>
-          <button type="button" id="words-cards"></button>
-        </div>
-        <p id="words-none" class="hint"></p>
-        <table id="words-learning" class="words"></table>
-      </section>
-      <details id="known-section">
-        <summary id="known-title"></summary>
-        <table id="words-known" class="words"></table>
-      </details>
+      <!-- Leads to the raven's own page. -->
+      <a id="raven">
+        <span id="avatar"></span>
+        <span id="raven-about">
+          <span id="raven-called" class="raven-title"></span>
+          <span id="raven-size" class="vocabulary-is"></span>
+          <span id="outfit"></span>
+          <span id="raven-medals" class="medals"></span>
+        </span>
+        <span id="raven-rewards" class="unseen"></span>
+      </a>
+      <!-- Shows one of the three parts below (drawParts in home.ts). -->
+      <div id="lang-parts" class="joined" role="group"></div>
+      <div id="part-read">
+        <section id="stories">
+          <h2><span id="stories-title"></span> <span id="stories-progress"></span></h2>
+          <p id="stories-intro" class="hint"></p>
+          <div id="stories-filters" hidden></div>
+          <div id="stories-list"></div>
+          <button type="button" id="stories-more" hidden></button>
+        </section>
+      </div>
+      <div id="part-practice">
+        <button type="button" id="words-cards"></button>
+        <section id="learning-section">
+          <details open>
+            <summary id="words-title"></summary>
+            <p id="words-none" class="hint"></p>
+            <div id="words-filter" class="joined" role="group"></div>
+            <p id="words-shown" class="hint" aria-live="polite"></p>
+            <table id="words-learning" class="words"></table>
+          </details>
+        </section>
+        <details id="known-section">
+          <summary id="known-title"></summary>
+          <table id="words-known" class="words"></table>
+        </details>
+        <section id="conjugation" hidden>
+          <details>
+            <summary id="conjugation-title"></summary>
+            <p id="conjugation-note" class="hint"></p>
+            <p id="conjugation-key" class="hint"></p>
+            <table id="conjugation-grid"></table>
+            <!-- Instead of the table on a narrow screen. -->
+            <div id="conjugation-narrow">
+              <div id="conjugation-moods" class="joined" role="group"></div>
+              <div id="conjugation-verbs"></div>
+            </div>
+            <button type="button" id="conjugation-more"></button>
+          </details>
+        </section>
+      </div>
+      <div id="part-progress">
+        <section id="vocabulary">
+          <div class="titled">
+            <h2 id="vocabulary-title"></h2>
+            <button type="button" class="info" aria-expanded="false" aria-controls="vocabulary-note"><span id="vocabulary-about"></span></button>
+          </div>
+          <div id="vocabulary-note" class="note" hidden></div>
+          <p id="vocabulary-size" class="size"></p>
+          <div class="bar" id="vocabulary-bar" aria-hidden="true"></div>
+          <p id="vocabulary-next" class="hint"></p>
+          <table class="numbers">
+            <thead><tr><td></td><th id="vocabulary-total"></th><th id="vocabulary-week"></th></tr></thead>
+            <tbody id="vocabulary-rows"></tbody>
+          </table>
+          <details id="growth">
+            <summary id="growth-title"></summary>
+            <p id="growth-line"></p>
+            <div id="growth-plot" class="plot" role="slider" tabindex="0" aria-valuemin="0"></div>
+            <div id="growth-dates" aria-hidden="true"></div>
+          </details>
+        </section>
+        <section>
+          <h2 id="week-title"></h2>
+          <p id="week-text"></p>
+          <p id="learned-text"></p>
+        </section>
+      </div>
     </div>
 
     <!-- Settings: shared by all languages, in the user's main language
          (src/shared/app-text.ts fills in every data-t). -->
     <div id="settings-view" hidden>
       <h1 data-t="settings">Settings</h1>
+      <section id="profile">
+        <form id="profile-form">
+          <label><span data-t="name">Name</span>
+            <input type="text" name="name" maxlength="40" autocomplete="given-name">
+          </label>
+          <button data-t="save" type="submit">Save</button> <span id="profile-saved" class="hint" role="status"></span>
+        </form>
+      </section>
+
 
       <section id="account">
         <h2 data-t="account">Account and sync</h2>
@@ -139,6 +253,7 @@
           <fieldset>
             <legend data-t="learning">Languages you are learning, and your level in each</legend>
             <div id="language-rows"></div>
+            <p data-t="hintsNote" class="hint"></p>
           </fieldset>
           <label><span data-t="apiKey">Anthropic API key</span>
             <input type="password" name="apiKey" autocomplete="off" placeholder="sk-ant-...">

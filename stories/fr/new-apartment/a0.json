@@ -1,0 +1,44 @@
+{
+  "storyId": "new-apartment",
+  "level": "A0",
+  "title": "Les choses du salon",
+  "grammarFocus": {
+    "id": "etre-avoir",
+    "name": "Être et avoir au présent",
+    "purpose": "The two most important verbs: to be and to have",
+    "example": "Le canapé est rouge."
+  },
+  "alsoAppears": ["articles"],
+  "scene": {
+    "image": {
+      "file": "scene-1.svg",
+      "alt": "Un salon avec un canapé, un chat, une table avec un livre, une porte, une plante, une fenêtre, une lampe, un tableau et une chaise",
+      "own": true
+    },
+    "words": [
+      { "objectId": "window", "article": "la", "word": "fenêtre", "box": [46, 46, 178, 188] },
+      { "objectId": "picture", "article": "le", "word": "tableau", "box": [268, 62, 158, 134] },
+      { "objectId": "door", "article": "la", "word": "porte", "box": [634, 126, 152, 434] },
+      { "objectId": "lamp", "article": "la", "word": "lampe", "box": [424, 112, 124, 452] },
+      { "objectId": "plant", "article": "la", "word": "plante", "box": [524, 356, 112, 220] },
+      { "objectId": "sofa", "article": "le", "word": "canapé", "box": [26, 326, 398, 254] },
+      { "objectId": "cat", "article": "le", "word": "chat", "box": [254, 256, 142, 196] },
+      { "objectId": "table", "article": "la", "word": "table", "box": [204, 616, 292, 150] },
+      { "objectId": "book", "article": "le", "word": "livre", "box": [256, 542, 188, 112] },
+      { "objectId": "chair", "article": "la", "word": "chaise", "box": [560, 580, 176, 186] }
+    ]
+  },
+  "targetWords": ["fenêtre", "tableau", "porte", "lampe", "plante", "canapé", "chat", "table", "livre", "chaise"],
+  "paragraphs": ["Le canapé est rouge. Le chat est sur le canapé.", "La table est petite. Le livre est sur la table.", "Le salon a une fenêtre.", "La porte est bleue. La plante est à côté de la porte."],
+  "focusSpans": [
+    { "paragraph": 0, "start": 10, "end": 13, "text": "est" },
+    { "paragraph": 0, "start": 29, "end": 32, "text": "est" },
+    { "paragraph": 1, "start": 9, "end": 12, "text": "est" },
+    { "paragraph": 1, "start": 30, "end": 33, "text": "est" },
+    { "paragraph": 2, "start": 9, "end": 10, "text": "a" },
+    { "paragraph": 3, "start": 9, "end": 12, "text": "est" },
+    { "paragraph": 3, "start": 30, "end": 33, "text": "est" }
+  ],
+  "sources": [],
+  "status": "approved"
+}

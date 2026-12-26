@@ -1,0 +1,50 @@
+{
+  "storyId": "marie-curie",
+  "level": "B1",
+  "title": "Les petites Curies",
+  "grammarFocus": {
+    "id": "plus-que-parfait",
+    "name": "Le plus-que-parfait",
+    "purpose": "What had happened before something else",
+    "example": "Au début de la guerre, elle avait compris que les blessés avaient besoin de rayons X près du front."
+  },
+  "alsoAppears": ["imparfait-passe-compose"],
+  "targetWords": ["infirmier", "blessé", "balle", "soldat", "rayons X", "conduire", "chirurgien", "os", "bague", "guerre"],
+  "paragraphs": [
+    "En 1916, pendant la Première Guerre mondiale, Louise avait vingt-deux ans et elle travaillait dans un hôpital militaire, près du front. Souvent, les médecins cherchaient une balle dans la jambe d’un soldat sans savoir où elle était, et le blessé souffrait beaucoup.",
+    "Un matin, une drôle de voiture est arrivée dans la cour. Deux personnes ont sorti une machine et des câbles, puis elles ont fermé tous les rideaux. Une demi-heure plus tard, Louise a vu dans le noir une chose qu’elle n’avait jamais vue. C’étaient les os d’une jambe, et à côté, il y avait une petite tache noire : la balle.",
+    "— C’est une voiture de Marie Curie, lui a dit le chauffeur.",
+    "Plus tard, on a appelé ces voitures « les petites Curies », parce que la célèbre Marie Curie les avait préparées. Au début de la guerre, elle avait compris que les blessés avaient besoin de rayons X près du front. Elle avait demandé des voitures et du matériel, et elle avait installé une vingtaine de ces petits laboratoires. Elle avait même appris à conduire, et elle avait passé son permis à quarante-huit ans.",
+    "Louise voulait apprendre, elle aussi. Quelques mois plus tard, elle est partie pour Paris, où Marie Curie formait des infirmières. Le premier jour, Louise avait peur, car elle avait quitté l’école à treize ans. Mais les cours étaient clairs, et on commençait par des choses simples : la machine, l’électricité, les os du corps. Irène, la fille de la savante, aidait sa mère. Elle avait seulement dix-neuf ans, et elle avait déjà travaillé dans plusieurs hôpitaux du front.",
+    "Quand Louise est revenue à l’hôpital, tout le monde n’était pas content. Le vieux chirurgien avait appris son métier au dix-neuvième siècle, et il n’aimait pas les machines.",
+    "— Vous savez vraiment vous servir de ça ? lui a-t-il demandé.",
+    "— Donnez-moi une demi-heure et une chambre noire, a-t-elle répondu.",
+    "La balle était à dix centimètres de l’endroit où il l’avait cherchée. Le chirurgien a regardé l’image pendant un long moment, puis il a repris son travail sans un mot. À partir de ce jour-là, il a toujours attendu Louise avant de commencer.",
+    "Après la guerre, on a calculé que les rayons X avaient aidé plus d’un million de blessés. Louise, elle, a gardé une seule image dans une boîte. On y voit les os d’une main et, autour d’un doigt, une bague toute noire.",
+    "C’était la main du chirurgien. Un soir, il était venu la voir en secret, parce qu’il voulait vérifier la machine lui-même. Il avait seulement oublié d’enlever sa bague."
+  ],
+  "focusSpans": [
+    { "paragraph": 1, "start": 219, "end": 235, "text": "avait jamais vue" },
+    { "paragraph": 3, "start": 97, "end": 112, "text": "avait préparées" },
+    { "paragraph": 3, "start": 142, "end": 155, "text": "avait compris" },
+    { "paragraph": 3, "start": 219, "end": 232, "text": "avait demandé" },
+    { "paragraph": 3, "start": 270, "end": 284, "text": "avait installé" },
+    { "paragraph": 3, "start": 332, "end": 349, "text": "avait même appris" },
+    { "paragraph": 3, "start": 370, "end": 381, "text": "avait passé" },
+    { "paragraph": 4, "start": 176, "end": 188, "text": "avait quitté" },
+    { "paragraph": 4, "start": 418, "end": 438, "text": "avait déjà travaillé" },
+    { "paragraph": 5, "start": 93, "end": 105, "text": "avait appris" },
+    { "paragraph": 8, "start": 54, "end": 68, "text": "avait cherchée" },
+    { "paragraph": 9, "start": 47, "end": 59, "text": "avaient aidé" },
+    { "paragraph": 10, "start": 43, "end": 53, "text": "était venu" },
+    { "paragraph": 10, "start": 126, "end": 148, "text": "avait seulement oublié" }
+  ],
+  "sources": [
+    "https://history.aip.org/exhibits/curie/war1.htm",
+    "https://history.aip.org/exhibits/curie/war2.htm",
+    "https://www.gutenberg.org/ebooks/44098",
+    "https://fr.wikipedia.org/wiki/Voiture_radiologique",
+    "https://fr.wikipedia.org/wiki/Marie_Curie"
+  ],
+  "status": "approved"
+}

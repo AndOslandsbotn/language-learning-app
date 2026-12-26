@@ -1,0 +1,43 @@
+{
+  "storyId": "big-trip",
+  "level": "A1",
+  "title": "El gran viaje",
+  "grammarFocus": {
+    "id": "ir-a-infinitivo",
+    "name": "Ir a + infinitivo",
+    "purpose": "Plans: what somebody is going to do",
+    "example": "Vamos a nadar en el mar."
+  },
+  "alsoAppears": ["presente"],
+  "targetWords": ["viajar", "tren", "mar", "nadar", "bocadillo", "mochila", "guitarra"],
+  "paragraphs": [
+    "Lucía y Hugo son hermanos. Este verano van a viajar en tren por España.",
+    "—¿Adónde vamos a ir? —pregunta Hugo.",
+    "—Primero vamos a visitar Valencia —dice Lucía—. Vamos a nadar en el mar. Después vamos a ver Granada y Sevilla.",
+    "—¿Y vamos a dormir en hoteles?",
+    "—No. Los hoteles son caros y tenemos poco dinero. Vamos a dormir en campings.",
+    "—¿Y la comida?",
+    "—Voy a hacer bocadillos. ¡Muchos bocadillos!",
+    "Hugo mira el mapa. España es muy grande.",
+    "—¿Qué vas a llevar? —pregunta Lucía.",
+    "—Una mochila pequeña, dos libros y la guitarra.",
+    "—¿La guitarra? ¡Pero tú no sabes tocar la guitarra!",
+    "—Ya lo sé —dice Hugo—. Voy a aprender en el tren.",
+    "Lucía cierra los ojos. Va a ser un viaje muy largo."
+  ],
+  "focusSpans": [
+    { "paragraph": 0, "start": 39, "end": 51, "text": "van a viajar" },
+    { "paragraph": 1, "start": 9, "end": 19, "text": "vamos a ir" },
+    { "paragraph": 2, "start": 9, "end": 24, "text": "vamos a visitar" },
+    { "paragraph": 2, "start": 48, "end": 61, "text": "Vamos a nadar" },
+    { "paragraph": 2, "start": 81, "end": 92, "text": "vamos a ver" },
+    { "paragraph": 3, "start": 4, "end": 18, "text": "vamos a dormir" },
+    { "paragraph": 4, "start": 50, "end": 64, "text": "Vamos a dormir" },
+    { "paragraph": 6, "start": 1, "end": 12, "text": "Voy a hacer" },
+    { "paragraph": 8, "start": 6, "end": 18, "text": "vas a llevar" },
+    { "paragraph": 11, "start": 23, "end": 37, "text": "Voy a aprender" },
+    { "paragraph": 12, "start": 23, "end": 31, "text": "Va a ser" }
+  ],
+  "sources": [],
+  "status": "approved"
+}

@@ -1,17 +1,11 @@
 /* Marks on words from the user's vocabulary (src/highlight.ts). They are drawn by
-   the browser's highlight API, so the page's own elements are not changed. The
-   better a word is known, the fainter its mark. New words get a dotted line. */
-::highlight(llr-new) {
-  text-decoration: underline dotted 1.5px rgba(110, 110, 110, .75);
-}
-::highlight(llr-weak) {
-  background-color: rgba(255, 193, 61, .42);
-  text-decoration: underline 2px rgba(200, 125, 0, .95);
-}
-::highlight(llr-mid) {
-  background-color: rgba(255, 193, 61, .2);
-  text-decoration: underline 2px rgba(200, 125, 0, .6);
-}
-::highlight(llr-strong) {
-  text-decoration: underline 1.5px rgba(200, 125, 0, .5);
-}
+   the browser's highlight API, so the page's own elements are not changed. The more
+   points a word has, the fainter its mark. Words never looked up get a dotted line.
+   The rules come from markStyles in src/shared/mark-colours.ts; a test compares them. */
+::highlight(llr-word-0) { background-color: rgba(255, 178, 40, 0.6); text-decoration: underline 2.5px rgba(200, 120, 0, 1); }
+::highlight(llr-word-1) { background-color: rgba(255, 178, 40, 0.36); text-decoration: underline 2px rgba(200, 120, 0, 0.9); }
+::highlight(llr-word-2) { background-color: rgba(255, 178, 40, 0.16); text-decoration: underline 2px rgba(200, 120, 0, 0.6); }
+::highlight(llr-word-3) { text-decoration: underline 1.5px rgba(200, 120, 0, 0.5); }
+::highlight(llr-new-0) { text-decoration: underline dotted 1.5px rgba(95, 95, 95, 0.95); }
+::highlight(llr-new-1) { text-decoration: underline dotted 1.5px rgba(95, 95, 95, 0.6); }
+::highlight(llr-new-2) { text-decoration: underline dotted 1.5px rgba(95, 95, 95, 0.3); }

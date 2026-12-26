@@ -8,7 +8,7 @@
 
 create table if not exists public.records (
   user_id    uuid        not null default auth.uid() references auth.users (id) on delete cascade,
-  kind       text        not null check (kind in ('lookup', 'flag', 'verb', 'spend', 'settings', 'known')),
+  kind       text        not null check (kind in ('lookup', 'flag', 'verb', 'spend', 'settings', 'known', 'read', 'article', 'drill', 'level')),
   id         text        not null check (octet_length(id) between 1 and 200),
   data       jsonb,
   deleted    boolean     not null default false,
@@ -18,10 +18,13 @@ create table if not exists public.records (
   constraint records_data_size check (data is null or pg_column_size(data) <= 32768)
 );
 
--- The kinds allowed, for a table made before 'known' (words marked as known in bulk).
+-- The kinds allowed, for a table made before 'known' (words marked as known in bulk),
+-- before 'read' and 'article' (the words and fingerprints of checked paragraphs), before
+-- 'drill' (what was practised in the conjugation quiz), or before 'level' (how hard Claude
+-- found an article).
 alter table public.records drop constraint if exists records_kind_check;
 alter table public.records add constraint records_kind_check
-  check (kind in ('lookup', 'flag', 'verb', 'spend', 'settings', 'known'));
+  check (kind in ('lookup', 'flag', 'verb', 'spend', 'settings', 'known', 'read', 'article', 'drill', 'level'));
 
 -- Devices fetch what changed since their last sync.
 create index if not exists records_user_updated on public.records (user_id, updated_at);

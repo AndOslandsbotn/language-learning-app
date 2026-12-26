@@ -1,0 +1,290 @@
+{
+  "presente": {
+    "group": "present",
+    "name": "Presente",
+    "purpose": {
+      "en": "What happens now, and how things are",
+      "nb": "Det som skjer nå, og hvordan ting er",
+      "es": "Lo que pasa ahora y cómo son las cosas",
+      "fr": "Ce qui se passe maintenant, et comment sont les choses"
+    },
+    "explanation": {
+      "en": "Use the presente for what happens now, for habits and for facts: Marta busca la tortuga. The ending shows who does it, so words like yo and ella are often left out: busco (I look for), busca (she looks for). Some very common verbs are irregular: es, está, tiene, dice.",
+      "nb": "Bruk presente om det som skjer nå, om vaner og om fakta: Marta busca la tortuga. Endelsen viser hvem som gjør det, så ord som yo og ella blir ofte utelatt: busco (jeg leter etter), busca (hun leter etter). Noen svært vanlige verb er uregelrette: es, está, tiene, dice.",
+      "es": "El presente se usa para lo que pasa ahora, para costumbres y para hechos: Marta busca la tortuga. La terminación dice quién lo hace, y por eso muchas veces no hace falta decir yo o ella: busco, busca. Algunos verbos muy comunes son irregulares: es, está, tiene, dice.",
+      "fr": "Le presente s'emploie pour ce qui se passe maintenant, pour les habitudes et pour les faits : Marta busca la tortuga. La terminaison indique qui agit, et l'on omet donc souvent yo ou ella : busco (je cherche), busca (elle cherche). Certains verbes très courants sont irréguliers : es, está, tiene, dice."
+    }
+  },
+  "preterito-indefinido": {
+    "group": "past",
+    "name": "Pretérito indefinido",
+    "purpose": {
+      "en": "Finished events in the past",
+      "nb": "Avsluttede hendelser i fortiden",
+      "es": "Hechos terminados en el pasado",
+      "fr": "Des événements terminés dans le passé"
+    },
+    "explanation": {
+      "en": "Use the indefinido for something that happened once, or that is over, often with a time in the past: Las obras empezaron en 1882. It moves the story on. How things were around it is in another past tense, the imperfecto: Tenía pocas cosas. Regular verbs have an accent on the last letter for yo and él or ella: trabajé, trabajó. Some are irregular: dijo, puso, vio. In the conjugation tables it is called pretérito perfecto simple.",
+      "nb": "Bruk indefinido om noe som skjedde én gang, eller som er over, ofte med et tidspunkt i fortiden: Las obras empezaron en 1882. Det driver historien framover. Hvordan ting var rundt det, står i en annen fortidsform, imperfecto: Tenía pocas cosas. Regelrette verb har aksent på den siste bokstaven for yo og él eller ella: trabajé, trabajó. Noen er uregelrette: dijo, puso, vio. I bøyningstabellene heter det pretérito perfecto simple.",
+      "es": "El indefinido se usa para algo que pasó una vez o que ya terminó, muchas veces con una fecha del pasado: Las obras empezaron en 1882. Hace avanzar la historia. Para decir cómo era la situación se usa otro pasado, el imperfecto: Tenía pocas cosas. Los verbos regulares llevan tilde en la última letra con yo y con él o ella: trabajé, trabajó. Algunos son irregulares: dijo, puso, vio. En las tablas de conjugación se llama pretérito perfecto simple.",
+      "fr": "L'indefinido s'emploie pour ce qui s'est passé une fois ou qui est terminé, souvent avec une date du passé : Las obras empezaron en 1882. Il fait avancer l'histoire. Pour dire comment étaient les choses autour, on emploie un autre temps du passé, l'imperfecto : Tenía pocas cosas. Les verbes réguliers ont un accent sur la dernière lettre avec yo et avec él ou ella : trabajé, trabajó. Certains sont irréguliers : dijo, puso, vio. Dans les tableaux de conjugaison, il s'appelle pretérito perfecto simple."
+    }
+  },
+  "comparaciones": {
+    "group": "words",
+    "name": "Comparaciones",
+    "purpose": {
+      "en": "Saying that something is more, less or equally so",
+      "nb": "Å si at noe er mer, mindre eller like mye",
+      "es": "Decir que algo es más, menos o igual",
+      "fr": "Dire que c'est plus, moins ou pareil"
+    },
+    "explanation": {
+      "en": "To compare, put más or menos before the word and que after it: más grande que (bigger than). For things that are equal, use tan … como with an adjective (tan bonita como) and tanto … como with a noun (tanto calor como; also tanta, tantos, tantas). Two common ones are irregular: mejor (better) and peor (worse). With el or la in front it means the most: la mejor (the best).",
+      "nb": "For å sammenligne setter du más eller menos foran ordet og que etter: más grande que (større enn). Når noe er likt, bruker du tan … como med adjektiv (tan bonita como) og tanto … como med substantiv (tanto calor como; også tanta, tantos, tantas). To vanlige er uregelrette: mejor (bedre) og peor (verre). Med el eller la foran betyr det mest av alle: la mejor (den beste).",
+      "es": "Para comparar se pone más o menos delante de la palabra y que detrás: más grande que. Si dos cosas son iguales, se usa tan … como con un adjetivo (tan bonita como) y tanto … como con un nombre (tanto calor como; también tanta, tantos, tantas). Dos muy comunes son irregulares: mejor y peor. Con el o la delante quieren decir «más que todos los otros»: la mejor.",
+      "fr": "Pour comparer, on met más ou menos devant le mot et que après : más grande que (plus grand que). Pour l'égalité, on emploie tan … como avec un adjectif (tan bonita como) et tanto … como avec un nom (tanto calor como ; aussi tanta, tantos, tantas). Deux formes courantes sont irrégulières : mejor (meilleur) et peor (pire). Avec el ou la devant, c'est le superlatif : la mejor (la meilleure)."
+    }
+  },
+  "ser-y-tener": {
+    "group": "present",
+    "name": "Ser y tener",
+    "purpose": {
+      "en": "Who somebody is, and what they have",
+      "nb": "Hvem noen er, og hva de har",
+      "es": "Quién es alguien y qué tiene",
+      "fr": "Qui est quelqu'un, et ce qu'il a"
+    },
+    "explanation": {
+      "en": "Use ser for who or what somebody is: Santiago es médico. There is no word for “a” before a job. Use tener for what somebody has, and also for age: Tiene once años (he is eleven, word for word “he has eleven years”). Both are irregular: soy, eres, es, somos, sois, son; tengo, tienes, tiene, tenemos, tenéis, tienen.",
+      "nb": "Bruk ser om hvem eller hva noen er: Santiago es médico. Som på norsk er det ingen artikkel foran yrket. Bruk tener om det noen har, og også om alder: Tiene once años (han er elleve år, ord for ord «han har elleve år»). Begge er uregelrette: soy, eres, es, somos, sois, son; tengo, tienes, tiene, tenemos, tenéis, tienen.",
+      "es": "Ser se usa para decir quién o qué es alguien: Santiago es médico. Delante de una profesión no se pone un. Tener se usa para lo que alguien tiene y también para la edad: Tiene once años. Los dos verbos son irregulares: soy, eres, es, somos, sois, son; tengo, tienes, tiene, tenemos, tenéis, tienen.",
+      "fr": "On emploie ser pour dire qui ou ce qu'est quelqu'un : Santiago es médico. Comme en français, pas d'article devant le métier. On emploie tener pour ce que l'on a, et aussi pour l'âge : Tiene once años (il a onze ans). Les deux verbes sont irréguliers : soy, eres, es, somos, sois, son ; tengo, tienes, tiene, tenemos, tenéis, tienen."
+    }
+  },
+  "ir-a-infinitivo": {
+    "group": "future",
+    "name": "Ir a + infinitivo",
+    "purpose": {
+      "en": "Plans: what somebody is going to do",
+      "nb": "Planer: det noen skal gjøre",
+      "es": "Planes: lo que alguien va a hacer",
+      "fr": "Les projets : ce qu'on va faire"
+    },
+    "explanation": {
+      "en": "To talk about plans, use ir + a + the basic form of the verb: Vamos a nadar (we are going to swim). Only ir changes: voy, vas, va, vamos, vais, van. The second verb stays as it is in the dictionary. Without a second verb, ir a just means going to a place: Voy a Madrid.",
+      "nb": "For å snakke om planer bruker du ir + a + grunnformen av verbet: Vamos a nadar (vi skal bade). Bare ir bøyes: voy, vas, va, vamos, vais, van. Det andre verbet står slik det står i ordboka. Uten et verb til betyr ir a bare å dra til et sted: Voy a Madrid.",
+      "es": "Para hablar de planes se usa ir + a + infinitivo: Vamos a nadar. Solo cambia ir: voy, vas, va, vamos, vais, van. El segundo verbo queda como en el diccionario. Sin un segundo verbo, ir a dice solo el lugar: Voy a Madrid.",
+      "fr": "Pour parler de projets, on emploie ir + a + l'infinitif : Vamos a nadar (nous allons nager). Seul ir se conjugue : voy, vas, va, vamos, vais, van. Attention au a, qui n'existe pas en français. Sans deuxième verbe, ir a indique seulement le lieu : Voy a Madrid."
+    }
+  },
+  "preterito-perfecto": {
+    "group": "past",
+    "name": "Pretérito perfecto",
+    "purpose": {
+      "en": "What has happened today, this week or up to now",
+      "nb": "Det som har skjedd i dag, denne uka eller til nå",
+      "es": "Lo que ha pasado hoy, esta semana o hasta ahora",
+      "fr": "Ce qui s'est passé aujourd'hui, cette semaine ou jusqu'à maintenant"
+    },
+    "explanation": {
+      "en": "Use haber + a form in -ado or -ido: hemos llegado (we have arrived), he perdido (I have lost). Only haber changes: he, has, ha, hemos, habéis, han. In Spain it is used for today, this week and anything that still feels close: Esta semana hemos comido catorce bocadillos. Some forms are irregular: hecho (from hacer).",
+      "nb": "Bruk haber + en form på -ado eller -ido: hemos llegado (vi har kommet fram), he perdido (jeg har mistet). Bare haber bøyes: he, has, ha, hemos, habéis, han. I Spania brukes det om i dag, denne uka og alt som fortsatt føles nært: Esta semana hemos comido catorce bocadillos. Noen former er uregelrette: hecho (av hacer).",
+      "es": "Se forma con haber y una forma en -ado o -ido: hemos llegado, he perdido. Solo cambia haber: he, has, ha, hemos, habéis, han. En España se usa para hoy, esta semana y todo lo que está cerca del presente: Esta semana hemos comido catorce bocadillos. Algunas formas son irregulares: hecho (de hacer).",
+      "fr": "On le forme avec haber + une forme en -ado ou -ido : hemos llegado (nous sommes arrivés), he perdido (j'ai perdu). Seul haber se conjugue : he, has, ha, hemos, habéis, han. C'est toujours haber, jamais « être ». En Espagne, il s'emploie pour aujourd'hui, cette semaine et tout ce qui est encore proche : Esta semana hemos comido catorce bocadillos. Certaines formes sont irrégulières : hecho (de hacer)."
+    }
+  },
+  "preguntas": {
+    "group": "words",
+    "name": "Preguntas",
+    "purpose": {
+      "en": "Asking questions",
+      "nb": "Å stille spørsmål",
+      "es": "Hacer preguntas",
+      "fr": "Poser des questions"
+    },
+    "explanation": {
+      "en": "The question word comes first, then the verb: ¿Cuánto cuestan las manzanas? Question words always have an accent: qué, cómo, dónde, cuándo, cuánto. A question starts with ¿ and ends with ?. Cuánto agrees with what you count: cuántas manzanas. When you ask the price it does not change: ¿Cuánto cuestan? There is no word for “do”. Any sentence can be a question if your voice goes up: ¿Son dulces?",
+      "nb": "Spørreordet kommer først, så verbet: ¿Cuánto cuestan las manzanas? Spørreord har alltid aksent: qué, cómo, dónde, cuándo, cuánto. Et spørsmål begynner med ¿ og slutter med ?. Cuánto retter seg etter det du teller: cuántas manzanas. Når du spør om prisen, bøyes det ikke: ¿Cuánto cuestan? Enhver setning kan bli et spørsmål når stemmen går opp: ¿Son dulces?",
+      "es": "Primero va la palabra de pregunta y después el verbo: ¿Cuánto cuestan las manzanas? Estas palabras siempre llevan tilde: qué, cómo, dónde, cuándo, cuánto. La pregunta empieza con ¿ y termina con ?. Cuánto cambia con la cosa que cuentas: cuántas manzanas. Para preguntar el precio no cambia: ¿Cuánto cuestan? Una frase normal también puede ser una pregunta, si la voz sube: ¿Son dulces?",
+      "fr": "Le mot interrogatif vient en premier, puis le verbe : ¿Cuánto cuestan las manzanas? Ces mots portent toujours un accent : qué, cómo, dónde, cuándo, cuánto. Une question commence par ¿ et finit par ?. Cuánto s'accorde avec ce que l'on compte : cuántas manzanas. Pour demander le prix, il ne change pas : ¿Cuánto cuestan? Une phrase simple devient une question quand la voix monte : ¿Son dulces?"
+    }
+  },
+  "pedir-con-cortesia": {
+    "group": "words",
+    "name": "Pedir con cortesía",
+    "purpose": {
+      "en": "Asking for something politely",
+      "nb": "Å be om noe på en høflig måte",
+      "es": "Pedir algo con educación",
+      "fr": "Demander quelque chose poliment"
+    },
+    "explanation": {
+      "en": "In a café, quisiera (I would like) and me gustaría + verb (I would like to) are polite. ¿Me trae …? (could you bring me) is friendly and very common. Add por favor. To get somebody's attention, say perdón. Learn quisiera and me gustaría as fixed phrases for now: their verb forms come much later.",
+      "nb": "På kafé er quisiera (jeg vil gjerne ha) og me gustaría + verb (jeg vil gjerne) høflig. ¿Me trae …? (kan du komme med) er vennlig og veldig vanlig. Legg til por favor. For å få noens oppmerksomhet sier du perdón. Lær quisiera og me gustaría som faste uttrykk foreløpig: verbformene kommer mye senere.",
+      "es": "En un café, quisiera y me gustaría + verbo son formas amables de pedir. ¿Me trae …? también es amable y muy común. Se añade por favor. Para llamar a alguien se dice perdón. Quisiera y me gustaría se aprenden ahora como frases hechas: la gramática viene mucho después.",
+      "fr": "Au café, quisiera (je voudrais) et me gustaría + verbe (j'aimerais) sont polis. ¿Me trae …? (vous m'apportez) est aimable et très courant. On ajoute por favor. Pour attirer l'attention, on dit perdón. Apprenez pour l'instant quisiera et me gustaría comme des expressions toutes faites : la grammaire viendra bien plus tard."
+    }
+  },
+  "indefinido-imperfecto": {
+    "group": "past",
+    "name": "Indefinido e imperfecto",
+    "purpose": {
+      "en": "What happened, and how things were around it",
+      "nb": "Det som skjedde, og hvordan ting var rundt det",
+      "es": "Lo que pasó y cómo era la situación",
+      "fr": "Ce qui s'est passé, et comment étaient les choses autour"
+    },
+    "explanation": {
+      "en": "The two past tenses work together. The imperfecto paints the picture: how things were, or what was going on: Estaba cansada y tenía sueño. The indefinido tells what happened next: Vio el nombre de su estación. Time and age are in the imperfecto: Eran las ocho. A trick: if you can say “and then …”, it is the indefinido. In the conjugation tables it is called pretérito perfecto simple.",
+      "nb": "De to fortidsformene arbeider sammen. Imperfecto maler bildet: hvordan ting var, eller hva som var i gang: Estaba cansada y tenía sueño. Indefinido forteller hva som skjedde: Vio el nombre de su estación. Klokkeslett og alder står i imperfecto: Eran las ocho. Et triks: Kan du si «og så …», er det indefinido. I bøyningstabellene heter det pretérito perfecto simple.",
+      "es": "Los dos pasados trabajan juntos. El imperfecto dice cómo era todo o qué pasaba alrededor: Estaba cansada y tenía sueño. El indefinido dice qué pasó después: Vio el nombre de su estación. La hora y la edad van en imperfecto: Eran las ocho. Un truco: si puedes decir «y entonces…», es indefinido. En las tablas de conjugación se llama pretérito perfecto simple.",
+      "fr": "Les deux passés travaillent ensemble. L'imperfecto plante le décor : comment étaient les choses, ce qui était en cours : Estaba cansada y tenía sueño. L'indefinido dit ce qui s'est passé : Vio el nombre de su estación. L'heure et l'âge sont à l'imperfecto : Eran las ocho. Une astuce : si l'on peut dire « et puis… », c'est l'indefinido. Dans les tableaux de conjugaison, il s'appelle pretérito perfecto simple."
+    }
+  },
+  "ser-y-estar": {
+    "group": "present",
+    "name": "Ser y estar",
+    "purpose": {
+      "en": "Two verbs for “to be”",
+      "nb": "To verb for «å være»",
+      "es": "Dos verbos: cómo es algo y cómo o dónde está",
+      "fr": "Deux verbes pour « être »"
+    },
+    "explanation": {
+      "en": "Use ser for what something is or is like: La cocina es moderna. Use estar for where it is, and for how somebody or something is right now: La nevera está en el pasillo. Está muy contento. The same person can be one and the other: Es simpático (he is a nice man), hoy está contento (today he is happy).",
+      "nb": "Bruk ser om hva noe er, eller hvordan det er: La cocina es moderna. Bruk estar om hvor det er, og om hvordan noen eller noe er akkurat nå: La nevera está en el pasillo. Está muy contento. Den samme personen kan være begge deler: Es simpático (han er en hyggelig mann), hoy está contento (i dag er han glad).",
+      "es": "Ser dice qué es algo o cómo es: La cocina es moderna. Estar dice dónde está, y también cómo está alguien o algo en este momento: La nevera está en el pasillo. Está muy contento. Con la misma persona se pueden usar los dos: Es simpático, hoy está contento.",
+      "fr": "On emploie ser pour dire ce qu'est une chose ou comment elle est : La cocina es moderna. On emploie estar pour le lieu, et pour l'état du moment : La nevera está en el pasillo. Está muy contento. La même personne peut être les deux : Es simpático (c'est un homme sympathique), hoy está contento (aujourd'hui, il est content)."
+    }
+  },
+  "articulos": {
+    "group": "words",
+    "name": "El, la, un, una",
+    "purpose": {
+      "en": "The words for “the” and “a”",
+      "nb": "Ordene for «den/det» og «en/et»",
+      "es": "Las palabras que van delante de una cosa",
+      "fr": "Les mots pour « le/la » et « un/une »"
+    },
+    "explanation": {
+      "en": "Every noun in Spanish is masculine or feminine. A masculine word has un and el: un plátano, el plátano. A feminine word has una and la: una manzana, la manzana. Use un or una the first time, and el or la when we know which one it is. Many words ending in -o are masculine and many ending in -a are feminine.",
+      "nb": "Alle substantiv på spansk er hankjønn eller hunkjønn. Et hankjønnsord har un og el: un plátano, el plátano. Et hunkjønnsord har una og la: una manzana, la manzana. Bruk un eller una første gang, og el eller la når vi vet hvilken det er. Mange ord på -o er hankjønn, og mange på -a er hunkjønn.",
+      "es": "Todos los nombres son masculinos o femeninos en español. Con una palabra masculina decimos un y el: un plátano, el plátano. Con una femenina, una y la: una manzana, la manzana. Usamos un o una la primera vez, y el o la cuando ya sabemos cuál es. Muchas palabras que terminan en -o son masculinas y muchas que terminan en -a son femeninas.",
+      "fr": "En espagnol, chaque nom est masculin ou féminin. Un mot masculin prend un et el : un plátano, el plátano. Un mot féminin prend una et la : una manzana, la manzana. On emploie un ou una la première fois, et el ou la quand on sait de quoi on parle. Beaucoup de mots en -o sont masculins, beaucoup en -a sont féminins."
+    }
+  },
+  "pronombres-objeto": {
+    "group": "words",
+    "name": "Lo, la, los, las",
+    "purpose": {
+      "en": "Saying “it” and “them”",
+      "nb": "Å si «den», «det» og «dem»",
+      "es": "No repetir el nombre de una cosa",
+      "fr": "Dire « le », « la » et « les »"
+    },
+    "explanation": {
+      "en": "Lo, la, los and las stand for a thing or a person already mentioned: las manzanas → las corté. They take the gender and number of that word: el trozo → lo, la receta → la. They go before the verb: la leyó. With an infinitive they can go at the end: comprarla. Lo can also be him: lo reconoció. When the thing comes first in the sentence, the pronoun is still needed: el azúcar lo pone usted.",
+      "nb": "Lo, la, los og las står for en ting eller en person som alt er nevnt: las manzanas → las corté. De har samme kjønn og tall som ordet: el trozo → lo, la receta → la. De står foran verbet: la leyó. Med infinitiv kan de stå til slutt: comprarla. Lo kan også være «ham»: lo reconoció. Når tingen står først i setningen, må pronomenet likevel være med: el azúcar lo pone usted.",
+      "es": "Lo, la, los y las se usan en lugar de una cosa o una persona de la que ya hemos hablado: las manzanas → las corté. Tienen el género y el número de esa palabra: el trozo → lo, la receta → la. Van delante del verbo: la leyó. Con un infinitivo pueden ir al final: comprarla. Lo también puede ser un hombre: lo reconoció. Si la cosa va al principio de la frase, el pronombre también es necesario: el azúcar lo pone usted.",
+      "fr": "Lo, la, los et las remplacent une chose ou une personne dont on a déjà parlé : las manzanas → las corté. Ils prennent le genre et le nombre de ce mot : el trozo → lo, la receta → la. Ils se placent devant le verbe : la leyó. Avec un infinitif, ils peuvent se placer à la fin : comprarla. Lo peut aussi désigner un homme : lo reconoció. Quand la chose est en tête de phrase, il faut quand même le pronom : el azúcar lo pone usted."
+    }
+  },
+  "pluscuamperfecto": {
+    "group": "past",
+    "name": "Pretérito pluscuamperfecto",
+    "purpose": {
+      "en": "What had happened before something else in the past",
+      "nb": "Det som hadde skjedd før noe annet i fortiden",
+      "es": "Lo que pasó antes de otra cosa del pasado",
+      "fr": "Ce qui s'était passé avant autre chose dans le passé"
+    },
+    "explanation": {
+      "en": "Había + participle (-ado, -ido) tells what happened before another moment in the past: Cuando Paul llegó, Rosa ya había cerrado. First she closed, then he arrived. Había changes with the person, the participle does not: había, habías, había, habíamos, habíais, habían. Some participles are irregular: roto, abierto, visto, hecho.",
+      "nb": "Había + partisipp (-ado, -ido) forteller hva som skjedde før et annet tidspunkt i fortiden: Cuando Paul llegó, Rosa ya había cerrado. Først stengte hun, så kom han. Había bøyes etter person, partisippet bøyes ikke: había, habías, había, habíamos, habíais, habían. Noen partisipper er uregelrette: roto, abierto, visto, hecho.",
+      "es": "Había + participio (-ado, -ido) dice qué pasó antes de otro momento del pasado: Cuando Paul llegó, Rosa ya había cerrado. Primero cerró ella y después llegó él. Había cambia con la persona, el participio no: había, habías, había, habíamos, habíais, habían. Algunos participios son irregulares: roto, abierto, visto, hecho.",
+      "fr": "Había + participe (-ado, -ido) dit ce qui s'est passé avant un autre moment du passé : Cuando Paul llegó, Rosa ya había cerrado. Elle a d'abord fermé, puis il est arrivé. Había change avec la personne, le participe ne change pas : había, habías, había, habíamos, habíais, habían. Certains participes sont irréguliers : roto, abierto, visto, hecho."
+    }
+  },
+  "condicional-pasado": {
+    "group": "future",
+    "name": "Si hubiera…, habría…",
+    "purpose": {
+      "en": "What would have happened, but did not",
+      "nb": "Det som ville ha skjedd, men ikke skjedde",
+      "es": "Lo que no pasó, pero era posible",
+      "fr": "Ce qui se serait passé, mais ne s'est pas passé"
+    },
+    "explanation": {
+      "en": "Two parts imagine another past. After si comes hubiera + participle: si Gaudí hubiera dejado planos. The result has habría + participle: la gente habría discutido menos. In truth he left no complete plans, and people argued a lot. The two parts can change places. In the si part, never use habría. In the result, hubiera is also correct: la gente hubiera discutido menos.",
+      "nb": "To deler forestiller seg en annen fortid. Etter si kommer hubiera + partisipp: si Gaudí hubiera dejado planos. Resultatet har habría + partisipp: la gente habría discutido menos. I virkeligheten etterlot han ingen fullstendige planer, og folk diskuterte mye. Delene kan bytte plass. Bruk aldri habría i si-delen. I resultatet er hubiera også riktig: la gente hubiera discutido menos.",
+      "es": "Dos partes imaginan otro pasado. Después de si va hubiera + participio: si Gaudí hubiera dejado planos. El resultado lleva habría + participio: la gente habría discutido menos. La verdad es que no dejó planos completos y que la gente discutió mucho. Las dos partes pueden cambiar de orden. En la parte con si nunca va habría. En el resultado también es correcto hubiera: la gente hubiera discutido menos.",
+      "fr": "Deux parties imaginent un autre passé. Après si vient hubiera + participe : si Gaudí hubiera dejado planos. Le résultat prend habría + participe : la gente habría discutido menos. En réalité, il n'a pas laissé de plans complets et les gens ont beaucoup discuté. Les deux parties peuvent changer de place. Dans la partie avec si, on n'emploie jamais habría. Dans le résultat, hubiera est aussi correct : la gente hubiera discutido menos."
+    }
+  },
+  "futuro": {
+    "group": "future",
+    "name": "Futuro",
+    "purpose": {
+      "en": "What will happen",
+      "nb": "Det som kommer til å skje",
+      "es": "Lo que va a pasar",
+      "fr": "Ce qui va arriver"
+    },
+    "explanation": {
+      "en": "Use it for what will happen, for plans and for promises: Mañana saldremos temprano. Te llamaré. You add the endings -é, -ás, -á, -emos, -éis, -án to the whole verb: viajar, viajaré. They are the same for -ar, -er and -ir. A few verbs change a little first: tener, tendré; salir, saldré; hacer, haré; decir, diré; poder, podré. It can also be a guess about now: ¿Dónde estará Hugo? (I wonder where Hugo is.) In everyday speech, people often use ir a for plans: Vamos a salir temprano.",
+      "nb": "Bruk den om det som kommer til å skje, om planer og om løfter: Mañana saldremos temprano. Te llamaré. Du setter endelsene -é, -ás, -á, -emos, -éis, -án rett etter hele verbet: viajar, viajaré. De er like for -ar, -er og -ir. Noen få verb endrer seg litt først: tener, tendré; salir, saldré; hacer, haré; decir, diré; poder, podré. Den kan også være en gjetning om nå: ¿Dónde estará Hugo? (Hvor er Hugo, mon tro?) I dagligtale bruker man ofte ir a om planer: Vamos a salir temprano.",
+      "es": "Sirve para lo que va a pasar, para planes y para promesas: Mañana saldremos temprano. Te llamaré. Pones -é, -ás, -á, -emos, -éis, -án después del verbo entero: viajar, viajaré. Son iguales para -ar, -er e -ir. En algunos verbos cambia un poco la primera parte: tener, tendré; salir, saldré; hacer, haré; decir, diré; poder, podré. También sirve para decir lo que imaginas sobre el presente: ¿Dónde estará Hugo? Al hablar, usamos mucho ir a para los planes: Vamos a salir temprano.",
+      "fr": "Il s'emploie pour ce qui va arriver, pour les projets et pour les promesses : Mañana saldremos temprano. Te llamaré. On ajoute -é, -ás, -á, -emos, -éis, -án au verbe entier : viajar, viajaré. Ces terminaisons sont les mêmes pour -ar, -er et -ir. Pour quelques verbes, le début change un peu : tener, tendré ; salir, saldré ; hacer, haré ; decir, diré ; poder, podré. Il peut aussi exprimer une supposition sur le présent : ¿Dónde estará Hugo? (Où peut bien être Hugo ?) À l'oral, on emploie souvent ir a pour les projets : Vamos a salir temprano."
+    }
+  },
+  "condicional": {
+    "group": "future",
+    "name": "Condicional",
+    "purpose": {
+      "en": "What you would do",
+      "nb": "Det du ville gjort",
+      "es": "Lo que harías",
+      "fr": "Ce que l'on ferait"
+    },
+    "explanation": {
+      "en": "Use it for what you would do, for ideas and wishes, and for asking politely: Yo cambiaría dos cosas. Me encantaría ir. ¿Podrías ayudarme? It also tells what was going to happen, seen from the past: Dijo que vendería el café (she said she would sell the café). You add the endings -ía, -ías, -ía, -íamos, -íais, -ían to the whole verb: comprar, compraría. The verbs that change are the same ones as in the futuro: tendría, haría, diría, podría.",
+      "nb": "Bruk den om det du ville gjort, om ideer og ønsker, og når du spør høflig: Yo cambiaría dos cosas. Me encantaría ir. ¿Podrías ayudarme? Den forteller også hva som skulle skje senere, sett fra fortiden: Dijo que vendería el café (hun sa at hun ville selge kafeen). Du setter endelsene -ía, -ías, -ía, -íamos, -íais, -ían rett etter hele verbet: comprar, compraría. Verbene som endrer seg, er de samme som i futuro: tendría, haría, diría, podría.",
+      "es": "Sirve para lo que harías, para ideas y deseos, y para pedir algo con educación: Yo cambiaría dos cosas. Me encantaría ir. ¿Podrías ayudarme? También dice lo que iba a pasar después, visto desde el pasado: Dijo que vendería el café. Pones -ía, -ías, -ía, -íamos, -íais, -ían después del verbo entero: comprar, compraría. Los verbos que cambian son los mismos que en el futuro: tendría, haría, diría, podría.",
+      "fr": "Il s'emploie pour ce que l'on ferait, pour les idées et les souhaits, et pour demander poliment : Yo cambiaría dos cosas. Me encantaría ir. ¿Podrías ayudarme? Il dit aussi ce qui allait se passer, vu du passé : Dijo que vendería el café (elle a dit qu'elle vendrait le café). On ajoute -ía, -ías, -ía, -íamos, -íais, -ían au verbe entier : comprar, compraría. Les verbes qui changent sont les mêmes qu'au futuro : tendría, haría, diría, podría."
+    }
+  },
+  "si-condicional": {
+    "group": "future",
+    "name": "Si + imperfecto de subjuntivo, condicional",
+    "purpose": {
+      "en": "What would happen if things were different",
+      "nb": "Det som ville skje hvis ting var annerledes",
+      "es": "Lo que pasaría si las cosas fueran diferentes",
+      "fr": "Ce qui arriverait si les choses étaient différentes"
+    },
+    "explanation": {
+      "en": "Use it to imagine something that is not so now, or that you don't expect to happen: Si tuviera dinero, viajaría más. The part with si takes the imperfecto de subjuntivo (tuviera, fuera, viviera); the other part takes the condicional (viajaría). The two parts can change places: Viajaría más si tuviera dinero. When the si part is clear, you can leave it out: Yo le daría una buena noticia. You make tuviera from the ellos form of the indefinido: tuvieron, tuviera; dijeron, dijera. Never put the condicional right after this si. Two more to know: ¿Y si …? (What if …?) and como si (as if).",
+      "nb": "Bruk det når du tenker deg noe som ikke er slik nå, eller som du ikke venter skal skje: Si tuviera dinero, viajaría más. Delen med si får imperfecto de subjuntivo (tuviera, fuera, viviera); den andre delen får condicional (viajaría). De to delene kan bytte plass: Viajaría más si tuviera dinero. Når si-delen er underforstått, kan du utelate den: Yo le daría una buena noticia. Du lager tuviera av ellos-formen i indefinido: tuvieron, tuviera; dijeron, dijera. Sett aldri condicional rett etter dette si. To til som er gode å kunne: ¿Y si …? (hva om …?) og como si (som om).",
+      "es": "Sirve para imaginar algo que ahora no es así o que no esperas que pase: Si tuviera dinero, viajaría más. La parte con si lleva el imperfecto de subjuntivo (tuviera, fuera, viviera); la otra parte lleva el condicional (viajaría). Las dos partes pueden cambiar de sitio: Viajaría más si tuviera dinero. Si la parte con si está clara, no hace falta decirla: Yo le daría una buena noticia. Tuviera sale de la forma de ellos del indefinido: tuvieron, tuviera; dijeron, dijera. No pongas nunca el condicional justo después de este si. Hay dos expresiones más: ¿Y si…?, para proponer o imaginar algo, y como si, para comparar.",
+      "fr": "Cela sert à imaginer quelque chose qui n'est pas vrai maintenant ou qui a peu de chances d'arriver : Si tuviera dinero, viajaría más. La partie avec si prend l'imperfecto de subjuntivo (tuviera, fuera, viviera) ; l'autre partie prend le condicional (viajaría). Les deux parties peuvent changer de place : Viajaría más si tuviera dinero. Quand la partie avec si est claire, on peut l'omettre : Yo le daría una buena noticia. On forme tuviera à partir de la forme ellos de l'indefinido : tuvieron, tuviera ; dijeron, dijera. Jamais de condicional juste après ce si. Deux autres expressions à connaître : ¿Y si…? (Et si… ?) et como si (comme si)."
+    }
+  },
+  "subjuntivo": {
+    "group": "present",
+    "name": "Presente de subjuntivo",
+    "purpose": {
+      "en": "Wishes, advice and feelings about what others do",
+      "nb": "Ønsker, råd og følelser knyttet til det andre gjør",
+      "es": "Deseos, consejos y sentimientos sobre lo que hacen otros",
+      "fr": "Souhaits, conseils et sentiments sur ce que font les autres"
+    },
+    "explanation": {
+      "en": "Use it after que when the first part is a wish, a request, advice or a feeling, and the second part is about someone else: Quiero que vengas. Os recomiendo que salgáis pronto. Es raro que no llame. It also comes after es necesario que, no creo que and antes de que, after ojalá and often after quizá, and after aunque when it means \"even if\". Use it after cuando when you talk about the future: Cuando llegues, comeremos. And use it for a person you don't know yet: Quien llegue tarde pagará. To make it, start from the yo form and change the vowel: hablo, hable; como, coma; salgo, salga. The spelling can change to keep the sound: tocar, toque. A few are irregular: ser, sea; ir, vaya; estar, esté.",
+      "nb": "Bruk den etter que når første del er et ønske, noe du ber om, et råd eller en følelse, og andre del handler om noen andre: Quiero que vengas. Os recomiendo que salgáis pronto. Es raro que no llame. Den kommer også etter es necesario que, no creo que og antes de que, etter ojalá og ofte etter quizá, og etter aunque når det betyr «selv om … kanskje». Bruk den etter cuando når du snakker om framtiden: Cuando llegues, comeremos. Og bruk den om en person du ikke vet hvem er ennå: Quien llegue tarde pagará. For å lage den starter du med yo-formen og bytter vokal: hablo, hable; como, coma; salgo, salga. Skrivemåten kan endre seg for å beholde lyden: tocar, toque. Noen få er uregelrette: ser, sea; ir, vaya; estar, esté.",
+      "es": "Va después de que cuando la primera parte es un deseo, una petición, un consejo o un sentimiento, y la segunda habla de otra persona: Quiero que vengas. Os recomiendo que salgáis pronto. Es raro que no llame. También va con es necesario que, no creo que y antes de que, con ojalá y muchas veces con quizá, y con aunque si algo es solo posible. Va con cuando si hablas del futuro: Cuando llegues, comeremos. Y se usa para una persona que todavía no conoces: Quien llegue tarde pagará. Para formarlo, empieza con la forma de yo y cambia la vocal: hablo, hable; como, coma; salgo, salga. A veces cambia la ortografía para mantener el sonido: tocar, toque. Algunos son irregulares: ser, sea; ir, vaya; estar, esté.",
+      "fr": "Il s'emploie après le mot que, quand la première partie est un souhait, une demande, un conseil ou un sentiment et que la seconde parle de quelqu'un d'autre : Quiero que vengas. Os recomiendo que salgáis pronto. Es raro que no llame. Il vient aussi après es necesario que, no creo que et antes de que, après ojalá et souvent après quizá, et après aunque au sens de « même si ». On l'emploie après cuando quand on parle du futur : Cuando llegues, comeremos. Et pour une personne que l'on ne connaît pas encore : Quien llegue tarde pagará. Pour le former, partez de la forme yo et changez la voyelle : hablo, hable ; como, coma ; salgo, salga. L'orthographe peut changer pour garder le son : tocar, toque. Quelques-uns sont irréguliers : ser, sea ; ir, vaya ; estar, esté."
+    }
+  }
+}

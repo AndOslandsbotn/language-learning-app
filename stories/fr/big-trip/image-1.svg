@@ -1,0 +1,38 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 800 520" role="img" aria-labelledby="title">
+<title id="title">Une carte avec un train</title>
+<rect width="800" height="520" fill="#fbf3e4"/>
+<g stroke="#3b3a40" stroke-width="5" stroke-linejoin="round" stroke-linecap="round">
+<g id="map">
+<path d="M60 80L240 50L420 84L600 50L740 82V462L600 432L420 466L240 432L60 462Z" fill="#ffffff"/>
+<path d="M240 50V432M420 84V466M600 50V432" fill="none" stroke-width="2"/>
+</g>
+<g id="sea">
+<path d="M740 82V462L600 432L470 456C500 420 520 400 560 392C610 380 590 330 620 300C650 268 630 220 660 190C690 160 680 110 700 73Z" fill="#6b9ac4"/>
+<path d="M660 340c12-10 20-10 32 0M650 384c12-10 20-10 32 0M690 256c10-8 16-8 26 0" fill="none"/>
+</g>
+<g id="route">
+<path d="M560 210C470 200 470 330 400 350C330 368 260 330 180 352" fill="none" stroke-dasharray="4 16" stroke-width="7"/>
+</g>
+<g id="towns">
+<circle cx="580" cy="212" r="15" fill="#f2c14e"/>
+<circle cx="392" cy="352" r="15" fill="#f2c14e"/>
+<circle cx="176" cy="352" r="15" fill="#f2c14e"/>
+</g>
+<g id="train">
+<path d="M150 156H330C372 156 398 190 398 226V244H150Z" fill="#d9534f"/>
+<rect x="172" y="176" width="46" height="34" rx="6" fill="#ffffff"/>
+<rect x="234" y="176" width="46" height="34" rx="6" fill="#ffffff"/>
+<path d="M300 176H336C352 180 364 194 368 210H300Z" fill="#ffffff"/>
+<path d="M150 226H398" fill="none" stroke-width="4"/>
+<circle cx="200" cy="252" r="17" fill="#f2c14e"/>
+<circle cx="270" cy="252" r="17" fill="#f2c14e"/>
+<circle cx="348" cy="252" r="17" fill="#f2c14e"/>
+<path d="M120 272H430" fill="none"/>
+</g>
+<g id="trees">
+<path d="M120 214v18" fill="none"/><circle cx="120" cy="202" r="18" fill="#6fa66b"/>
+<path d="M470 150v18" fill="none"/><circle cx="470" cy="138" r="18" fill="#6fa66b"/>
+<path d="M300 408v18" fill="none"/><circle cx="300" cy="396" r="18" fill="#6fa66b"/>
+</g>
+</g>
+</svg>

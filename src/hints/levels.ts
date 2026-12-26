@@ -1,6 +1,6 @@
 // How to write an explanation for a reader at each CEFR level. The user chooses the
 // level; both prompts (hints and flashcards) include only the rules of that level.
-import { LEVELS } from "../shared/languages.ts";
+import { LEVELS, NATIVES, type Language, type NativeCode } from "../shared/languages.ts";
 
 type Level = (typeof LEVELS)[number];
 
@@ -9,9 +9,12 @@ interface LevelRules {
   synonyms: string;
 }
 
+/** What every explanation is, at every level and in either language (Andreas decided this). */
+export const DEFINITION = `It is a definition, as in a dictionary: it says what the word itself means, in its dictionary form: a verb in the infinitive, a noun in the singular, never the tense, person or number that was met. Start with the definition itself, without "it means" or "this word". Say first what kind of thing, action or quality it is, then what sets it apart from others of that kind. Define a verb as an action and an adjective as a quality. For a word that is hard to define by itself, such as an auxiliary verb, a preposition or a conjunction, say what people use it for, like "used to say that...". No riddles, no lists of examples instead of a definition, and nothing about the page or the people in the sentence.`;
+
 const RULES: Record<Level, LevelRules> = {
   A1: {
-    explanation: `A complete beginner. One sentence of at most 10 words, in the present tense, with one main verb and no subordinate clause beyond a simple "that" or "where". Use only the few hundred most common everyday words (people, food, home, body, work, time, be, have, go, do, big, good). A concrete typical example is better than a definition.`,
+    explanation: `A complete beginner, in the first weeks of a course, who gives up at the first unknown word. One or two sentences of at most 6 words each, in the present tense, with no subordinate clauses. Use only words from the first weeks: family, food, home, body, animals, colours, numbers, days, be, have, go, do, eat, want, see, big, small, good. Define it as a first dictionary for small children does, with the simplest words there are. Good examples: EXAMPLES.`,
     synonyms: "Give one or two, only very common words.",
   },
   A2: {
@@ -36,5 +39,16 @@ const RULES: Record<Level, LevelRules> = {
   },
 };
 
-/** The rules for a level; an unknown one counts as B1. */
-export const levelRules = (level: string): LevelRules => RULES[(LEVELS as readonly string[]).includes(level) ? (level as Level) : "B1"];
+/** How to explain in the reader's main language. Used for hints and flashcards. */
+export function glossRules(lang: Language, native: NativeCode): string {
+  const { inPrompt: N, glossExample } = NATIVES[native];
+  return `For a reader who knows ${N} well but hardly any ${lang.englishName}. One sentence of at most 18 words, plain and concrete. ${DEFINITION} It is a hint and not the answer: it must not contain the translation, another form of it, a word from the same family, or any other single ${N} word that could stand as the translation. A good example, for the word that means "${glossExample[0]}": "${glossExample[1]}" Only ${N}.`;
+}
+
+/** The rules for a level; an unknown one counts as B1. The examples are in the language
+ *  being learned: after English ones Claude wrote whole explanations in English. */
+export function levelRules(level: string, lang: Language): LevelRules {
+  const rules = RULES[(LEVELS as readonly string[]).includes(level) ? (level as Level) : "B1"];
+  const examples = lang.examples.easy.map(([word, text]) => `"${text}" for "${word}"`).join(", ");
+  return { ...rules, explanation: rules.explanation.replace("EXAMPLES", examples) };
+}

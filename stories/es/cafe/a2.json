@@ -1,0 +1,45 @@
+{
+  "storyId": "cafe",
+  "level": "A2",
+  "title": "El café de enfrente",
+  "grammarFocus": {
+    "id": "comparaciones",
+    "name": "Comparaciones",
+    "purpose": "Saying that something is more, less or equally so",
+    "example": "Aquí hay más sorpresas que en un cumpleaños."
+  },
+  "alsoAppears": ["presente", "indefinido-imperfecto", "preterito-perfecto"],
+  "targetWords": ["camarero", "tostada", "enfrente", "barato", "rápido", "bandeja", "aburrido", "tarta"],
+  "paragraphs": [
+    "Ana desayunaba todos los días en el mismo café. El camarero se llamaba Tomás y era muy simpático, pero siempre se equivocaba.",
+    "Un lunes, Ana vio un café nuevo enfrente. Era más grande que el café de siempre, y Ana entró a desayunar.",
+    "Allí todo fue perfecto. El café llegó en dos minutos, y la tostada era tan grande como el plato. El camarero no se equivocó, pero tampoco dijo nada.",
+    "Al día siguiente, Ana volvió al café de Tomás. En la mesa de al lado estaba don Julio, el señor del té.",
+    "—Ayer no la vi por aquí —dijo él.",
+    "—Desayuné enfrente —contestó Ana en voz baja—. Es más barato que este café.",
+    "—¿Y qué tal las tostadas?",
+    "—Son mejores que estas. Y allí el camarero es más rápido que Tomás.",
+    "Tomás lo oyó todo. Se puso muy rojo y se fue a la cocina.",
+    "—Entonces, ¿por qué ha vuelto? —preguntó don Julio.",
+    "En ese momento Tomás salió con una bandeja. Traía un zumo, una sopa y un trozo de tarta.",
+    "—Tomás, yo he pedido un café con leche —dijo Ana.",
+    "—¡Ay, perdón! Hoy estoy más nervioso que nunca.",
+    "Ana probó la tarta. Era la mejor tarta de la ciudad.",
+    "—Por esto he vuelto —le dijo a don Julio—. Enfrente, el desayuno es tan aburrido como un lunes. Aquí hay más sorpresas que en un cumpleaños.",
+    "Don Julio se rio y miró su taza.",
+    "—Es verdad —dijo—. Yo pido un té todos los días desde hace diez años, ¡y solo lo he tomado tres veces!"
+  ],
+  "focusSpans": [
+    { "paragraph": 1, "start": 46, "end": 60, "text": "más grande que" },
+    { "paragraph": 2, "start": 71, "end": 86, "text": "tan grande como" },
+    { "paragraph": 5, "start": 50, "end": 64, "text": "más barato que" },
+    { "paragraph": 7, "start": 5, "end": 16, "text": "mejores que" },
+    { "paragraph": 7, "start": 46, "end": 60, "text": "más rápido que" },
+    { "paragraph": 12, "start": 24, "end": 40, "text": "más nervioso que" },
+    { "paragraph": 13, "start": 24, "end": 32, "text": "la mejor" },
+    { "paragraph": 14, "start": 68, "end": 85, "text": "tan aburrido como" },
+    { "paragraph": 14, "start": 105, "end": 122, "text": "más sorpresas que" }
+  ],
+  "sources": [],
+  "status": "approved"
+}

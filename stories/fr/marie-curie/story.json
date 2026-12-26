@@ -1,0 +1,19 @@
+{
+  "id": "marie-curie",
+  "language": "fr",
+  "variety": "fr-FR",
+  "category": "famous-people",
+  "factual": true,
+  "title": "Marie Curie",
+  "levels": ["A1", "A2", "B1", "B2"],
+  "images": [
+    {
+      "file": "image-1.jpg",
+      "alt": "Marie Curie, assise dans son laboratoire devant des appareils scientifiques",
+      "sourceUrl": "https://commons.wikimedia.org/wiki/File:Marie_Curie_in_her_laboratory.jpg",
+      "author": "Unknown author",
+      "licence": "Public domain",
+      "licenceUrl": "https://creativecommons.org/publicdomain/mark/1.0/"
+    }
+  ]
+}

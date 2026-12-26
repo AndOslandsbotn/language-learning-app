@@ -3,7 +3,8 @@
 // the panel at the bottom of the screen (the app).
 import { ext } from "./shared/ext.ts";
 import { APP_TEXT, languageName } from "./shared/app-text.ts";
-import { errorText, type ConjugationReply, type LookupReply, type Request } from "./shared/messages.ts";
+import { errorText, type ConjugationReply, type LookupReply, type Request, type VerbsReply } from "./shared/messages.ts";
+import { type FoundVerb, placeNames } from "./shared/find-verb.ts";
 import type { FlagReason, HintDepth, HintResult, LookupRequest } from "./shared/types.ts";
 import {
   grammarLine,
@@ -14,10 +15,16 @@ import {
   type Language,
   type Mood,
   type NativeCode,
+  textCode,
+  uiOf,
 } from "./shared/languages.ts";
 import { fullTable, moodOf, personIndex } from "./shared/conjugate.ts";
 import { allTenses, nonFiniteLine, tenseBlock } from "./conjugation-view.ts";
-import { getSettings } from "./shared/storage.ts";
+import { hintsOf } from "./shared/cards.ts";
+import { DRILL_STYLE, startDrill } from "./drill-view.ts";
+import { canDrill, type Drills } from "./shared/drill.ts";
+import { getSettings, getDrills } from "./shared/storage.ts";
+import { speakButton } from "./speak.ts";
 
 /** Where the hints are shown. */
 export interface HintHost {
@@ -44,17 +51,22 @@ export const STYLE = `
   .box { overflow: auto; }
   .box.wide { width: min(480px, calc(100vw - 16px)); max-width: none; }
   button.small { font-size: 12px; padding: 1px 8px; }
+  .row + div > .grammar:first-child, .row + div > .tabs:first-child { margin-top: 8px; }
   .conj { font-size: 13px; line-height: 1.4; }
   .conj .row { margin: 4px 0 8px; }
   .tense { padding: 3px 6px; border-radius: 5px; }
   .tense.seen { background: #eef5fc; }
   .tname { font-size: 12px; font-weight: 600; color: #2b6cb0; }
   .line.me { font-weight: 600; }
+  .line.now { background: #cfe3f8; border-radius: 3px; }
+  .tname { display: flex; align-items: center; }
+  .tname .say { flex: none; margin: -4px 0 -4px 2px; padding: 4px 6px; }
   .grid { display: grid; grid-template-columns: 1fr 1fr; gap: 6px 10px; margin-top: 4px; }
   .tabs { display: flex; flex-wrap: wrap; gap: 4px; margin: 6px 0 2px; }
   .tabs button[aria-pressed="true"] { background: #2b6cb0; border-color: #2b6cb0; color: #fff; }
   .nonfinite { font-size: 12px; color: #555; }
   .hint { margin: 2px 0 6px; }
+  .easy { margin-bottom: 0; font-weight: 600; }
   .label { font-size: 11px; color: #666; text-transform: uppercase; letter-spacing: .04em; }
   .note { font-size: 12px; color: #8a5a00; margin-top: 6px; }
   .err { color: #a00; }
@@ -75,6 +87,10 @@ export const STYLE = `
     border-radius: 50%; border: 1px solid #1d5fa8; background: #2b6cb0; color: #fff;
     font: 600 14px/24px system-ui, sans-serif; text-align: center;
     box-shadow: 0 2px 8px rgba(0,0,0,.25); }
+  .ask.quiz { background: #fff; color: #1d5fa8; }
+  .ask.quiz:hover, .ask.quiz:focus-visible { color: #fff; }
+  .ask.conj { width: auto; padding: 0 10px; border-radius: 13px; background: #fff; color: #1d5fa8; font-size: 13px; }
+  .ask.conj:hover, .ask.conj:focus-visible { color: #fff; }
   .bar { position: fixed; z-index: 2147483647; display: flex; gap: 2px; padding: 2px; background: #fff;
     border: 1px solid #ccc; border-radius: 7px; box-shadow: 0 2px 8px rgba(0,0,0,.2); }
   .bar button { width: 30px; height: 24px; padding: 0; border: 0; background: none; font: 600 14px/24px system-ui, sans-serif; }
@@ -82,18 +98,33 @@ export const STYLE = `
   .bar .know:hover, .bar .know:focus-visible { background: #e3f3e3; }
   .bar .more { color: #2b6cb0; }
   .bar .more:hover, .bar .more:focus-visible { background: #e3eefa; }
+  .bar .quiz { color: #2b6cb0; }
+  .bar .quiz:hover, .bar .quiz:focus-visible { background: #e3eefa; }
+  .bar .conj { width: auto; padding: 0 8px; color: #2b6cb0; font-size: 13px; }
+  .bar .conj:hover, .bar .conj:focus-visible { background: #e3eefa; }
   .knew { color: #2a7a2a; }
+  .say { display: inline-flex; align-items: center; gap: 4px; margin-left: 6px; padding: 2px 6px; border-color: transparent;
+    background: none; color: #2b6cb0; font-weight: 400; font-size: 12px; vertical-align: middle; }
+  .say:hover, .say:focus-visible { background: #e3eefa; }
+  .ask.say { display: block; margin: 0; padding: 0; border-color: #1d5fa8; background: #fff; color: #1d5fa8; }
+  .ask.say:hover, .ask.say:focus-visible { background: #e3eefa; }
+  .bar .say { display: block; margin: 0; color: #2b6cb0; }
+  .pick { position: fixed; z-index: 2147483647; display: flex; gap: 6px; }
+  .pick .many { position: static; }
+  .many.say { display: block; margin: 0; border-color: #1d5fa8; color: #1d5fa8; }
+  .many.say:hover, .many.say:focus-visible { background: #e3eefa; }
   .many { position: fixed; z-index: 2147483647; padding: 5px 12px; border-radius: 16px; border: 1px solid #2a7a2a;
     background: #fff; color: #1f641f; font: 600 13px/1.4 system-ui, sans-serif; box-shadow: 0 2px 8px rgba(0,0,0,.2); }
   .many:hover, .many:focus-visible { background: #e3f3e3; }
   .dock { position: fixed; z-index: 2147483646; right: 16px; bottom: 16px; display: flex; align-items: center; gap: 6px;
     max-width: calc(100vw - 32px); box-sizing: border-box; padding: 6px 8px 6px 12px; font: 13px/1.4 system-ui, sans-serif;
     color: #1a1a1a; background: #fff; border: 1px solid #ccc; border-radius: 10px; box-shadow: 0 4px 16px rgba(0,0,0,.2); }
+  .dock.aside { right: 72px; max-width: calc(100vw - 88px); }
   .dock .all { border-color: #2a7a2a; color: #1f641f; background: #fff; font-weight: 600; }
   .dock .all:hover { background: #e3f3e3; }
   .dock .close { border-color: transparent; background: none; color: #666; padding: 3px 7px; }
   .ask:hover, .ask:focus-visible { background: #1d5fa8; outline: 2px solid #9cc3ef; }
-`;
+${DRILL_STYLE}`;
 
 export function el(tag: string, cls: string, text: string): HTMLElement {
   const e = document.createElement(tag);
@@ -102,16 +133,50 @@ export function el(tag: string, cls: string, text: string): HTMLElement {
   return e;
 }
 
+/** What to tell when something could not be read aloud. */
+export const noVoice = (native: NativeCode, code: string | null) =>
+  APP_TEXT[native].noVoice(code ? languageName(native, code) : "");
+
+/** Loudspeakers for a word and for the sentence it is in. `code` finds the language when one
+ *  is pressed; what went wrong is shown in `note`. */
+export function sayButtons(
+  host: HintHost,
+  req: Pick<LookupRequest, "word" | "sentence">,
+  code: () => string | null | Promise<string | null>,
+  note: HTMLElement,
+): HTMLElement[] {
+  const t = APP_TEXT[host.native];
+  const button = (text: string, label: string, caption?: string) =>
+    speakButton({
+      text,
+      code,
+      label,
+      stop: t.stopListening,
+      caption,
+      failed: (found) => {
+        note.replaceChildren(el("div", "note", noVoice(host.native, found)));
+        host.changed();
+      },
+    });
+  const word = button(req.word, t.listen);
+  if (!/\p{L}/u.test(req.sentence.replace(req.word, ""))) return [word];
+  return [word, button(req.sentence, `${t.listen}: ${t.sentence}`, t.sentence)];
+}
+
+/** The reader's level, by which hints count, and the hints to show. */
+type Shown = Pick<Extract<LookupReply, { ok: true }>, "level" | "kinds">;
+
 function renderHints(
   host: HintHost,
   body: HTMLElement,
   lang: Language,
   id: string | null,
   result: HintResult,
+  { level, kinds }: Shown,
   notes: string[],
   req: LookupRequest,
 ) {
-  const ui = lang.ui;
+  const ui = uiOf(lang.code);
   const grammar = el("div", "", "");
   const hints = el("div", "", "");
   body.replaceChildren(grammar, hints);
@@ -119,20 +184,33 @@ function renderHints(
   const flagArea = el("div", "", "");
   body.append(flagArea);
   let flagged = false;
-  let depth: HintDepth = 1;
+  // Which hints there are depends on the level or the settings: see hint-plan.ts.
+  const { easy, gloss } = result;
+  const steps = hintsOf({
+    explanation: result.hint1, synonyms: result.hint2, translation: result.hint3, native: host.native, ...(easy ? { easy } : {}), ...(gloss ? { gloss } : {}),
+  }, level, kinds);
+  let shown = 1;
   // The deepest hint shown is what gets recorded; stepping back does not undo it.
-  let deepest: HintDepth = 1;
+  let deepest: HintDepth = steps[0]?.depth ?? 1;
   const draw = () => {
-    hints.replaceChildren(el("div", "label", ui.hint), el("div", "hint", result.hint1));
-    if (depth >= 2) hints.append(el("div", "label", ui.synonyms), el("div", "hint", result.hint2.join(", ")));
-    if (depth >= 3) hints.append(el("div", "label", ui.translation[host.native]), el("div", "hint", result.hint3));
+    hints.replaceChildren();
+    for (const h of steps.slice(0, shown)) {
+      const text = el("div", "hint", h.text);
+      if (h.kind === "translation" || h.kind === "gloss") text.lang = host.native;
+      hints.append(
+        el("div", "label", h.kind === "translation" || h.kind === "gloss" ? ui[h.kind][host.native] : ui[h.kind]),
+        ...(h.easy ? [el("div", "hint easy", h.easy)] : []),
+        text,
+      );
+    }
     for (const n of notes) hints.append(el("div", "note", n));
     const row = el("div", "row", "");
-    if (depth < 3) {
+    if (shown < steps.length) {
       const more = el("button", "", ui.more);
       more.addEventListener("click", (ev) => {
         ev.stopPropagation();
-        depth = (depth + 1) as HintDepth;
+        shown++;
+        const { depth } = steps[shown - 1]!;
         if (depth > deepest) {
           deepest = depth;
           if (id) void ext.runtime.sendMessage({ type: "hintDepth", id, depth } satisfies Request);
@@ -141,11 +219,11 @@ function renderHints(
       });
       row.append(more);
     }
-    if (depth > 1) {
+    if (shown > 1) {
       const less = el("button", "", ui.less);
       less.addEventListener("click", (ev) => {
         ev.stopPropagation();
-        depth = (depth - 1) as HintDepth;
+        shown--;
         draw();
       });
       row.append(less);
@@ -179,9 +257,9 @@ function renderHints(
 }
 
 /** Shows hints saved with an earlier lookup: free, and with a note that says so. */
-export function showSaved(host: HintHost, body: HTMLElement, lang: Language, id: string | null, result: HintResult, req: LookupRequest) {
+export function showSaved(host: HintHost, body: HTMLElement, lang: Language, id: string | null, result: HintResult, shown: Shown, req: LookupRequest) {
   body.lang = lang.code;
-  renderHints(host, body, lang, id, result, [APP_TEXT[host.native].app.savedHints], req);
+  renderHints(host, body, lang, id, result, shown, [APP_TEXT[host.native].app.savedHints], req);
 }
 
 const FLAG_REASONS: FlagReason[] = ["gives_away", "wrong_meaning", "wrong_grammar", "other"];
@@ -194,7 +272,7 @@ function showFlagForm(
   onSaved: () => void,
   send: (reasons: FlagReason[], note: string) => Promise<unknown>,
 ) {
-  const t = lang.ui.flag;
+  const t = uiOf(lang.code).flag;
   if (area.firstChild) {
     area.replaceChildren(); // a second click on the flag closes the form
     return;
@@ -246,13 +324,15 @@ function showFlagForm(
   });
 }
 
-/** The grammar line and, for verbs, a button that shows the conjugation:
- *  first the tense seen with all persons, then every tense by mood. */
+/** The grammar line and, for verbs, the button for the conjugation. */
 function renderGrammar(host: HintHost, wrap: HTMLElement, lang: Language, result: HintResult, word: string) {
-  const ui = lang.ui;
   wrap.append(el("div", "grammar", grammarLine(lang, result)));
-  if (result.partOfSpeech !== "verb") return;
+  if (result.partOfSpeech === "verb") conjugationOf(host, wrap, lang, result, word);
+}
 
+/** A button that shows a verb's conjugation: first the tense of the form in `verb`, then all. */
+export function conjugationOf(host: HintHost, wrap: HTMLElement, lang: Language, result: Pick<HintResult, "lemma" | "verb">, word: string) {
+  const ui = uiOf(lang.code);
   const seen = result.verb?.form;
   const seenFinite = lang.verbForms.find((f) => f.code === seen)?.finite ?? false;
   const me = personIndex(result.verb);
@@ -265,10 +345,11 @@ function renderGrammar(host: HintHost, wrap: HTMLElement, lang: Language, result
   wrap.append(conj, row);
 
   let table: Record<string, string[]> | null = null;
+  let drills: Drills = {};
   let step = 0;
   let tab: Mood = moodOf(lang, seen);
 
-  const verb = () => ({ lang, lemma: result.lemma, full: table! });
+  const verb = () => ({ lang, lemma: result.lemma, full: table!, drills, native: host.native });
   const met = {
     tense: (code: string) => code === seen,
     line: (code: string, person: number | null) => (code === seen && person === me ? "me" : ""),
@@ -320,6 +401,7 @@ function renderGrammar(host: HintHost, wrap: HTMLElement, lang: Language, result
         conj.replaceChildren(el("div", "err", errorText(APP_TEXT[host.native], reply)));
         return;
       }
+      drills = await getDrills();
       table = fullTable(lang, reply.table);
     }
     step = Math.min(2, step + 1);
@@ -329,6 +411,98 @@ function renderGrammar(host: HintHost, wrap: HTMLElement, lang: Language, result
     ev.stopPropagation();
     step = Math.max(0, step - 1);
     draw();
+  });
+}
+
+/** The verbs a selected word can be a form of, when it is one word in a language the user is
+ *  learning. Free, and nothing leaves the device. */
+export async function verbsOf(
+  host: HintHost,
+  req: Pick<LookupRequest, "word" | "sentence" | "paragraph">,
+  detect: (text: string) => Promise<string | null>,
+): Promise<{ lang: Language; verbs: FoundVerb[] } | null> {
+  if (/\s/.test(req.word)) return null;
+  try {
+    const code = await detect(req.paragraph || req.sentence);
+    if (!isLangCode(code)) return null;
+    const reply = (await ext.runtime.sendMessage({
+      type: "verbs",
+      language: code,
+      word: req.word,
+      sentence: req.sentence,
+      url: host.url(),
+    } satisfies Request)) as VerbsReply | undefined;
+    return reply?.verbs.length ? { lang: LANGUAGES[code], verbs: reply.verbs } : null;
+  } catch {
+    return null; // the button is an extra: without an answer it stays away
+  }
+}
+
+/** The whole conjugation of a word's verb, with the word marked in it. When it can be
+ *  a form of several verbs (fue: ir, ser), a button for each. */
+export function showVerbs(host: HintHost, body: HTMLElement, lang: Language, verbs: FoundVerb[]) {
+  body.lang = lang.code;
+  let drills: Drills = {};
+  let redraw = () => {};
+  const open = (verb: FoundVerb, chosen?: Mood) => {
+    redraw = () => open(verb, chosen);
+    const { lemma, places, table } = verb;
+    const finite = lang.verbForms.find((f) => f.finite && places.some((p) => p.form === f.code));
+    const tab = chosen ?? moodOf(lang, finite?.code);
+    const met = {
+      tense: (code: string) => places.some((p) => p.form === code),
+      line: (code: string, person: number | null) => (places.some((p) => p.form === code && p.person === person) ? "me" : ""),
+    };
+    const conj = el("div", "conj", "");
+    conj.append(...allTenses({ lang, lemma, full: fullTable(lang, table), drills, native: host.native }, tab, (m) => open(verb, m), met));
+    const parts = [el("div", "grammar", `${lang.partOfSpeech.verb} · ${lemma} — ${placeNames(lang, places)}`), conj];
+    if (verbs.length > 1) {
+      const choice = el("div", "tabs", "");
+      for (const v of verbs) {
+        const b = el("button", "small", v.lemma);
+        b.setAttribute("aria-pressed", String(v === verb));
+        b.addEventListener("click", (ev) => {
+          ev.stopPropagation();
+          open(v);
+        });
+        choice.append(b);
+      }
+      parts.unshift(choice);
+    }
+    body.replaceChildren(...parts);
+    host.changed();
+  };
+  host.wide(true);
+  open(verbs[0]!);
+  void getDrills().then((d) => {
+    drills = d;
+    if (body.isConnected && Object.keys(d).length) redraw();
+  });
+}
+
+/** The Q button: a quiz on the conjugation of a word's verb. None for verbs without one (can, must). */
+export function quizButton(lang: Language, verbs: readonly FoundVerb[], cls: string): HTMLButtonElement | null {
+  if (!verbs.some((v) => canDrill(lang.code, v.lemma))) return null;
+  const b = el("button", cls, "Q") as HTMLButtonElement;
+  b.title = uiOf(lang.code).drill.quiz;
+  b.setAttribute("aria-label", b.title);
+  b.lang = textCode(lang.code);
+  return b;
+}
+
+/** Runs that quiz in `body`. Free: the forms are already on this device. */
+export async function quizVerbs(host: HintHost, body: HTMLElement, req: Pick<LookupRequest, "word" | "sentence">, lang: Language, verbs: FoundVerb[]) {
+  host.wide(true);
+  startDrill(body, {
+    lang,
+    verbs: verbs.filter((v) => canDrill(lang.code, v.lemma)),
+    seen: { word: req.word, sentence: req.sentence },
+    drills: await getDrills(),
+    save: (lemma, part, written, etre) =>
+      ext.runtime.sendMessage({ type: "drill", language: lang.code, lemma, part, written, etre, url: host.url() } satisfies Request),
+    notSaved: APP_TEXT[host.native].reloadAndRetry,
+    close: host.close,
+    changed: host.changed,
   });
 }
 
@@ -395,6 +569,7 @@ export async function lookUp(
     return;
   }
   const notes: string[] = [];
+  if (!reply.placeholder) notes.push(text().source[reply.source]);
   if (reply.budgetWarning) notes.push(text().nearLimit);
-  renderHints(host, body, lang, reply.id, reply.result, notes, { ...req, language: lang.code });
+  renderHints(host, body, lang, reply.id, reply.result, reply, notes, { ...req, language: lang.code });
 }

@@ -1,0 +1,16 @@
+{
+  "id": "market",
+  "language": "es",
+  "variety": "es-ES",
+  "category": "dialogue",
+  "factual": false,
+  "title": "En el mercado",
+  "levels": ["A0", "A1", "A2", "B1"],
+  "images": [
+    {
+      "file": "image-1.svg",
+      "alt": "Un puesto del mercado con una caja de manzanas, una caja de peras, una bolsa y una moneda",
+      "own": true
+    }
+  ]
+}

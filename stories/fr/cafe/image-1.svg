@@ -1,0 +1,25 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 800 520" role="img" aria-labelledby="title">
+<title id="title">Un café crème, une tartine et un thé</title>
+<rect width="800" height="520" fill="#fbf3e4"/>
+<g stroke="#3b3a40" stroke-width="5" stroke-linejoin="round" stroke-linecap="round">
+<g transform="translate(0 -70)"><g id="table">
+<ellipse cx="400" cy="392" rx="350" ry="92" fill="#b9855a"/>
+<path d="M340 482L322 584M460 482L478 584" fill="none"/>
+</g>
+<g id="coffee">
+<g transform="translate(200 330) scale(1.15)"><ellipse cx="0" cy="58" rx="92" ry="16" fill="#ffffff"/><path d="M46-10C84-16 84 34 40 30" fill="none"/><path d="M-56-22H56C56 24 38 52 0 52C-38 52-56 24-56-22Z" fill="#ffffff"/><ellipse cx="0" cy="-22" rx="56" ry="13" fill="#c99a6e"/></g>
+<path d="M186 276c-12-14 12-22 0-38" fill="none"/><path d="M212 276c-12-14 12-22 0-38" fill="none"/>
+</g>
+<g id="toast">
+<ellipse cx="408" cy="404" rx="126" ry="36" fill="#ffffff"/>
+<path d="M318 392C304 350 330 334 356 342C384 326 436 326 460 342C488 334 512 350 498 392C470 408 346 408 318 392Z" fill="#f2c14e"/>
+<path d="M340 384C332 358 356 352 372 356C396 346 424 346 446 356C464 352 484 360 476 384C450 394 366 394 340 384Z" fill="#d9534f"/>
+</g>
+<g id="tea">
+<g transform="translate(610 330) scale(1.15)"><ellipse cx="0" cy="58" rx="92" ry="16" fill="#ffffff"/><path d="M46-10C84-16 84 34 40 30" fill="none"/><path d="M-56-22H56C56 24 38 52 0 52C-38 52-56 24-56-22Z" fill="#ffffff"/><ellipse cx="0" cy="-22" rx="56" ry="13" fill="#6fa66b"/></g>
+<path d="M596 276c-12-14 12-22 0-38" fill="none"/><path d="M622 276c-12-14 12-22 0-38" fill="none"/>
+<path d="M664 306C690 300 694 330 690 344" fill="none"/>
+<rect x="676" y="344" width="28" height="30" rx="4" fill="#f2c14e"/>
+</g></g>
+</g>
+</svg>

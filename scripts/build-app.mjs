@@ -3,6 +3,7 @@
 // Usage: node scripts/build-app.mjs <folder>
 import * as esbuild from "esbuild";
 import { cp, mkdir, readFile, writeFile } from "node:fs/promises";
+import { buildStories } from "./stories.mjs";
 import { SUPABASE_URL } from "../src/shared/config.ts";
 
 const out = process.argv[2];
@@ -34,8 +35,9 @@ html = replace(
   '<link rel="stylesheet" href="home.css">',
   `<link rel="stylesheet" href="home.css">
   <link rel="stylesheet" href="app.css">
-  <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data:; connect-src https://api.anthropic.com ${SUPABASE_URL}">`,
+  <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data:; connect-src 'self' https://api.anthropic.com ${SUPABASE_URL}">`,
 );
 await writeFile(`${out}/app.html`, html);
 await cp("static/home.css", `${out}/home.css`);
+await buildStories(`${out}/stories`, false);
 await cp("android/app.css", `${out}/app.css`);

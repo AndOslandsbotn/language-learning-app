@@ -1,0 +1,19 @@
+{
+  "id": "ramon-y-cajal",
+  "language": "es",
+  "variety": "es-ES",
+  "category": "famous-people",
+  "factual": true,
+  "title": "Santiago Ramón y Cajal",
+  "levels": ["A1", "A2", "B1", "B2"],
+  "images": [
+    {
+      "file": "image-1.jpg",
+      "alt": "Santiago Ramón y Cajal, sentado en su laboratorio con un microscopio",
+      "sourceUrl": "https://commons.wikimedia.org/wiki/File:Ram%C3%B3n_y_Cajal_ca._1884-1887_(autorretrato).jpg",
+      "author": "Santiago Ramón y Cajal",
+      "licence": "Public domain",
+      "licenceUrl": "https://creativecommons.org/publicdomain/mark/1.0/"
+    }
+  ]
+}

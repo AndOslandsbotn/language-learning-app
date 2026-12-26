@@ -1,0 +1,52 @@
+{
+  "storyId": "sagrada-familia",
+  "level": "A2",
+  "title": "El arquitecto sin prisa",
+  "grammarFocus": {
+    "id": "preterito-indefinido",
+    "name": "Pretérito indefinido",
+    "purpose": "Finished events in the past",
+    "example": "Trabajó en la Sagrada Familia más de cuarenta años."
+  },
+  "alsoAppears": ["presente", "imperfecto"],
+  "targetWords": ["obra", "arquitecto", "plano", "columna", "taller", "tranvía", "atropellar", "reconocer"],
+  "paragraphs": [
+    "Las obras de la Sagrada Familia empezaron en 1882. El primer arquitecto dejó el proyecto muy pronto, y en 1883 llegó otro. Se llamaba Antoni Gaudí y tenía treinta y un años.",
+    "Gaudí cambió los planos casi por completo. De niño le gustaba mirar los árboles, las flores y los animales. Por eso imaginó una iglesia con columnas como árboles. En una entrada, debajo de otras dos columnas, puso dos tortugas de piedra.",
+    "Trabajó en la Sagrada Familia más de cuarenta años. Las obras iban muy despacio, pero él estaba tranquilo. Según una historia famosa, un día dijo: «Mi cliente no tiene prisa». Su cliente era Dios.",
+    "Con el tiempo, Gaudí dejó todos sus otros trabajos. En sus últimos meses vivió en su taller, en la iglesia. Tenía pocas cosas y llevaba ropa vieja.",
+    "Una tarde de junio de 1926, Gaudí salió para ir a otra iglesia, como todos los días. En la calle, un tranvía lo atropelló. Nadie reconoció al famoso arquitecto, porque parecía un hombre pobre. Lo llevaron a un hospital para pobres. Al día siguiente, un cura de la Sagrada Familia lo encontró allí. Gaudí murió tres días después del accidente.",
+    "Miles de personas salieron a la calle para decirle adiós. Gaudí no vio su iglesia terminada, pero otros arquitectos continuaron su trabajo. Hoy las obras siguen.",
+    "¿Y las tortugas? Todavía están allí, debajo de sus columnas. Ellas tampoco tienen prisa."
+  ],
+  "focusSpans": [
+    { "paragraph": 0, "start": 32, "end": 41, "text": "empezaron" },
+    { "paragraph": 0, "start": 72, "end": 76, "text": "dejó" },
+    { "paragraph": 0, "start": 111, "end": 116, "text": "llegó" },
+    { "paragraph": 1, "start": 6, "end": 12, "text": "cambió" },
+    { "paragraph": 1, "start": 116, "end": 123, "text": "imaginó" },
+    { "paragraph": 1, "start": 209, "end": 213, "text": "puso" },
+    { "paragraph": 2, "start": 0, "end": 7, "text": "Trabajó" },
+    { "paragraph": 2, "start": 141, "end": 145, "text": "dijo" },
+    { "paragraph": 3, "start": 21, "end": 25, "text": "dejó" },
+    { "paragraph": 3, "start": 73, "end": 78, "text": "vivió" },
+    { "paragraph": 4, "start": 34, "end": 39, "text": "salió" },
+    { "paragraph": 4, "start": 112, "end": 121, "text": "atropelló" },
+    { "paragraph": 4, "start": 129, "end": 138, "text": "reconoció" },
+    { "paragraph": 4, "start": 196, "end": 204, "text": "llevaron" },
+    { "paragraph": 4, "start": 283, "end": 291, "text": "encontró" },
+    { "paragraph": 4, "start": 304, "end": 309, "text": "murió" },
+    { "paragraph": 5, "start": 18, "end": 26, "text": "salieron" },
+    { "paragraph": 5, "start": 67, "end": 70, "text": "vio" },
+    { "paragraph": 5, "start": 116, "end": 127, "text": "continuaron" }
+  ],
+  "sources": [
+    "https://sagradafamilia.org/en/history-of-the-temple",
+    "https://en.wikipedia.org/wiki/Sagrada_Fam%C3%ADlia",
+    "https://en.wikipedia.org/wiki/Antoni_Gaud%C3%AD",
+    "https://www.casabatllo.es/en/antoni-gaudi/died/",
+    "https://en.ara.cat/culture/how-was-gaudi-s-funeral_1_5661658.html",
+    "https://www.theartnewspaper.com/2026/06/04/gaudis-sagrada-familia-finally-shakes-off-its-incompletable-tag-as-pope-prepares-to-inaugurate-tallest-and-final-tower"
+  ],
+  "status": "approved"
+}

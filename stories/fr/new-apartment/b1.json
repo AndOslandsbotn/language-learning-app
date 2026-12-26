@@ -1,0 +1,48 @@
+{
+  "storyId": "new-apartment",
+  "level": "B1",
+  "title": "Des mots dans l’escalier",
+  "grammarFocus": {
+    "id": "subjonctif",
+    "name": "Le subjonctif présent",
+    "purpose": "Wishes, feelings, doubt and what must be done",
+    "example": "C’est bizarre qu’on n’entende rien."
+  },
+  "alsoAppears": ["passe-compose", "imparfait-passe-compose"],
+  "targetWords": ["voisin", "trompette", "mot", "bruyant", "réponse", "concert", "bouteille", "douche", "silence", "grippe"],
+  "paragraphs": [
+    "Laura et Nico habitaient dans leur nouvel appartement depuis deux semaines quand ils ont écrit le premier mot. Le voisin du dessus jouait de la trompette tous les soirs jusqu’à minuit, sauf le lundi.",
+    "« Cher voisin, nous adorons la musique, mais nous aimerions que vous ne jouiez pas après dix heures, parce que nous nous levons très tôt. Laura et Nico, cinquième étage. »",
+    "Le lendemain, ils ont trouvé la réponse sur leur porte. Elle était écrite sur un très beau papier.",
+    "« Chers voisins, je suis désolé que vous ne puissiez pas dormir. Il faut que je sois prêt pour un concert important en avril, donc je travaille presque tous les jours. J’espère que vous comprendrez. Oscar, sixième étage. »",
+    "— C’est un voisin très poli, a dit Nico.",
+    "— Et très bruyant, a répondu Laura, et elle a écrit un autre mot tout de suite.",
+    "« Cher Oscar, merci pour votre mot, mais nous préférerions que vous jouiez l’après-midi, quand nous ne sommes pas là. »",
+    "La réponse est arrivée avec un paquet de biscuits.",
+    "« L’après-midi, je donne des cours à des enfants. Mais il vaut peut-être mieux que je joue dans la cuisine, qui est plus petite. Je voudrais vraiment que ça marche ! »",
+    "Ça n’a pas marché. La cuisine d’Oscar était juste au-dessus du couloir où Laura et Nico avaient leur frigo, et chaque soir, les bouteilles dansaient avec la trompette.",
+    "Les mots ont continué tout l’hiver, et ils ne parlaient plus seulement du bruit. Oscar leur a conseillé un supermarché pas cher, et Nico lui a expliqué comment réparer sa douche. Ils ne se voyaient jamais, parce qu’Oscar dormait encore quand ils partaient. Laura imaginait un vieux monsieur très sérieux, avec une moustache et un costume noir.",
+    "Mais en avril, tout à coup, la trompette s’est arrêtée. Une nuit silencieuse est passée, puis une semaine entière. Le premier jour, Nico était content de pouvoir enfin dormir. Le septième, il ne pensait plus la même chose.",
+    "— J’ai peur qu’il soit malade, a-t-il dit. C’est bizarre qu’on n’entende rien.",
+    "Ils sont montés au sixième étage et ils ont frappé à la porte. Un garçon d’une vingtaine d’années leur a ouvert, une couverture sur les épaules et le nez tout rouge : il avait la grippe.",
+    "— C’est toi, Oscar, l’homme à la trompette ? a demandé Laura, très surprise.",
+    "— Oui, c’est moi, a-t-il dit d’une petite voix. Désolé pour le silence, mais le concert est dans dix jours et le médecin veut que je dorme.",
+    "Cet après-midi-là, Laura lui a apporté une soupe, et Nico a réparé une fenêtre qui fermait mal. Trois jours plus tard, à onze heures du soir, la trompette a recommencé à jouer. Les deux amis se sont assis dans le couloir, à côté du frigo, et ils ont écouté jusqu’à la fin.",
+    "Le lendemain matin, Oscar a trouvé un nouveau mot sur sa porte.",
+    "« Cher voisin, nous voulons que tu joues tous les jours après dix heures, sauf le lundi. »"
+  ],
+  "focusSpans": [
+    { "paragraph": 1, "start": 72, "end": 78, "text": "jouiez" },
+    { "paragraph": 3, "start": 44, "end": 52, "text": "puissiez" },
+    { "paragraph": 3, "start": 80, "end": 84, "text": "sois" },
+    { "paragraph": 6, "start": 68, "end": 74, "text": "jouiez" },
+    { "paragraph": 8, "start": 86, "end": 90, "text": "joue" },
+    { "paragraph": 8, "start": 157, "end": 163, "text": "marche" },
+    { "paragraph": 12, "start": 18, "end": 22, "text": "soit" },
+    { "paragraph": 12, "start": 65, "end": 72, "text": "entende" },
+    { "paragraph": 15, "start": 133, "end": 138, "text": "dorme" },
+    { "paragraph": 18, "start": 35, "end": 40, "text": "joues" }
+  ],
+  "sources": [],
+  "status": "approved"
+}

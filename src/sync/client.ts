@@ -157,12 +157,16 @@ async function runSync(): Promise<void> {
   if (!user) return;
   try {
     // 1. Push: changed records, in batches.
-    // Bulk-known words go last and by themselves: a database set up before they
-    // existed refuses them, and that must not hold back everything else.
+    // Kinds of records added later go last, each by itself: a database set up before
+    // they existed refuses them, and that must not hold back everything else.
     const all = await getDirty();
     const isKnown = (k: string) => k.startsWith("known:");
+    const isRead = (k: string) => k.startsWith("read:") || k.startsWith("article:");
+    const isDrill = (k: string) => k.startsWith("drill:");
+    const isLevel = (k: string) => k.startsWith("level:");
+    const isNew = (k: string) => isKnown(k) || isRead(k) || isDrill(k) || isLevel(k);
     const batches: string[][] = [];
-    for (const group of [all.filter((k) => !isKnown(k)), all.filter(isKnown)]) {
+    for (const group of [all.filter((k) => !isNew(k)), all.filter(isKnown), all.filter(isRead), all.filter(isDrill), all.filter(isLevel)]) {
       for (let i = 0; i < group.length; i += 500) batches.push(group.slice(i, i + 500));
     }
     let refused: string | null = null;
@@ -174,13 +178,13 @@ async function runSync(): Promise<void> {
         .map((r) => ({ user_id: user.id, kind: r.kind, id: r.id, data: r.data, deleted: r.deleted }));
       if (rows.length) {
         const { error } = await db().from("records").upsert(rows, { onConflict: "user_id,kind,id" });
-        if (error?.code === "23514" && isKnown(keys[0]!)) {
-          refused = "The database doesn't accept known words yet. Run supabase/schema.sql in Supabase again.";
-          break;
+        if (error?.code === "23514" && isNew(keys[0]!)) {
+          refused = `The database doesn't accept ${isLevel(keys[0]!) ? "article levels" : isDrill(keys[0]!) ? "conjugation scores" : isRead(keys[0]!) ? "checked paragraphs" : "known words"} yet. Run supabase/schema.sql in Supabase again.`;
+          continue;
         }
         if (error) throw new Error(error.message);
       }
-      await clearDirty(keys);
+      await clearDirty(keys, local);
     }
 
     // 2. Pull: everything changed since the last pull.

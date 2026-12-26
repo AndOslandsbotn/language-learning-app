@@ -1,0 +1,42 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 800 520" role="img" aria-labelledby="title">
+<title id="title">Un étal de marché</title>
+<rect width="800" height="520" fill="#fbf3e4"/>
+<g stroke="#3b3a40" stroke-width="5" stroke-linejoin="round" stroke-linecap="round">
+<g id="stall">
+<rect x="92" y="120" width="14" height="340" rx="4" fill="#b9855a"/>
+<rect x="694" y="120" width="14" height="340" rx="4" fill="#b9855a"/>
+<rect x="60" y="340" width="680" height="40" rx="8" fill="#b9855a"/>
+<rect x="84" y="380" width="632" height="96" rx="8" fill="#f2c14e"/>
+<path d="M70.0 60H152.5V130a41.25 34 0 0 1-82.5 0Z" fill="#d9534f"/><path d="M152.5 60H235.0V130a41.25 34 0 0 1-82.5 0Z" fill="#ffffff"/><path d="M235.0 60H317.5V130a41.25 34 0 0 1-82.5 0Z" fill="#d9534f"/><path d="M317.5 60H400.0V130a41.25 34 0 0 1-82.5 0Z" fill="#ffffff"/><path d="M400.0 60H482.5V130a41.25 34 0 0 1-82.5 0Z" fill="#d9534f"/><path d="M482.5 60H565.0V130a41.25 34 0 0 1-82.5 0Z" fill="#ffffff"/><path d="M565.0 60H647.5V130a41.25 34 0 0 1-82.5 0Z" fill="#d9534f"/><path d="M647.5 60H730.0V130a41.25 34 0 0 1-82.5 0Z" fill="#ffffff"/>
+</g>
+<g id="apples">
+<g transform="translate(178 246) scale(1)"><path d="M0-26C-14-38-38-30-38-4C-38 22-18 38-6 34C-2 32 2 32 6 34C18 38 38 22 38-4C38-30 14-38 0-26Z" fill="#d9534f"/><path d="M0-26C0-36 3-42 8-46" fill="none"/><path d="M8-40C16-52 30-50 32-46C26-36 14-34 8-40Z" fill="#6fa66b"/></g>
+<g transform="translate(258 246) scale(1)"><path d="M0-26C-14-38-38-30-38-4C-38 22-18 38-6 34C-2 32 2 32 6 34C18 38 38 22 38-4C38-30 14-38 0-26Z" fill="#d9534f"/><path d="M0-26C0-36 3-42 8-46" fill="none"/><path d="M8-40C16-52 30-50 32-46C26-36 14-34 8-40Z" fill="#6fa66b"/></g>
+<g transform="translate(338 246) scale(1)"><path d="M0-26C-14-38-38-30-38-4C-38 22-18 38-6 34C-2 32 2 32 6 34C18 38 38 22 38-4C38-30 14-38 0-26Z" fill="#d9534f"/><path d="M0-26C0-36 3-42 8-46" fill="none"/><path d="M8-40C16-52 30-50 32-46C26-36 14-34 8-40Z" fill="#6fa66b"/></g>
+<g transform="translate(178 300) scale(1)"><path d="M0-26C-14-38-38-30-38-4C-38 22-18 38-6 34C-2 32 2 32 6 34C18 38 38 22 38-4C38-30 14-38 0-26Z" fill="#d9534f"/><path d="M0-26C0-36 3-42 8-46" fill="none"/><path d="M8-40C16-52 30-50 32-46C26-36 14-34 8-40Z" fill="#6fa66b"/></g>
+<g transform="translate(258 300) scale(1)"><path d="M0-26C-14-38-38-30-38-4C-38 22-18 38-6 34C-2 32 2 32 6 34C18 38 38 22 38-4C38-30 14-38 0-26Z" fill="#d9534f"/><path d="M0-26C0-36 3-42 8-46" fill="none"/><path d="M8-40C16-52 30-50 32-46C26-36 14-34 8-40Z" fill="#6fa66b"/></g>
+<g transform="translate(338 300) scale(1)"><path d="M0-26C-14-38-38-30-38-4C-38 22-18 38-6 34C-2 32 2 32 6 34C18 38 38 22 38-4C38-30 14-38 0-26Z" fill="#d9534f"/><path d="M0-26C0-36 3-42 8-46" fill="none"/><path d="M8-40C16-52 30-50 32-46C26-36 14-34 8-40Z" fill="#6fa66b"/></g>
+</g>
+<g id="apple-box">
+<rect x="124" y="300" width="268" height="54" rx="8" fill="#b9855a"/>
+<path d="M124 327H392" fill="none"/>
+</g>
+<g id="pears">
+<g transform="translate(478 268)"><path d="M0-44C-14-44-14-26-18-14C-24-2-34 4-34 18C-34 34-18 40 0 40C18 40 34 34 34 18C34 4 24-2 18-14C14-26 14-44 0-44Z" fill="#6fa66b"/><path d="M0-44C0-52 4-56 8-58" fill="none"/></g>
+<g transform="translate(548 268)"><path d="M0-44C-14-44-14-26-18-14C-24-2-34 4-34 18C-34 34-18 40 0 40C18 40 34 34 34 18C34 4 24-2 18-14C14-26 14-44 0-44Z" fill="#6fa66b"/><path d="M0-44C0-52 4-56 8-58" fill="none"/></g>
+</g>
+<g id="pear-box">
+<rect x="430" y="300" width="166" height="54" rx="8" fill="#b9855a"/>
+<path d="M430 327H596" fill="none"/>
+</g>
+<g id="bag">
+<path d="M622 246H700L708 354H614Z" fill="#ffffff"/>
+<path d="M642 246C642 208 680 208 680 246" fill="none"/>
+<g transform="translate(661 302) scale(0.62)"><path d="M0-26C-14-38-38-30-38-4C-38 22-18 38-6 34C-2 32 2 32 6 34C18 38 38 22 38-4C38-30 14-38 0-26Z" fill="#d9534f"/><path d="M0-26C0-36 3-42 8-46" fill="none"/><path d="M8-40C16-52 30-50 32-46C26-36 14-34 8-40Z" fill="#6fa66b"/></g>
+</g>
+<g id="coin">
+<circle cx="420" cy="430" r="26" fill="#f2c14e"/>
+<circle cx="420" cy="430" r="15" fill="#f2c14e"/>
+</g>
+</g>
+</svg>

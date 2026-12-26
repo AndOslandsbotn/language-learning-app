@@ -1,0 +1,322 @@
+{
+  "articles": {
+    "group": "words",
+    "name": "Le, la, un, une",
+    "purpose": {
+      "en": "The words for “the” and “a”",
+      "nb": "Ordene for «en» og bestemt form",
+      "es": "Las palabras el, la, un, una",
+      "fr": "Les petits mots devant le nom"
+    },
+    "explanation": {
+      "en": "Every French noun is masculine or feminine. Use un (a) and le (the) with masculine nouns: un sac, le sac. Use une and la with feminine nouns: une pomme, la pomme. Before a vowel, and before most words with h, le and la become l': l'orange. For more than one, use les (the) and des (some): les poires, des poires. The first time you name a thing, you often use un or une; after that, le or la. Learn each noun together with its article.",
+      "nb": "Alle franske substantiv er hankjønn eller hunkjønn. Med hankjønn bruker du un (en) og le (bestemt form): un sac, le sac. Med hunkjønn bruker du une og la: une pomme, la pomme. Foran vokal, og foran de fleste ord med h, blir le og la til l': l'orange. I flertall bruker du les (bestemt) og des (ubestemt): les poires, des poires. Første gang du nevner en ting, bruker du ofte un eller une, og etterpå le eller la. Lær hvert ord sammen med artikkelen.",
+      "es": "En francés, cada nombre es masculino o femenino. Con los masculinos se usa un y le: un sac, le sac. Con los femeninos, une y la: une pomme, la pomme. Delante de una vocal, y de casi todas las palabras con h, le y la se convierten en l': l'orange. En plural se usan les y des: les poires, des poires. La primera vez que hablas de una cosa, usas muchas veces un o une; después, le o la. El género no siempre es el mismo que en español: aprende cada nombre con su artículo.",
+      "fr": "En français, chaque nom est masculin ou féminin. Avec un nom masculin, on dit un et le : un sac, le sac. Avec un nom féminin, on dit une et la : une pomme, la pomme. Devant une voyelle, et souvent devant un h, le et la deviennent l’ : l’orange. Quand il y a plusieurs choses, on dit les et des : les poires, des poires. La première fois, on dit souvent un ou une ; après, on dit le ou la."
+    }
+  },
+  "cest-il-y-a": {
+    "group": "words",
+    "name": "C’est, il y a",
+    "purpose": {
+      "en": "Saying what something is, and what there is",
+      "nb": "Å si hva noe er, og hva som finnes",
+      "es": "Decir qué es una cosa y qué hay",
+      "fr": "Dire ce que c’est et ce qu’il y a"
+    },
+    "explanation": {
+      "en": "C'est tells what something is: C'est un café. C'est une tartine. It is short for ce est. For more than one thing, use ce sont: Ce sont des fleurs. Il y a tells what is there: Il y a une fleur. It never changes, for one thing or many: Il y a trois poires. To say that something is not there, use il n'y a pas de: Il n'y a pas de lait.",
+      "nb": "C'est forteller hva noe er: C'est un café. C'est une tartine. Det er kortformen av ce est. Om flere ting sier du ce sont: Ce sont des fleurs. Il y a forteller hva som finnes eller er der: Il y a une fleur. Det bøyes ikke, enten det er én eller flere: Il y a trois poires. Når noe ikke er der, sier du il n'y a pas de: Il n'y a pas de lait.",
+      "es": "C'est dice qué es una cosa: C'est un café. C'est une tartine. Es la forma corta de ce est. Si hay varias cosas, se dice ce sont: Ce sont des fleurs. Il y a es como hay: Il y a une fleur. No cambia, con una cosa o con muchas: Il y a trois poires. Para decir que no hay algo, se usa il n'y a pas de: Il n'y a pas de lait.",
+      "fr": "« C’est » dit ce qu’est une chose : C’est un café. C’est une tartine. Quand il y a plusieurs choses, on dit ce sont : Ce sont des fleurs. « Il y a » dit quelle chose est là : Il y a une fleur. On ne le change jamais : Il y a trois poires. Le contraire est il n’y a pas de : Il n’y a pas de lait."
+    }
+  },
+  "etre-avoir": {
+    "group": "present",
+    "name": "Être et avoir au présent",
+    "purpose": {
+      "en": "The two most important verbs: to be and to have",
+      "nb": "De to viktigste verbene: å være og å ha",
+      "es": "Los dos verbos más importantes: ser/estar y tener",
+      "fr": "Les deux verbes les plus importants"
+    },
+    "explanation": {
+      "en": "Être means to be: je suis, tu es, il or elle est, nous sommes, vous êtes, ils or elles sont. Use it to describe and to say where something is: Le canapé est rouge. Le chat est sur le canapé. Avoir means to have: j'ai, tu as, il or elle a, nous avons, vous avez, ils or elles ont. Le salon a une fenêtre. The word that describes follows the noun: la porte est verte, but l'arbre est vert. French also uses avoir for your age: J'ai huit ans.",
+      "nb": "Être betyr å være: je suis, tu es, il eller elle est, nous sommes, vous êtes, ils eller elles sont. Bruk det når du beskriver noe og sier hvor det er: Le canapé est rouge. Le chat est sur le canapé. Avoir betyr å ha: j'ai, tu as, il eller elle a, nous avons, vous avez, ils eller elles ont. Le salon a une fenêtre. Ordet som beskriver, retter seg etter substantivet: la porte est verte, men l'arbre est vert. Fransk bruker også avoir om alder: J'ai huit ans.",
+      "es": "Être es ser y también estar: je suis, tu es, il o elle est, nous sommes, vous êtes, ils o elles sont. Le canapé est rouge. Le chat est sur le canapé. Avoir es tener: j'ai, tu as, il o elle a, nous avons, vous avez, ils o elles ont. Le salon a une fenêtre. El adjetivo cambia con el nombre: la porte est verte, pero l'arbre est vert. La edad se dice con avoir, como en español: J'ai huit ans.",
+      "fr": "Être sert à dire comment est une chose et où elle est : je suis, tu es, il ou elle est, nous sommes, vous êtes, ils ou elles sont. Le canapé est rouge. Le chat est sur le canapé. Avoir dit ce qui est à quelqu’un : j’ai, tu as, il ou elle a, nous avons, vous avez, ils ou elles ont. Le salon a une fenêtre. Le mot qui décrit change avec le nom : la porte est verte, mais l’arbre est vert. Pour l’âge, on dit aussi avoir : J’ai huit ans."
+    }
+  },
+  "questions": {
+    "group": "words",
+    "name": "Les questions",
+    "purpose": {
+      "en": "Asking questions",
+      "nb": "Å stille spørsmål",
+      "es": "Hacer preguntas",
+      "fr": "Poser des questions"
+    },
+    "explanation": {
+      "en": "There are three ways to ask. You can let your voice go up: Vous désirez ? You can put est-ce que first: Est-ce qu'elles sont sucrées ? Or you can put the verb before the pronoun, with a hyphen: Où est-il ? If the verb ends in a vowel, a t goes before il, elle and on: Combien de chambres y a-t-il ? The question words are qui, que, quoi, où, quand, comment, pourquoi, combien and quel. Combien takes de before a noun: Combien de pommes ? In qu'est-ce que you hear que and est-ce que together: Qu'est-ce que vous désirez ?",
+      "nb": "Du kan spørre på tre måter. Du kan la stemmen gå opp: Vous désirez ? Du kan sette est-ce que først: Est-ce qu'elles sont sucrées ? Eller du kan sette verbet foran pronomenet, med bindestrek: Où est-il ? Slutter verbet på vokal, kommer det en t foran il, elle og on: Combien de chambres y a-t-il ? Spørreordene er qui, que, quoi, où, quand, comment, pourquoi, combien og quel. Combien får de foran substantiv: Combien de pommes ? I qu'est-ce que ligger både que og est-ce que: Qu'est-ce que vous désirez ?",
+      "es": "Hay tres maneras de preguntar. La voz puede subir: Vous désirez ? Puedes empezar con est-ce que: Est-ce qu'elles sont sucrées ? O puedes poner el verbo delante del pronombre, con un guion: Où est-il ? Si el verbo termina en vocal, se pone una t delante de il, elle y on: Combien de chambres y a-t-il ? Las palabras para preguntar son qui, que, quoi, où, quand, comment, pourquoi, combien y quel. Combien lleva de delante de un nombre: Combien de pommes ? Qu'est-ce que quiere decir qué: Qu'est-ce que vous désirez ?",
+      "fr": "On peut poser une question de trois façons. La voix monte : Vous désirez ? On commence par est-ce que : Est-ce qu’elles sont sucrées ? Ou bien on met le verbe avant le pronom, avec un trait d’union : Où est-il ? Si le verbe finit par une voyelle, on ajoute un t devant il, elle et on : Combien de chambres y a-t-il ? Les mots pour poser une question sont qui, que, quoi, où, quand, comment, pourquoi, combien et quel. Avec un nom, on dit combien de : Combien de pommes ?"
+    }
+  },
+  "partitifs": {
+    "group": "words",
+    "name": "Du, de la, de l’, des",
+    "purpose": {
+      "en": "Talking about some of something",
+      "nb": "Å snakke om litt av noe",
+      "es": "Hablar de una cantidad que no se dice",
+      "fr": "Parler d’une quantité, sans dire combien"
+    },
+    "explanation": {
+      "en": "When you eat, drink or buy some of something, French needs a small word: du with masculine nouns (du pain), de la with feminine nouns (de la confiture), de l' before a vowel (de l'eau) and des for things you can count (des croissants). English often uses no word here. After pas, and after words for an amount, they all become de (d' before a vowel): pas de pain, beaucoup de pain. With words such as aimer you talk about all of it, so you use le, la, les: J'aime le pain.",
+      "nb": "Når du spiser, drikker eller kjøper litt av noe, må du ha med et lite ord på fransk: du med hankjønn (du pain), de la med hunkjønn (de la confiture), de l' foran vokal (de l'eau) og des om ting du kan telle (des croissants). På norsk sier vi som regel ingenting her. Etter pas, og etter ord for mengde, blir alle til de (d' foran vokal): pas de pain, beaucoup de pain. Med verb som aimer snakker du om alt av slaget, og da bruker du le, la, les: J'aime le pain.",
+      "es": "Cuando comes, bebes o compras algo y no dices cuánto, en francés hace falta una palabra pequeña: du con los masculinos (du pain), de la con los femeninos (de la confiture), de l' delante de vocal (de l'eau) y des con las cosas que se pueden contar (des croissants). En español no ponemos nada: como pan. Después de pas y de las palabras de cantidad, todas se convierten en de (d' delante de vocal): pas de pain, beaucoup de pain. Con verbos como aimer se usan le, la, les: J'aime le pain.",
+      "fr": "Quand on mange, boit ou achète une chose sans dire combien, on met du devant un nom masculin (du pain), de la devant un nom féminin (de la confiture), de l’ devant une voyelle (de l’eau) et des quand on peut compter (des croissants). Après pas, et après un mot de quantité, on dit seulement de (d’ devant une voyelle) : pas de pain, beaucoup de pain. Avec aimer, on parle de tout le pain du monde : J’aime le pain."
+    }
+  },
+  "pronoms-objet": {
+    "group": "words",
+    "name": "Le, la, les, lui, leur",
+    "purpose": {
+      "en": "Not repeating the person or the thing",
+      "nb": "Å slippe å gjenta personen eller tingen",
+      "es": "No repetir la persona o la cosa",
+      "fr": "Ne pas répéter la personne ou la chose"
+    },
+    "explanation": {
+      "en": "Le, la and les stand for a person or a thing: La marchande prend les pommes. Elle les met dans le sac. Before a vowel, le and la become l': Je l'ai gardé pour vous. Lui (to him, to her) and leur (to them) stand for the person who gets something: Je leur ai donné un gros morceau. They go before the verb, and in the passé composé before avoir. With le, la and les in front, the participle agrees: les pommes, je les ai coupées. It does not agree with lui and leur.",
+      "nb": "Le, la og les står for en person eller en ting: La marchande prend les pommes. Elle les met dans le sac. Foran vokal blir le og la til l': Je l'ai gardé pour vous. Lui (til ham, til henne) og leur (til dem) står for den som får noe: Je leur ai donné un gros morceau. De står foran verbet, og i passé composé foran avoir. Når le, la eller les står foran, retter partisippet seg etter dem: les pommes, je les ai coupées. Det skjer ikke med lui og leur.",
+      "es": "Le, la y les están en lugar de una persona o una cosa: La marchande prend les pommes. Elle les met dans le sac. Delante de vocal, le y la se convierten en l': Je l'ai gardé pour vous. Lui (le) y leur (les) están en lugar de la persona que recibe algo: Je leur ai donné un gros morceau. Van delante del verbo, y en el passé composé, delante de avoir. Si le, la o les van delante, el participio cambia: les pommes, je les ai coupées. Con lui y leur no cambia.",
+      "fr": "Le, la et les remplacent une personne ou une chose : La marchande prend les pommes. Elle les met dans le sac. Devant une voyelle, le et la deviennent l’ : Je l’ai gardé pour vous. Lui et leur remplacent « à » et une personne : Je leur ai donné un gros morceau. Ces mots sont devant le verbe et, au passé composé, devant avoir. Avec le, la et les, le participe change : les pommes, je les ai coupées. Avec lui et leur, il ne change pas."
+    }
+  },
+  "comparaisons": {
+    "group": "words",
+    "name": "Les comparaisons",
+    "purpose": {
+      "en": "Saying that something is more, less or equally so",
+      "nb": "Å si at noe er mer, mindre eller like mye",
+      "es": "Decir que algo es más, menos o igual",
+      "fr": "Dire que c’est plus, moins ou pareil"
+    },
+    "explanation": {
+      "en": "Put plus (more), moins (less) or aussi (as) before the adjective and que after it: plus grand que, moins cher que, aussi grande que l'assiette. The adjective still agrees with the noun. With a noun, use plus de, moins de or autant de: plus de surprises qu'ici. Bon has its own form, meilleur: Elles sont meilleures que les tartines d'ici. For the most of all, put le, la or les in front: la meilleure tarte de la ville. For verbs, bien becomes mieux.",
+      "nb": "Sett plus (mer), moins (mindre) eller aussi (like) foran adjektivet og que etter: plus grand que, moins cher que, aussi grande que l'assiette. Adjektivet retter seg fortsatt etter substantivet. Med substantiv bruker du plus de, moins de eller autant de: plus de surprises qu'ici. Bon har en egen form, meilleur: Elles sont meilleures que les tartines d'ici. For å si mest av alle setter du le, la eller les foran: la meilleure tarte de la ville. Med verb blir bien til mieux.",
+      "es": "Se pone plus (más), moins (menos) o aussi (tan) delante del adjetivo y que detrás: plus grand que, moins cher que, aussi grande que l'assiette. El adjetivo cambia con el nombre. Con un nombre se usa plus de, moins de o autant de: plus de surprises qu'ici. Bon tiene una forma especial, meilleur: Elles sont meilleures que les tartines d'ici. Para decir más que todos, se pone le, la o les delante: la meilleure tarte de la ville. Con verbos, bien cambia a mieux.",
+      "fr": "On met plus, moins ou aussi devant l’adjectif, et que après : plus grand que, moins cher que, aussi grande que l’assiette. Avec un nom, on dit plus de, moins de ou autant de : plus de surprises qu’ici. Bon a une forme spéciale, meilleur : Elles sont meilleures que les tartines d’ici. Pour dire « plus que tous les autres », on met le, la ou les devant : la meilleure tarte de la ville. Avec un verbe, bien devient mieux."
+    }
+  },
+  "y-et-en": {
+    "group": "words",
+    "name": "Y et en",
+    "purpose": {
+      "en": "Short words for “there” and “some of it”",
+      "nb": "Korte ord for «der» og «av det»",
+      "es": "Palabras cortas para «allí» y «de eso»",
+      "fr": "Deux petits mots pour ne pas répéter"
+    },
+    "explanation": {
+      "en": "Y stands for a place, or for à and a thing: On va à Fourvière ? On y va ! En stands for de and a thing, or for an amount: Tu veux du fromage ? J'en veux. When you give a number, you still need en: Il y en a deux (there are two of them). En is also used for coming from a place: On entre d'un côté et on en sort de l'autre. Both go before the verb. In il y a, y comes first and then en: il y en a.",
+      "nb": "Y står for et sted, eller for à og en ting: On va à Fourvière ? On y va ! En står for de og en ting, eller for en mengde: Tu veux du fromage ? J'en veux. Når du sier et tall, må du likevel ha med «en»: Il y en a deux (det er to av dem). En brukes også når noen kommer fra et sted: On entre d'un côté et on en sort de l'autre. Begge står foran verbet. I il y a kommer «y» først og så «en»: il y en a.",
+      "es": "«Y» está en lugar de un sitio, o de «à» y una cosa: On va à Fourvière ? On y va ! «En» está en lugar de «de» y una cosa, o de una cantidad: Tu veux du fromage ? J'en veux. Si dices un número, también hace falta «en»: Il y en a deux (hay dos). En se usa también para salir de un sitio: On entre d'un côté et on en sort de l'autre. Los dos van delante del verbo. En il y a, primero va «y» y después «en»: il y en a. En español muchas veces no decimos nada.",
+      "fr": "Y remplace un lieu, ou à et une chose : On va à Fourvière ? On y va ! En remplace de et une chose, ou une quantité : Tu veux du fromage ? J’en veux. Avec un nombre, il faut aussi « en » : Il y en a deux. En remplace aussi le lieu d’où l’on vient : On entre d’un côté et on en sort de l’autre. Ces deux mots sont devant le verbe. Dans il y a, « y » est le premier et « en » est après : il y en a."
+    }
+  },
+  "present": {
+    "group": "present",
+    "name": "Le présent",
+    "purpose": {
+      "en": "What happens now, or always",
+      "nb": "Det som skjer nå, eller alltid",
+      "es": "Lo que pasa ahora, o siempre",
+      "fr": "Ce qui se passe maintenant, ou toujours"
+    },
+    "explanation": {
+      "en": "Most verbs end in -er, such as habiter. You take away -er and add -e, -es, -e, -ons, -ez, -ent: j'habite, tu habites, il habite, nous habitons, vous habitez, ils habitent. You do not hear -e, -es and -ent at the end. Many common verbs have their own forms: être (il est), avoir (il a), aller (il va), faire (il fait), venir (il vient), dormir (il dort). French has one present for both “I eat” and “I am eating”: je mange. To say no, put ne and pas around the verb: Elle ne parle pas fort.",
+      "nb": "De fleste verb slutter på -er, som habiter. Du tar bort -er og legger til -e, -es, -e, -ons, -ez, -ent: j'habite, tu habites, il habite, nous habitons, vous habitez, ils habitent. Du hører ikke -e, -es og -ent til slutt. Mange vanlige verb har egne former: être (il est), avoir (il a), aller (il va), faire (il fait), venir (il vient), dormir (il dort). For å si nei setter du ne og pas rundt verbet: Elle ne parle pas fort.",
+      "es": "Casi todos los verbos terminan en -er, como habiter. Quitas -er y pones -e, -es, -e, -ons, -ez, -ent: j'habite, tu habites, il habite, nous habitons, vous habitez, ils habitent. Al final, -e, -es y -ent no se oyen, y por eso siempre hay que decir je, tu, il… Muchos verbos comunes tienen formas propias: être (il est), avoir (il a), aller (il va), faire (il fait), venir (il vient), dormir (il dort). Para decir no, se pone ne y pas alrededor del verbo: Elle ne parle pas fort.",
+      "fr": "Beaucoup de verbes finissent par -er, comme habiter. On enlève -er et on ajoute -e, -es, -e, -ons, -ez, -ent : j’habite, tu habites, il habite, nous habitons, vous habitez, ils habitent. À la fin, on n’entend pas -e, -es et -ent. Des verbes très courants ont leurs propres formes : être (il est), avoir (il a), aller (il va), faire (il fait), venir (il vient), dormir (il dort). Pour dire non, on met ne et pas autour du verbe : Elle ne parle pas fort."
+    }
+  },
+  "futur-proche": {
+    "group": "future",
+    "name": "Le futur proche",
+    "purpose": {
+      "en": "Plans, and what is about to happen",
+      "nb": "Planer og det som snart skal skje",
+      "es": "Planes y lo que va a pasar pronto",
+      "fr": "Les projets et ce qui arrive bientôt"
+    },
+    "explanation": {
+      "en": "Use aller in the present and then the whole verb: Je vais apprendre dans le train. The forms of aller are je vais, tu vas, il va, nous allons, vous allez, ils vont. It is like “going to” in English. The small words le, la, y and en go before the second verb: Je vais le faire. Ne and pas go around aller: Il ne va pas dormir. In everyday French, on va often means we are going to: On va voir Toulouse.",
+      "nb": "Bruk aller i presens og så hele verbet: Je vais apprendre dans le train. Formene av aller er je vais, tu vas, il va, nous allons, vous allez, ils vont. Det er som «skal» eller «kommer til å» på norsk. Småordene le, la, «y» og «en» står foran det andre verbet: Je vais le faire. Ne og pas står rundt aller: Il ne va pas dormir. I dagligtale betyr on va ofte «vi skal»: On va voir Toulouse.",
+      "es": "Se usa aller en presente y después el verbo entero: Je vais apprendre dans le train. Las formas de aller son je vais, tu vas, il va, nous allons, vous allez, ils vont. Es como ir a en español, pero sin a: je vais apprendre, voy a aprender. Las palabras le, la, «y» y «en» van delante del segundo verbo: Je vais le faire. Ne y pas van alrededor de aller: Il ne va pas dormir. Al hablar, on va quiere decir muchas veces vamos a: On va voir Toulouse.",
+      "fr": "On met aller au présent, puis le verbe entier : Je vais apprendre dans le train. Les formes sont je vais, tu vas, il va, nous allons, vous allez, ils vont. Les petits mots le, la, « y » et « en » sont devant le deuxième verbe : Je vais le faire. Ne et pas sont autour d’aller : Il ne va pas dormir. Quand on parle, on va veut souvent dire nous allons : On va voir Toulouse."
+    }
+  },
+  "futur-simple": {
+    "group": "future",
+    "name": "Le futur simple",
+    "purpose": {
+      "en": "What will happen, and promises",
+      "nb": "Det som kommer til å skje, og løfter",
+      "es": "Lo que pasará y las promesas",
+      "fr": "Ce qui arrivera, et les promesses"
+    },
+    "explanation": {
+      "en": "Add -ai, -as, -a, -ons, -ez, -ont to the whole verb: nous mangerons, vous monterez. Verbs in -re lose the e: mettre, vous mettrez. Some common verbs change their beginning: être, il sera; avoir, vous aurez; aller, nous irons; faire, je ferai; venir, je viendrai; voir, vous verrez. Use it for what will happen, for plans and for promises: Cette année, je viendrai avec vous ! After quand it is future too: Quand tu viendras, on mangera. For plans that are close, people often say je vais faire instead.",
+      "nb": "Legg til -ai, -as, -a, -ons, -ez, -ont etter hele verbet: nous mangerons, vous monterez. Verb på -re mister e-en: mettre, vous mettrez. Noen vanlige verb endrer seg først: être, il sera; avoir, vous aurez; aller, nous irons; faire, je ferai; venir, je viendrai; voir, vous verrez. Bruk den om det som kommer til å skje, om planer og om løfter: Cette année, je viendrai avec vous ! Etter quand bruker fransk også futurum: Quand tu viendras, on mangera. Om planer nær i tid sier man ofte je vais faire i stedet.",
+      "es": "Se pone -ai, -as, -a, -ons, -ez, -ont después del verbo entero: nous mangerons, vous monterez. Los verbos en -re pierden la e: mettre, vous mettrez. Algunos verbos comunes cambian al principio: être, il sera; avoir, vous aurez; aller, nous irons; faire, je ferai; venir, je viendrai; voir, vous verrez. Sirve para lo que pasará, para planes y para promesas: Cette année, je viendrai avec vous ! Después de quand también se usa el futuro, no el subjuntivo: Quand tu viendras, on mangera. Para planes cercanos se dice mucho je vais faire.",
+      "fr": "On ajoute -ai, -as, -a, -ons, -ez, -ont au verbe entier : nous mangerons, vous monterez. Les verbes en -re perdent le e : mettre, vous mettrez. Quelques verbes changent au début : être, il sera ; avoir, vous aurez ; aller, nous irons ; faire, je ferai ; venir, je viendrai ; voir, vous verrez. Il sert à dire ce qui arrivera, à parler de projets et à promettre : Cette année, je viendrai avec vous ! Après quand, on met aussi le futur : Quand tu viendras, on mangera."
+    }
+  },
+  "passe-compose": {
+    "group": "past",
+    "name": "Le passé composé",
+    "purpose": {
+      "en": "What happened",
+      "nb": "Det som skjedde",
+      "es": "Lo que pasó",
+      "fr": "Ce qui s’est passé"
+    },
+    "explanation": {
+      "en": "Take avoir in the present and add the past participle: Hugo a perdu une chaussure. Verbs in -er get -é (manger, mangé); others are often -i or -u (dormir, dormi; perdre, perdu), and some you learn one by one: fait, pris, dit, eu, été. A small group takes être: aller, venir, arriver, partir, entrer, sortir, monter, descendre, tomber, rester, naître, mourir, and all verbs with se. Then the participle usually agrees with the person: Jeanne est allée, nous sommes arrivés. Ne and pas go around avoir or être: Elle n'a pas dormi.",
+      "nb": "Ta avoir i presens og legg til partisippet: Hugo a perdu une chaussure. Verb på -er får -é (manger, mangé), andre ofte -i eller -u (dormir, dormi; perdre, perdu), og noen lærer du én for én: fait, pris, dit, eu, été. En liten gruppe bruker être: aller, venir, arriver, partir, entrer, sortir, monter, descendre, tomber, rester, naître, mourir, og alle verb med se. Da retter partisippet seg som regel etter personen: Jeanne est allée, nous sommes arrivés. Ne og pas står rundt avoir eller être: Elle n'a pas dormi.",
+      "es": "Se toma avoir en presente y se añade el participio: Hugo a perdu une chaussure. Vale para ha perdido y también para perdió. Los verbos en -er terminan en -é (manger, mangé); otros, muchas veces -i o -u (dormir, dormi; perdre, perdu), y algunos hay que aprenderlos: fait, pris, dit, eu, été. Un grupo pequeño lleva être: aller, venir, arriver, partir, entrer, sortir, monter, descendre, tomber, rester, naître, mourir, y todos los verbos con se. Entonces el participio cambia casi siempre con la persona: Jeanne est allée, nous sommes arrivés. Ne y pas van alrededor de avoir o être: Elle n'a pas dormi.",
+      "fr": "On prend avoir au présent et on ajoute le participe passé : Hugo a perdu une chaussure. Les verbes en -er font -é (manger, mangé) ; les autres font souvent -i ou -u (dormir, dormi ; perdre, perdu). Il faut en apprendre quelques-uns : fait, pris, dit, eu, été. Un petit groupe prend être : aller, venir, arriver, partir, entrer, sortir, monter, descendre, tomber, rester, naître, mourir, et tous les verbes avec se. Le participe change alors presque toujours avec la personne : Jeanne est allée, nous sommes arrivés. Ne et pas sont autour d’avoir ou d’être : Elle n’a pas dormi."
+    }
+  },
+  "imparfait-passe-compose": {
+    "group": "past",
+    "name": "L’imparfait et le passé composé",
+    "purpose": {
+      "en": "What happened, and how things were around it",
+      "nb": "Det som skjedde, og hvordan ting var rundt det",
+      "es": "Lo que pasó y cómo era la situación",
+      "fr": "Ce qui s’est passé, et comment c’était autour"
+    },
+    "explanation": {
+      "en": "The two past tenses work together. The imparfait paints the picture: how things were, what was going on, or what people used to do: Il était huit heures et il pleuvait. The passé composé tells what happened: Elle a vu le nom de sa gare. To make the imparfait, take the nous form of the present, remove -ons and add -ais, -ais, -ait, -ions, -iez, -aient: nous attendons, elle attendait. Only être is different: il était. A trick: if you can say “and then …”, it is the passé composé.",
+      "nb": "De to fortidsformene arbeider sammen. Imparfait maler bildet: hvordan ting var, hva som var i gang, eller hva noen pleide å gjøre: Il était huit heures et il pleuvait. Passé composé forteller hva som skjedde: Elle a vu le nom de sa gare. For å lage imparfait tar du nous-formen i presens, fjerner -ons og legger til -ais, -ais, -ait, -ions, -iez, -aient: nous attendons, elle attendait. Bare être er annerledes: il était. Et triks: Kan du si «og så …», er det passé composé.",
+      "es": "Los dos pasados trabajan juntos. El imparfait es como el imperfecto español: dice cómo era todo, qué pasaba o qué hacía la gente siempre: Il était huit heures et il pleuvait. El passé composé dice qué pasó: Elle a vu le nom de sa gare. Para formar el imparfait, se toma la forma de nous del presente, se quita -ons y se pone -ais, -ais, -ait, -ions, -iez, -aient: nous attendons, elle attendait. Solo être es diferente: il était. Un truco: si puedes decir «y entonces…», es passé composé.",
+      "fr": "Les deux temps du passé travaillent ensemble. L’imparfait dit comment était la situation, ou ce que l’on faisait souvent : Il était huit heures et il pleuvait. Le passé composé dit ce qui est arrivé : Elle a vu le nom de sa gare. Pour l’imparfait, on prend la forme de nous au présent, on enlève -ons et on ajoute -ais, -ais, -ait, -ions, -iez, -aient : nous attendons, elle attendait. Seul être est différent : il était. Une astuce : si l’on peut dire « et puis… », c’est le passé composé."
+    }
+  },
+  "plus-que-parfait": {
+    "group": "past",
+    "name": "Le plus-que-parfait",
+    "purpose": {
+      "en": "What had happened before something else",
+      "nb": "Det som hadde skjedd før noe annet",
+      "es": "Lo que había pasado antes de otra cosa",
+      "fr": "Ce qui s’était passé avant autre chose"
+    },
+    "explanation": {
+      "en": "When you already talk about the past and go one step further back, use the plus-que-parfait. Take the imparfait of avoir or être and add the past participle: Elle avait appris à compter. Lucette était tombée. The verbs that take être in the passé composé take être here too, and the participle agrees in the same way. Often there is a passé composé next to it: Quand Paul est arrivé, Nadine avait déjà rangé son étal. First she tidied, then he came. English uses “had” in the same way.",
+      "nb": "Når du allerede snakker om fortiden og går et skritt lenger tilbake, bruker du plus-que-parfait. Ta imparfait av avoir eller être og legg til partisippet: Elle avait appris à compter. Lucette était tombée. Verbene som bruker être i passé composé, bruker être her også, og partisippet retter seg etter personen på samme måte. Ofte står det en passé composé ved siden av: Quand Paul est arrivé, Nadine avait déjà rangé son étal. Først ryddet hun, så kom han. Norsk bruker «hadde» på samme måte.",
+      "es": "Cuando ya hablas del pasado y quieres ir un paso más atrás, usas el plus-que-parfait. Es como había hecho en español: el imparfait de avoir o être y el participio: Elle avait appris à compter. Lucette était tombée. Los verbos que llevan être en el passé composé también lo llevan aquí, y el participio cambia igual. Muchas veces hay un passé composé al lado: Quand Paul est arrivé, Nadine avait déjà rangé son étal. Primero ella recogió, después llegó él.",
+      "fr": "Quand on parle déjà du passé et que l’on veut parler d’un moment encore plus ancien, on emploie le plus-que-parfait. On prend l’imparfait d’avoir ou d’être et on ajoute le participe passé : Elle avait appris à compter. Lucette était tombée. Les verbes qui prennent être au passé composé le prennent aussi ici. Il y a souvent un passé composé à côté : Quand Paul est arrivé, Nadine avait déjà rangé son étal. D’abord, elle a rangé ; ensuite, il est arrivé."
+    }
+  },
+  "conditionnel": {
+    "group": "future",
+    "name": "Le conditionnel",
+    "purpose": {
+      "en": "What you would do, polite requests and what was going to happen",
+      "nb": "Det du ville gjort, høflige spørsmål og det som skulle skje",
+      "es": "Lo que harías, pedir algo con cortesía y lo que iba a pasar",
+      "fr": "Ce que l’on ferait, demander poliment, parler du futur dans le passé"
+    },
+    "explanation": {
+      "en": "Take the beginning of the futur simple and add the endings of the imparfait: je changerais, tu pourrais, il serait, nous aurions, vous feriez, ils viendraient. Use it for what you would do or for something you imagine: Moi, je changerais deux choses. Use it to be polite and for wishes: Est-ce que tu pourrais m'aider ? J'aimerais vous montrer quelque chose. And use it for the future seen from the past: On imaginait que la lumière entrerait. Do not mix up je serai (I will be) and je serais (I would be).",
+      "nb": "Ta begynnelsen av futur simple og legg til endelsene fra imparfait: je changerais, tu pourrais, il serait, nous aurions, vous feriez, ils viendraient. Bruk den om det du ville gjort, eller om noe du ser for deg: Moi, je changerais deux choses. Bruk den når du er høflig, og om ønsker: Est-ce que tu pourrais m'aider ? J'aimerais vous montrer quelque chose. Og bruk den om framtiden sett fra fortiden: On imaginait que la lumière entrerait. Ikke bland je serai (jeg kommer til å være) og je serais (jeg ville være).",
+      "es": "Se toma el principio del futur simple y se ponen las terminaciones del imparfait: je changerais, tu pourrais, il serait, nous aurions, vous feriez, ils viendraient. Sirve para lo que harías o para algo que imaginas: Moi, je changerais deux choses. Sirve para pedir algo con cortesía y para los deseos: Est-ce que tu pourrais m'aider ? J'aimerais vous montrer quelque chose. Y sirve para el futuro visto desde el pasado: On imaginait que la lumière entrerait. No confundas je serai (seré) con je serais (sería).",
+      "fr": "On prend le début du futur simple et on ajoute les terminaisons de l’imparfait : je changerais, tu pourrais, il serait, nous aurions, vous feriez, ils viendraient. Il sert à dire ce que l’on ferait, ou à parler d’une chose imaginée : Moi, je changerais deux choses. Il rend une demande plus polie et exprime un souhait : Est-ce que tu pourrais m’aider ? J’aimerais vous montrer quelque chose. Il parle aussi du futur vu depuis le passé : On imaginait que la lumière entrerait. Attention : je serai est le futur, je serais est le conditionnel."
+    }
+  },
+  "si-imparfait": {
+    "group": "future",
+    "name": "Si + imparfait, conditionnel",
+    "purpose": {
+      "en": "What would happen if things were different",
+      "nb": "Det som ville skjedd hvis ting var annerledes",
+      "es": "Lo que pasaría si las cosas fueran diferentes",
+      "fr": "Ce qui arriverait si les choses étaient différentes"
+    },
+    "explanation": {
+      "en": "To imagine something that is not so, or is not very likely, put the imparfait after si and the conditionnel in the other part: Si j'avais une journée, je commencerais par la colline. You can turn it round: Nous passerions la journée à table si mon ami venait. The conditionnel never comes right after this si. If the thing may well happen, use the present and the future: S'il vient demain, nous mangerons ensemble. Si becomes s' before il and ils, but not before elle: s'il, si elle.",
+      "nb": "For å forestille deg noe som ikke er slik, eller som ikke er særlig sannsynlig, setter du imparfait etter si og conditionnel i den andre delen: Si j'avais une journée, je commencerais par la colline. Du kan snu på det: Nous passerions la journée à table si mon ami venait. Conditionnel kommer aldri rett etter dette si. Hvis det godt kan skje, bruker du presens og futurum: S'il vient demain, nous mangerons ensemble. Si blir s' foran il og ils, men ikke foran elle: s'il, si elle.",
+      "es": "Para imaginar algo que no es así, o que es poco probable, se pone el imparfait después de si y el conditionnel en la otra parte: Si j'avais une journée, je commencerais par la colline. En español usamos el subjuntivo (si tuviera), pero en francés no. Se puede cambiar el orden: Nous passerions la journée à table si mon ami venait. El conditionnel nunca va justo después de este si. Si la cosa es muy posible, se usan el presente y el futuro: S'il vient demain, nous mangerons ensemble. Si se convierte en s' delante de il e ils, pero no delante de elle: s'il, si elle.",
+      "fr": "Pour imaginer une chose qui n’est pas vraie, ou qui est peu probable, on met l’imparfait après si et le conditionnel dans l’autre partie : Si j’avais une journée, je commencerais par la colline. On peut changer l’ordre : Nous passerions la journée à table si mon ami venait. On ne met jamais le conditionnel juste après ce si. Quand la chose est bien possible, on emploie le présent et le futur : S’il vient demain, nous mangerons ensemble. Si devient s’ devant il et ils, mais pas devant elle : s’il, si elle."
+    }
+  },
+  "conditionnel-passe": {
+    "group": "future",
+    "name": "Si + plus-que-parfait, conditionnel passé",
+    "purpose": {
+      "en": "What would have happened if the past had been different",
+      "nb": "Det som ville ha skjedd hvis fortiden hadde vært annerledes",
+      "es": "Lo que habría pasado si el pasado hubiera sido diferente",
+      "fr": "Ce qui serait arrivé si le passé avait été différent"
+    },
+    "explanation": {
+      "en": "To imagine another past, put the plus-que-parfait after si and the conditionnel passé in the other part: Si sa sœur avait oublié sa promesse, Marie serait restée en Pologne. The conditionnel passé is avoir or être in the conditionnel with a past participle: elle aurait attendu, elle serait restée. It is also used alone, for what would have been good or possible: Elle aurait continué. After si you never use the conditionnel. If the result is in the present, use the simple conditionnel: S'il avait pris un brevet, il serait riche.",
+      "nb": "For å forestille deg en annen fortid setter du plus-que-parfait etter si og conditionnel passé i den andre delen: Si sa sœur avait oublié sa promesse, Marie serait restée en Pologne. Conditionnel passé er avoir eller être i conditionnel sammen med et partisipp: elle aurait attendu, elle serait restée. Den brukes også alene, om det som ville ha skjedd eller vært bra: Elle aurait continué. Etter si bruker du aldri conditionnel. Gjelder resultatet nåtiden, bruker du vanlig conditionnel: S'il avait pris un brevet, il serait riche.",
+      "es": "Para imaginar otro pasado, se pone el plus-que-parfait después de si y el conditionnel passé en la otra parte: Si sa sœur avait oublié sa promesse, Marie serait restée en Pologne. En español decimos si hubiera…, con subjuntivo; en francés no. El conditionnel passé es avoir o être en conditionnel con un participio: elle aurait attendu, elle serait restée. También se usa solo, para lo que habría pasado: Elle aurait continué. Después de si nunca va el conditionnel. Si el resultado está en el presente, se usa el conditionnel simple: S'il avait pris un brevet, il serait riche.",
+      "fr": "Pour imaginer un autre passé, on met le plus-que-parfait après si et le conditionnel passé dans l’autre partie : Si sa sœur avait oublié sa promesse, Marie serait restée en Pologne. Le conditionnel passé, c’est avoir ou être au conditionnel avec un participe passé : elle aurait attendu, elle serait restée. On l’emploie aussi seul : Elle aurait continué. Après si, on ne met jamais le conditionnel. Si le résultat est au présent, on emploie le conditionnel simple : S’il avait pris un brevet, il serait riche."
+    }
+  },
+  "subjonctif": {
+    "group": "present",
+    "name": "Le subjonctif présent",
+    "purpose": {
+      "en": "Wishes, feelings, doubt and what must be done",
+      "nb": "Ønsker, følelser, tvil og det som må gjøres",
+      "es": "Deseos, sentimientos, dudas y lo que es necesario",
+      "fr": "Souhaits, sentiments, doutes et nécessité"
+    },
+    "explanation": {
+      "en": "Use it after que when the first part is a wish, a feeling, a doubt or a need, and the second part is about someone else: Nous préférerions que vous jouiez l'après-midi. J'ai peur qu'il soit malade. Il faut que je travaille. It also comes after pour que, avant que, bien que and à moins que. After espérer que and je crois que you use the normal forms. To make it, take the ils form of the present, remove -ent and add -e, -es, -e, -ions, -iez, -ent: qu'il joue, que vous jouiez. Nous and vous always look like the imparfait: que nous venions. Some are irregular: être, qu'il soit; avoir, qu'il ait; faire, qu'il fasse; pouvoir, qu'il puisse; savoir, qu'il sache.",
+      "nb": "Bruk den etter que når første del er et ønske, en følelse, tvil eller noe som er nødvendig, og andre del handler om noen andre: Nous préférerions que vous jouiez l'après-midi. J'ai peur qu'il soit malade. Il faut que je travaille. Den kommer også etter pour que, avant que, bien que og à moins que. Etter espérer que og je crois que bruker du de vanlige formene. For å lage den tar du ils-formen i presens, fjerner -ent og legger til -e, -es, -e, -ions, -iez, -ent: qu'il joue, que vous jouiez. Nous og vous er alltid som i imparfait: que nous venions. Noen er uregelrette: être, qu'il soit; avoir, qu'il ait; faire, qu'il fasse; pouvoir, qu'il puisse; savoir, qu'il sache.",
+      "es": "Se usa después de que cuando la primera parte es un deseo, un sentimiento, una duda o una necesidad, y la segunda habla de otra persona: Nous préférerions que vous jouiez l'après-midi. J'ai peur qu'il soit malade. Il faut que je travaille. También va después de pour que, avant que, bien que y à moins que. No se usa después de espérer que, ni después de quand para hablar del futuro. Para formarlo, se toma la forma de ils del presente, se quita -ent y se pone -e, -es, -e, -ions, -iez, -ent: qu'il joue, que vous jouiez. Nous y vous son siempre como en el imparfait: que nous venions. Algunos son irregulares: être, qu'il soit; avoir, qu'il ait; faire, qu'il fasse; pouvoir, qu'il puisse; savoir, qu'il sache.",
+      "fr": "On l’emploie après le mot « que », quand la première partie exprime un souhait, un sentiment, un doute ou une nécessité et que la seconde parle de quelqu’un d’autre : Nous préférerions que vous jouiez l’après-midi. J’ai peur qu’il soit malade. Il faut que je travaille. Il vient aussi après pour que, avant que, bien que et à moins que. Après espérer que et je crois que, on garde les formes habituelles. Pour le former, on prend la forme de ils au présent, on enlève -ent et on ajoute -e, -es, -e, -ions, -iez, -ent : qu’il joue, que vous jouiez. Avec nous et vous, c’est comme à l’imparfait : que nous venions. Quelques verbes sont irréguliers : être, qu’il soit ; avoir, qu’il ait ; faire, qu’il fasse ; pouvoir, qu’il puisse ; savoir, qu’il sache."
+    }
+  },
+  "si-futur": {
+    "group": "future",
+    "name": "Si + présent, futur simple",
+    "purpose": {
+      "en": "What will happen if something else happens",
+      "nb": "Hva som vil skje hvis noe annet skjer",
+      "es": "Lo que pasará si pasa otra cosa",
+      "fr": "Ce qui arrivera si autre chose arrive"
+    },
+    "explanation": {
+      "en": "When something may really happen, French uses the present after si (if), never the future. The result is in the futur simple: Si nous n'avons plus d'argent, nous mangerons des sandwichs. The result can also come first: Nous mangerons des sandwichs si nous n'avons plus d'argent. When you talk about the future, both parts with quand (when) are in the future: Quand tu viendras, on mangera. The futur simple is the whole verb with -ai, -as, -a, -ons, -ez, -ont: je jouerai, nous voyagerons.",
+      "nb": "Når noe virkelig kan skje, bruker fransk presens etter si (hvis), aldri futurum. Resultatet står i futur simple: Si nous n'avons plus d'argent, nous mangerons des sandwichs. Resultatet kan også stå først: Nous mangerons des sandwichs si nous n'avons plus d'argent. Når du snakker om framtiden, står begge delene i futurum med quand (når): Quand tu viendras, on mangera. Futur simple er hele verbet med -ai, -as, -a, -ons, -ez, -ont: je jouerai, nous voyagerons.",
+      "es": "Cuando algo puede pasar de verdad, el francés usa el presente después de si, como el español, y nunca el futuro. El resultado va en futur simple: Si nous n'avons plus d'argent, nous mangerons des sandwichs. El resultado también puede ir primero: Nous mangerons des sandwichs si nous n'avons plus d'argent. Pero si hablas del futuro, después de quand se usa el futuro, no el subjuntivo: Quand tu viendras, on mangera. El futur simple es el verbo entero con -ai, -as, -a, -ons, -ez, -ont: je jouerai, nous voyagerons.",
+      "fr": "Quand une chose est bien possible, on emploie le présent après si, jamais le futur. Le résultat est au futur simple : Si nous n’avons plus d’argent, nous mangerons des sandwichs. On peut aussi commencer par le résultat : Nous mangerons des sandwichs si nous n’avons plus d’argent. Quand on parle de l’avenir, on met le futur dans les deux parties avec quand : Quand tu viendras, on mangera. Le futur simple, c’est le verbe entier avec -ai, -as, -a, -ons, -ez, -ont : je jouerai, nous voyagerons."
+    }
+  },
+  "subjonctif-conjonctions": {
+    "group": "present",
+    "name": "Le subjonctif après bien que, avant que…",
+    "purpose": {
+      "en": "Although, before, unless, so that",
+      "nb": "Selv om, før, med mindre, for at",
+      "es": "Aunque, antes de que, a menos que, para que",
+      "fr": "Relier deux idées avec bien que, avant que, afin que"
+    },
+    "explanation": {
+      "en": "Some words that join two sentences are always followed by the subjonctif: bien que (although), avant que (before), à moins que (unless), pour que and afin que (so that). Bien qu'il ne dise rien, Adèle parle. After avant que and à moins que, careful French often adds a ne that does not mean not: à moins que ce ne soit la bonne pierre. Pourvu que at the start of a sentence is a wish: Pourvu qu'elle ne soit jamais finie. After il faut que, and after wishes and feelings, you use the subjonctif too. If both parts are about the same person, use pour or avant de and the whole verb instead: avant de partir.",
+      "nb": "Noen ord som binder sammen to setninger, får alltid subjonctif etter seg: bien que (selv om), avant que (før), à moins que (med mindre), pour que og afin que (for at). Bien qu'il ne dise rien, Adèle parle. Etter avant que og à moins que har formelt fransk ofte et ne som ikke betyr «ikke»: à moins que ce ne soit la bonne pierre. Pourvu que først i en setning er et ønske: Pourvu qu'elle ne soit jamais finie. Også etter il faut que, og etter ønsker og følelser, bruker du subjonctif. Handler begge delene om samme person, bruker du pour eller avant de og hele verbet: avant de partir.",
+      "es": "Algunas palabras que unen dos frases llevan siempre subjonctif: bien que (aunque), avant que (antes de que), à moins que (a menos que), pour que y afin que (para que). Bien qu'il ne dise rien, Adèle parle. Bien que lleva subjonctif siempre, también cuando el español usa aunque con indicativo. Después de avant que y à moins que se pone muchas veces un ne que no significa no: à moins que ce ne soit la bonne pierre. Pourvu que al principio de la frase es un deseo, como ojalá: Pourvu qu'elle ne soit jamais finie. Si las dos partes hablan de la misma persona, se usa pour o avant de con el infinitivo: avant de partir.",
+      "fr": "Certains mots qui relient deux phrases sont toujours suivis du subjonctif : bien que, avant que, à moins que, pour que et afin que. Bien qu’il ne dise rien, Adèle parle. Après avant que et à moins que, on ajoute souvent un « ne » qui n’est pas une négation : à moins que ce ne soit la bonne pierre. Au début d’une phrase, pourvu que exprime un souhait : Pourvu qu’elle ne soit jamais finie. On emploie aussi le subjonctif après il faut que, et après un souhait ou un sentiment. Quand les deux parties parlent de la même personne, on emploie pour ou avant de avec l’infinitif : avant de partir."
+    }
+  }
+}

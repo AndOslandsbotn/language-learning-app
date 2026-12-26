@@ -1,0 +1,48 @@
+{
+  "storyId": "new-apartment",
+  "level": "B1",
+  "title": "Notas en la escalera",
+  "grammarFocus": {
+    "id": "subjuntivo",
+    "name": "Presente de subjuntivo",
+    "purpose": "Wishes, advice and feelings about what others do",
+    "example": "Es necesario que practique todos los días, porque en abril tengo un concierto importante."
+  },
+  "alsoAppears": ["indefinido-imperfecto"],
+  "targetWords": ["vecino", "trompeta", "nota", "ruido", "respuesta", "concierto", "practicar", "ducha", "silencio", "gripe"],
+  "paragraphs": [
+    "Laura y Nico llevaban dos semanas en el piso nuevo cuando escribieron la primera nota. El vecino de arriba tocaba la trompeta todas las noches hasta las doce, menos los lunes.",
+    "«Querido vecino, nos encanta la música, pero le pedimos que no toque después de las diez, porque nos levantamos muy temprano. Laura y Nico, quinta planta».",
+    "Al día siguiente encontraron la respuesta en su puerta, escrita con una letra muy elegante.",
+    "«Queridos vecinos, siento mucho que no puedan dormir. Es necesario que practique todos los días, porque en abril tengo un concierto importante. Espero que lo comprendan. Óscar, sexta planta».",
+    "—Es un vecino muy educado —dijo Nico.",
+    "—Y también muy ruidoso —contestó Laura, y escribió otra nota enseguida.",
+    "«Querido Óscar, gracias por su nota, pero preferimos que practique por la tarde, cuando nosotros no estamos en casa».",
+    "La respuesta llegó con una bolsa de galletas.",
+    "«Por la tarde doy clases a niños, pero quizá pueda tocar en la cocina, que es más pequeña. Ojalá funcione».",
+    "No funcionó. La cocina de Óscar estaba justo encima del pasillo donde Laura y Nico tenían la nevera, y cada noche las botellas bailaban con la trompeta.",
+    "Las notas siguieron durante todo el invierno, y ya no hablaban solo del ruido. Óscar les recomendó un supermercado barato, y Nico le explicó cómo arreglar la ducha. Nunca se habían visto, porque Óscar todavía dormía cuando ellos salían. Laura se imaginaba a un hombre mayor y muy serio, con bigote y traje negro.",
+    "Pero en abril, de repente, la trompeta se calló. Pasó una noche en silencio, y después pasó una semana entera. El primer día, Nico estaba contento porque por fin podía dormir, pero el séptimo ya no pensaba lo mismo.",
+    "—No creo que Óscar esté bien —dijo—. Es muy raro que no toque.",
+    "Los dos subieron la escalera y llamaron a la puerta de la sexta planta. Les abrió un chico de unos veinte años, con una manta sobre los hombros y la nariz muy roja, porque tenía gripe.",
+    "—¿Tú eres Óscar, el de la trompeta? —preguntó Laura muy sorprendida.",
+    "—Sí, soy yo —dijo él con poca voz—. Perdonad el silencio, pero el concierto es dentro de diez días y quiero estar bien.",
+    "Aquella tarde Laura le llevó una sopa, y Nico le arregló una ventana que cerraba mal. Tres días después, a las once de la noche, la trompeta volvió a sonar. Los dos amigos se sentaron en el pasillo, al lado de la nevera, y escucharon hasta el final.",
+    "Por la mañana, Óscar encontró una nota nueva en su puerta.",
+    "«Querido vecino, te pedimos que toques todos los días después de las diez, menos los lunes»."
+  ],
+  "focusSpans": [
+    { "paragraph": 1, "start": 63, "end": 68, "text": "toque" },
+    { "paragraph": 3, "start": 39, "end": 45, "text": "puedan" },
+    { "paragraph": 3, "start": 71, "end": 80, "text": "practique" },
+    { "paragraph": 3, "start": 158, "end": 168, "text": "comprendan" },
+    { "paragraph": 6, "start": 57, "end": 66, "text": "practique" },
+    { "paragraph": 8, "start": 45, "end": 50, "text": "pueda" },
+    { "paragraph": 8, "start": 97, "end": 105, "text": "funcione" },
+    { "paragraph": 12, "start": 19, "end": 23, "text": "esté" },
+    { "paragraph": 12, "start": 56, "end": 61, "text": "toque" },
+    { "paragraph": 18, "start": 32, "end": 38, "text": "toques" }
+  ],
+  "sources": [],
+  "status": "approved"
+}

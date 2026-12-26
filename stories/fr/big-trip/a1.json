@@ -1,0 +1,42 @@
+{
+  "storyId": "big-trip",
+  "level": "A1",
+  "title": "Le grand voyage",
+  "grammarFocus": {
+    "id": "futur-proche",
+    "name": "Le futur proche",
+    "purpose": "Plans, and what is about to happen",
+    "example": "Je vais apprendre dans le train."
+  },
+  "alsoAppears": ["questions", "present"],
+  "targetWords": ["voyager", "train", "mer", "camping", "argent", "carte", "guitare"],
+  "paragraphs": [
+    "Lucie et Hugo sont frère et sœur. Cet été, ils vont voyager en train en France.",
+    "— On va aller où ? demande Hugo.",
+    "— D’abord, on va visiter Marseille, dit Lucie. On va nager dans la mer. Après, on va voir Toulouse et Bordeaux.",
+    "— Et on va dormir à l’hôtel ?",
+    "— Non, l’hôtel est trop cher. On n’a pas beaucoup d’argent. On va dormir au camping.",
+    "— Et pour manger ?",
+    "— Je vais faire des sandwichs. Beaucoup de sandwichs !",
+    "Hugo regarde la carte. La France est très grande.",
+    "— Qu’est-ce que tu vas prendre ? demande Lucie.",
+    "— Un petit sac à dos, deux livres et la guitare.",
+    "— La guitare ? Mais tu ne sais pas jouer de la guitare !",
+    "— Je sais, dit Hugo. Je vais apprendre dans le train.",
+    "Lucie ferme les yeux. Le voyage va être très long."
+  ],
+  "focusSpans": [
+    { "paragraph": 0, "start": 47, "end": 59, "text": "vont voyager" },
+    { "paragraph": 1, "start": 5, "end": 13, "text": "va aller" },
+    { "paragraph": 2, "start": 14, "end": 24, "text": "va visiter" },
+    { "paragraph": 2, "start": 50, "end": 58, "text": "va nager" },
+    { "paragraph": 2, "start": 82, "end": 89, "text": "va voir" },
+    { "paragraph": 3, "start": 8, "end": 17, "text": "va dormir" },
+    { "paragraph": 4, "start": 63, "end": 72, "text": "va dormir" },
+    { "paragraph": 6, "start": 5, "end": 15, "text": "vais faire" },
+    { "paragraph": 8, "start": 19, "end": 30, "text": "vas prendre" },
+    { "paragraph": 11, "start": 24, "end": 38, "text": "vais apprendre" }
+  ],
+  "sources": [],
+  "status": "approved"
+}

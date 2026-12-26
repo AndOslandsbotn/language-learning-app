@@ -1,0 +1,56 @@
+{
+  "storyId": "lyon",
+  "level": "A2",
+  "title": "Un canut dans l’assiette",
+  "grammarFocus": {
+    "id": "y-et-en",
+    "name": "Y et en",
+    "purpose": "Short words for “there” and “some of it”",
+    "example": "J’en prends toujours."
+  },
+  "alsoAppears": ["questions", "present"],
+  "targetWords": ["colline", "passage", "canut", "soie", "cervelle", "assiette", "fromage blanc"],
+  "paragraphs": [
+    "Zoé visite Lyon pour la première fois. Son ami Karim y habite depuis dix ans.",
+    "— On va à Fourvière ? demande-t-il. C’est la colline, là-bas.",
+    "— On y va à pied ?",
+    "— Non, on prend la ficelle !",
+    "— Une ficelle ? Pour monter une colline ?",
+    "Karim rit. À Lyon, la « ficelle » est le funiculaire, un petit train pour monter les collines. Il y en a encore deux.",
+    "En haut, ils voient une grande église blanche et un théâtre romain. L’été, on y écoute des concerts.",
+    "— Et maintenant, les traboules ! dit Karim. Ce sont des passages entre les rues. On y entre d’un côté et on en sort de l’autre.",
+    "— Il y en a beaucoup ?",
+    "— Environ cinq cents, mais on ne peut pas toutes les visiter. Des gens y habitent.",
+    "À midi, ils ont très faim. Karim connaît un bon bouchon. Un bouchon ferme une bouteille, mais à Lyon, c’est aussi un petit restaurant. Zoé lit la carte. Soudain, elle ne sourit plus.",
+    "— De la cervelle de canut ? Qu’est-ce que c’est, un canut ?",
+    "— Un ouvrier de la soie. Au dix-neuvième siècle, il y en avait beaucoup ici.",
+    "— Et on mange leur cervelle ?",
+    "— Bien sûr, dit Karim très sérieusement. J’en prends toujours. Tu en veux ?",
+    "Zoé regarde la porte. À ce moment-là, le serveur arrive avec deux assiettes. Elle ferme les yeux et goûte.",
+    "— Mais… c’est du fromage blanc avec des herbes !",
+    "— Oui. Alors, je peux finir ton assiette ?",
+    "— Non ! dit Zoé. J’en veux encore."
+  ],
+  "focusSpans": [
+    { "paragraph": 0, "start": 53, "end": 54, "text": "y" },
+    { "paragraph": 2, "start": 5, "end": 6, "text": "y" },
+    { "paragraph": 5, "start": 100, "end": 102, "text": "en" },
+    { "paragraph": 6, "start": 78, "end": 79, "text": "y" },
+    { "paragraph": 7, "start": 84, "end": 85, "text": "y" },
+    { "paragraph": 7, "start": 108, "end": 110, "text": "en" },
+    { "paragraph": 8, "start": 7, "end": 9, "text": "en" },
+    { "paragraph": 9, "start": 71, "end": 72, "text": "y" },
+    { "paragraph": 12, "start": 54, "end": 56, "text": "en" },
+    { "paragraph": 14, "start": 43, "end": 45, "text": "en" },
+    { "paragraph": 14, "start": 66, "end": 68, "text": "en" },
+    { "paragraph": 18, "start": 19, "end": 21, "text": "en" }
+  ],
+  "sources": [
+    "https://fr.wikipedia.org/wiki/Traboule",
+    "https://fr.wikipedia.org/wiki/Funiculaire_de_Lyon",
+    "https://fr.wikipedia.org/wiki/Cervelle_de_canut",
+    "https://fr.wikipedia.org/wiki/Basilique_Notre-Dame_de_Fourvi%C3%A8re",
+    "https://fr.wikipedia.org/wiki/Lyon"
+  ],
+  "status": "approved"
+}

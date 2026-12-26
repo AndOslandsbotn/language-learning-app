@@ -1,0 +1,43 @@
+{
+  "storyId": "new-apartment",
+  "level": "A0",
+  "title": "Cosas del salón",
+  "grammarFocus": {
+    "id": "ser-y-estar",
+    "name": "Ser y estar",
+    "purpose": "Two verbs for “to be”",
+    "example": "El gato está en el sofá."
+  },
+  "alsoAppears": ["articulos"],
+  "scene": {
+    "image": {
+      "file": "scene-1.svg",
+      "alt": "Un salón con un sofá, un gato, una mesa con un libro, una puerta, una planta, una ventana, una lámpara, un cuadro y una silla",
+      "own": true
+    },
+    "words": [
+      { "objectId": "window", "article": "la", "word": "ventana", "box": [46, 46, 178, 188] },
+      { "objectId": "picture", "article": "el", "word": "cuadro", "box": [268, 62, 158, 134] },
+      { "objectId": "door", "article": "la", "word": "puerta", "box": [634, 126, 152, 434] },
+      { "objectId": "lamp", "article": "la", "word": "lámpara", "box": [424, 112, 124, 452] },
+      { "objectId": "plant", "article": "la", "word": "planta", "box": [524, 356, 112, 220] },
+      { "objectId": "sofa", "article": "el", "word": "sofá", "box": [26, 326, 398, 254] },
+      { "objectId": "cat", "article": "el", "word": "gato", "box": [254, 256, 142, 196] },
+      { "objectId": "table", "article": "la", "word": "mesa", "box": [204, 616, 292, 150] },
+      { "objectId": "book", "article": "el", "word": "libro", "box": [256, 542, 188, 112] },
+      { "objectId": "chair", "article": "la", "word": "silla", "box": [560, 580, 176, 186] }
+    ]
+  },
+  "targetWords": ["ventana", "cuadro", "puerta", "lámpara", "planta", "sofá", "gato", "mesa", "libro", "silla"],
+  "paragraphs": ["El sofá es rojo. El gato está en el sofá.", "La mesa es pequeña. El libro está en la mesa.", "La puerta es azul.", "La planta está al lado de la puerta."],
+  "focusSpans": [
+    { "paragraph": 0, "start": 8, "end": 10, "text": "es" },
+    { "paragraph": 0, "start": 25, "end": 29, "text": "está" },
+    { "paragraph": 1, "start": 8, "end": 10, "text": "es" },
+    { "paragraph": 1, "start": 29, "end": 33, "text": "está" },
+    { "paragraph": 2, "start": 10, "end": 12, "text": "es" },
+    { "paragraph": 3, "start": 10, "end": 14, "text": "está" }
+  ],
+  "sources": [],
+  "status": "approved"
+}

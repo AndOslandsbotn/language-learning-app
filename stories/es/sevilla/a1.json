@@ -1,0 +1,59 @@
+{
+  "storyId": "sevilla",
+  "level": "A1",
+  "title": "Las naranjas de Sevilla",
+  "grammarFocus": {
+    "id": "presente",
+    "name": "Presente",
+    "purpose": "What happens now, and how things are",
+    "example": "Carmen vive en Sevilla."
+  },
+  "alsoAppears": ["hay"],
+  "targetWords": ["antiguo", "naranjo", "torre", "plaza", "turista", "amargo", "dulce"],
+  "paragraphs": [
+    "Carmen vive en Sevilla. Es una ciudad antigua y bonita, con calles estrechas y casas blancas.",
+    "Es enero, pero hace sol. Carmen abre la ventana y ve los naranjos de su calle.",
+    "Trabaja en una tienda pequeña. Está cerca de la Giralda, una torre muy alta. A las dos come en casa, y después vuelve al trabajo.",
+    "En la plaza hay un turista. Está debajo de un naranjo y tiene una naranja en la mano.",
+    "—¡Qué naranja tan bonita! —dice el turista—. Y tengo hambre.",
+    "—No son para comer —dice Carmen.",
+    "Pero el turista ya tiene un trozo en la boca. ¡Qué cara pone! La naranja es muy amarga.",
+    "Carmen se ríe y le da una botella de agua.",
+    "—Gracias —dice él—. ¡Son muy bonitas, pero están muy malas!",
+    "—Sí —dice Carmen—. Las naranjas dulces están en el mercado."
+  ],
+  "focusSpans": [
+    { "paragraph": 0, "start": 7, "end": 11, "text": "vive" },
+    { "paragraph": 0, "start": 24, "end": 26, "text": "Es" },
+    { "paragraph": 1, "start": 0, "end": 2, "text": "Es" },
+    { "paragraph": 1, "start": 15, "end": 19, "text": "hace" },
+    { "paragraph": 1, "start": 32, "end": 36, "text": "abre" },
+    { "paragraph": 1, "start": 50, "end": 52, "text": "ve" },
+    { "paragraph": 2, "start": 0, "end": 7, "text": "Trabaja" },
+    { "paragraph": 2, "start": 31, "end": 35, "text": "Está" },
+    { "paragraph": 2, "start": 87, "end": 91, "text": "come" },
+    { "paragraph": 2, "start": 111, "end": 117, "text": "vuelve" },
+    { "paragraph": 3, "start": 12, "end": 15, "text": "hay" },
+    { "paragraph": 3, "start": 28, "end": 32, "text": "Está" },
+    { "paragraph": 3, "start": 56, "end": 61, "text": "tiene" },
+    { "paragraph": 4, "start": 27, "end": 31, "text": "dice" },
+    { "paragraph": 4, "start": 47, "end": 52, "text": "tengo" },
+    { "paragraph": 5, "start": 4, "end": 7, "text": "son" },
+    { "paragraph": 5, "start": 20, "end": 24, "text": "dice" },
+    { "paragraph": 6, "start": 19, "end": 24, "text": "tiene" },
+    { "paragraph": 6, "start": 56, "end": 60, "text": "pone" },
+    { "paragraph": 6, "start": 73, "end": 75, "text": "es" },
+    { "paragraph": 7, "start": 10, "end": 13, "text": "ríe" },
+    { "paragraph": 7, "start": 19, "end": 21, "text": "da" },
+    { "paragraph": 8, "start": 10, "end": 14, "text": "dice" },
+    { "paragraph": 8, "start": 21, "end": 24, "text": "Son" },
+    { "paragraph": 8, "start": 43, "end": 48, "text": "están" },
+    { "paragraph": 9, "start": 5, "end": 9, "text": "dice" },
+    { "paragraph": 9, "start": 39, "end": 44, "text": "están" }
+  ],
+  "sources": [
+    "https://en.wikipedia.org/wiki/Seville",
+    "https://en.wikipedia.org/wiki/Giralda"
+  ],
+  "status": "approved"
+}

@@ -1,0 +1,16 @@
+{
+  "id": "new-apartment",
+  "language": "fr",
+  "variety": "fr-FR",
+  "category": "mini-story",
+  "factual": false,
+  "title": "Un nouvel appartement",
+  "levels": ["A0", "A1", "A2", "B1"],
+  "images": [
+    {
+      "file": "image-1.svg",
+      "alt": "Le plan d’un appartement avec la cuisine, le salon, la salle de bains et les deux chambres, et le frigo dans le couloir",
+      "own": true
+    }
+  ]
+}

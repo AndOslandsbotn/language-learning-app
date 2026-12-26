@@ -8,10 +8,14 @@ import { APP_TEXT } from "../shared/app-text.ts";
 import { makeDeck } from "../shared/cards.ts";
 import { LANGUAGES, learningCodes, type LangCode } from "../shared/languages.ts";
 import { paperOf, PAPERS, toAddress, visitedPapers, type Paper } from "../shared/papers.ts";
-import { getLookups, getSettings } from "../shared/storage.ts";
+import { readingOf } from "../shared/reading.ts";
+import { getKnown, getLookups, getReads, getSettings, saveSettings } from "../shared/storage.ts";
 import type { LookupRecord } from "../shared/types.ts";
 import { isLookup, wordList } from "../shared/words.ts";
 import { startCards } from "../home/cards.ts";
+import { storyIndex } from "../stories.ts";
+import { STORY_HOST } from "../shared/story-id.ts";
+import { isStory, storyAt } from "../shared/story.ts";
 import { $, flag, make } from "../home/dom.ts";
 
 /** Only on this phone, never synced: the page last read, and newspapers taken off the list. */
@@ -37,7 +41,7 @@ function open(url: string) {
 /** The app shows a page now. Only its address is kept, to continue there next time. */
 export async function pageShown(url: string) {
   pageOpen = true;
-  if (paperOf(url) && (await getLocal()).lastPage !== url) await ext.storage.local.set({ lastPage: url });
+  if ((paperOf(url) || isStory(url)) && (await getLocal()).lastPage !== url) await ext.storage.local.set({ lastPage: url });
 }
 
 function button(text: string, cls: string, onClick: () => void): HTMLButtonElement {
@@ -48,9 +52,6 @@ function button(text: string, cls: string, onClick: () => void): HTMLButtonEleme
 }
 
 // ---- The elements, in the order shown ----
-
-const langs = make("div");
-langs.id = "langs";
 
 const search = make("form");
 search.id = "search";
@@ -77,7 +78,7 @@ const resume = make("div");
 resume.id = "resume";
 const papers = make("div");
 papers.id = "papers";
-$("lang-cards").after(langs, search, resume, papers);
+$("learned-line").after(search, resume, papers);
 
 const cardsView = make("div");
 cardsView.id = "cards-view";
@@ -87,10 +88,12 @@ const decks = make("section");
 decks.id = "decks";
 cardsView.append(cardsTitle, decks);
 $("home-view").after(cardsView);
-// These have their place elsewhere in the app than on the extension's home page.
-const sticky = $("sticky");
-cardsView.append(sticky.previousElementSibling!, sticky);
-$("settings-view").querySelector("h1")!.after($("profile"));
+// Filled in by home.ts.
+const stickyTitle = make("h2");
+stickyTitle.dataset.t = "keepLookingUp";
+const sticky = make("section");
+sticky.id = "sticky";
+cardsView.append(stickyTitle, sticky);
 
 const marksBox = make("section");
 marksBox.id = "marks";
@@ -108,7 +111,22 @@ const switches = (["own", "new"] as const).map((kind) => {
   });
   return { kind, input, name };
 });
+const searchLabel = make("label");
+const searchSwitch = make("input");
+searchSwitch.type = "checkbox";
+const searchName = make("span");
+searchLabel.append(searchSwitch, searchName);
+searchSwitch.addEventListener("change", () => void saveSettings({ pageSearch: searchSwitch.checked }));
+marksBox.append(searchLabel);
 $("account").after(marksBox);
+
+// The stories open like any other page to read.
+$("stories").addEventListener("click", (ev) => {
+  const link = ev.target instanceof Element ? ev.target.closest("a") : null;
+  if (!link) return;
+  ev.preventDefault();
+  open(`https://${STORY_HOST}${new URL(link.href).pathname.slice("/stories".length)}`);
+});
 
 // The logo and the name at the top lead home, also from further down that page.
 document.querySelector(".brand")!.addEventListener("click", () => window.scrollTo(0, 0));
@@ -169,32 +187,19 @@ let moreOpen = false;
 let deckCode: LangCode | null = null;
 
 async function draw() {
-  const [settings, lookups, local] = await Promise.all([getSettings(), getLookups(), getLocal()]);
+  const [settings, lookups, known, reads, local] = await Promise.all([getSettings(), getLookups(), getKnown(), getReads(), getLocal()]);
   const text = APP_TEXT[settings.native];
   const t = text.app;
   const mine = learningCodes(settings);
-  const words = wordList(lookups);
+  const words = wordList(lookups, readingOf(reads), known);
 
   const at = location.hash.slice(1);
   cardsView.hidden = at !== "cards";
   for (const [place, { a, label }] of Object.entries(places)) {
     label.textContent = place === "home" ? text.page.tabHome : place === "cards" ? t.flashcards : text.page.settings;
-    if (place === at || (place === "home" && at !== "cards" && at !== "settings")) a.setAttribute("aria-current", "page");
+    if (place === at || (place === "home" && !Object.hasOwn(places, at))) a.setAttribute("aria-current", "page");
     else a.removeAttribute("aria-current");
   }
-
-  langs.replaceChildren(
-    ...mine.map((code) => {
-      const row = make("a", "", "lang-line");
-      row.href = `#${code}`;
-      row.addEventListener("click", () => window.scrollTo(0, 0));
-      const name = make("span", LANGUAGES[code].name, "name");
-      name.lang = code;
-      row.append(flag(code), name, make("span", t.words(words.filter((w) => w.language === code).length), "hint"));
-      return row;
-    }),
-  );
-  if (!mine.length) langs.append(make("p", text.noLanguages, "hint"));
 
   const shows = await getShows();
   marksTitle.textContent = t.marks;
@@ -203,11 +208,19 @@ async function draw() {
     name.textContent = kind === "own" ? t.markOwn : t.markNew;
   }
 
+  searchSwitch.checked = settings.pageSearch;
+  searchName.textContent = text.page.searchReading;
+
   typed.placeholder = t.search;
   typed.setAttribute("aria-label", t.search);
   go.setAttribute("aria-label", t.go);
 
-  const last = local.lastPage ? paperOf(local.lastPage) : null;
+  const story = storyAt(local.lastPage ?? "");
+  const last = story
+    ? { name: (await storyIndex().catch(() => null))?.stories.find((s) => s.id === story.id && s.language === story.language)?.texts.find((x) => x.level === story.level)?.title ?? text.story.title }
+    : local.lastPage
+      ? paperOf(local.lastPage)
+      : null;
   resume.replaceChildren();
   if (last) {
     const b = button(last.name, "resume", () => (pageOpen ? hide() : open(local.lastPage!)));
@@ -251,7 +264,9 @@ async function draw() {
 
   cardsTitle.textContent = t.flashcards;
   const learning = (code: LangCode) => words.filter((w) => w.language === code && w.status !== "known");
-  const codes = mine.filter((c) => learning(c).length);
+  // With the known words that are due for a check.
+  const round = (code: LangCode) => makeDeck(learning(code), lookups, new Date(), Math.random, words.filter((w) => w.language === code));
+  const codes = mine.filter((c) => learning(c).length || round(c).length);
   const latest = lookups.filter(isLookup).reduce<LookupRecord | null>((a, l) => (!a || l.at > a.at ? l : a), null);
   const code = codes.find((c) => c === deckCode) ?? codes.find((c) => c === latest?.language) ?? codes[0];
   decks.replaceChildren();
@@ -275,7 +290,7 @@ async function draw() {
     );
     decks.append(choice);
   }
-  const deck = makeDeck(learning(code), lookups, new Date());
+  const deck = round(code);
   if (!deck.length) {
     decks.append(make("p", text.noCards, "hint"));
     return;
@@ -283,7 +298,7 @@ async function draw() {
   const level = settings.languages[code]!.level;
   // A round may cost one small call to Claude, so it starts only on this button.
   const start = button(`${text.makeCards} (${deck.length})`, "primary", () =>
-    startCards(LANGUAGES[code], makeDeck(learning(code), lookups, new Date()), lookups, level, text),
+    startCards(LANGUAGES[code], round(code), lookups, level, text, settings.native),
   );
   decks.append(start);
 }

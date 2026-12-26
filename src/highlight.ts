@@ -2,18 +2,19 @@
 // Everything happens in the browser: no page text is sent anywhere. The marks use
 // the CSS Custom Highlight API (styles in static/content.css), which leaves the
 // page's own elements alone. Browsers without it show no marks.
-import { inArticle, NOT_TEXT, SKIP, textBefore, textNodes, type Article } from "./page-text.ts";
+import { NOT_TEXT, SKIP, textBefore, textNodes } from "./page-text.ts";
 import { ext } from "./shared/ext.ts";
-import { learningCodes } from "./shared/languages.ts";
+import { learningCodes, type LangCode } from "./shared/languages.ts";
 import { buildIndex, findWords, isEmpty, learnNames, noNames, type Match, type Names, type WordIndex } from "./shared/match.ts";
+import { COLOURS } from "./shared/mark-colours.ts";
 import { colourOf } from "./shared/page-marks.ts";
-import { getKnown, getLookups, getSettings } from "./shared/storage.ts";
+import { readingOf, readPoints } from "./shared/reading.ts";
+import { getKnown, getLookups, getReads, getSettings } from "./shared/storage.ts";
 import { track, type Item } from "./shared/strength.ts";
 
 type Mark = Match & { range: StaticRange; name: string };
 
-const NAMES = ["llr-weak", "llr-mid", "llr-strong", "llr-new"] as const;
-const nameFor = (item: Item | null) => NAMES[colourOf(item)];
+const NAMES = COLOURS.map((name) => `llr-${name}`);
 
 /** Time for one stretch of work before the page gets its turn. */
 const SLICE_MS = 8;
@@ -22,10 +23,15 @@ const marks = new Map<Text, Mark[]>();
 let index: WordIndex | null = null;
 /** The page's language, one of the user's own; null while nothing is marked. */
 let language: string | null = null;
+/** The page's language when the user is learning it, also when it has no words to mark;
+ *  null while all marks are turned off. */
+let learning: LangCode | null = null;
 /** Which marks are turned on. */
 let showOwn = true;
 /** What the page says about names; null when new words are not marked. */
 let names: Names | null = null;
+/** The paragraphs checked as understood: their new words are not marked. */
+let checked: ReadonlySet<Element> = new Set();
 /** Goes up when everything is redone, so work in progress for an older index stops. */
 let round = 0;
 
@@ -38,15 +44,29 @@ function markNode(node: Text) {
   unmark(node);
   const parent = node.parentElement;
   if (!index || !node.isConnected || !parent || parent.closest(SKIP)) return;
-  const news = names && !parent.closest(NOT_TEXT) ? names : null;
+  const news = names && !parent.closest(NOT_TEXT) && !isChecked(parent) ? names : null;
   const matches = findWords(node.data, index, news, news ? textBefore(node) : "");
+  const words = index;
   const found = matches.filter((m) => showOwn || !m.item).map((m): Mark => {
     const range = new StaticRange({ startContainer: node, startOffset: m.start, endContainer: node, endOffset: m.end });
-    return { ...m, range, name: nameFor(m.item) };
+    return { ...m, range, name: NAMES[colourOf(m, words)]! };
   });
   if (!found.length) return;
   marks.set(node, found);
   for (const m of found) CSS.highlights.get(m.name)!.add(m.range);
+}
+
+const isChecked = (el: Element) => {
+  const paragraph = el.closest("p, li, blockquote");
+  return paragraph !== null && checked.has(paragraph);
+};
+
+/** Which paragraphs are checked now: draws those that changed again. */
+export function setChecked(now: ReadonlySet<Element>) {
+  const before = checked;
+  checked = now;
+  for (const p of now) if (!before.has(p)) textNodes(p).forEach(markNode);
+  for (const p of before) if (!now.has(p)) textNodes(p).forEach(markNode);
 }
 
 /** Marks these nodes a slice at a time, so a long page stays responsive. */
@@ -81,35 +101,40 @@ async function refresh(detect: (text: string) => Promise<string | null>) {
   const settings = await getSettings();
   let next: WordIndex | null = null;
   let found: string | null = null;
+  let learns: LangCode | null = null;
   if (settings.highlight || settings.newWords) {
     const paragraphs = [...document.querySelectorAll("p")].slice(0, 40).map((p) => p.textContent ?? "").join(" ");
     const sample = (paragraphs.trim().length > 200 ? paragraphs : (document.body.textContent ?? "")).slice(0, 5000);
     found = await detect(sample);
-    if (learningCodes(settings).some((c) => c === found)) {
-      const known = (await getKnown()).filter((b) => b.language === found).flatMap((b) => b.forms);
-      next = buildIndex(track(await getLookups()).values(), found!, new Date(), known);
+    learns = learningCodes(settings).find((c) => c === found) ?? null;
+    if (learns) {
+      const reading = readingOf(await getReads());
+      const marked = await getKnown();
+      const known = marked.filter((b) => b.language === found).flatMap((b) => b.forms);
+      next = buildIndex(track(await getLookups(), reading, marked).values(), learns, new Date(), known, readPoints(reading, learns));
     }
   }
   if (mine !== round) return; // a newer refresh has started
   index = next && (settings.newWords || !isEmpty(next)) ? next : null;
   language = index && found;
+  learning = learns;
   showOwn = settings.highlight;
   names = index && settings.newWords ? noNames() : null;
   for (const node of [...marks.keys()]) unmark(node);
   if (index) await markAll(textNodes(document.body), mine);
 }
 
-/** Words new to the user, as written in lower case, each once. */
-export type NewWords = { language: string; forms: string[] };
+/** Words new to the user, as written in lower case, each once, with the text it is in. */
+export type NewWords = { language: string; forms: string[]; nodes: Node[] };
 
 function newWords(accept: (node: Text, mark: Mark) => boolean): NewWords | null {
-  const forms = new Set<string>();
+  const forms = new Map<string, Node>();
   for (const [node, list] of marks) {
     if (!list.some((m) => !m.item) || !node.isConnected) continue;
     if (node.parentElement?.checkVisibility?.() === false) continue;
-    for (const m of list) if (!m.item && accept(node, m)) forms.add(m.form);
+    for (const m of list) if (!m.item && !forms.has(m.form) && accept(node, m)) forms.set(m.form, node);
   }
-  return language && forms.size ? { language, forms: [...forms] } : null;
+  return language && forms.size ? { language, forms: [...forms.keys()], nodes: [...forms.values()] } : null;
 }
 
 /** The new words that lie wholly inside a selection. */
@@ -120,9 +145,6 @@ export const newWordsIn = (range: Range): NewWords | null =>
       (node !== range.startContainer || m.start >= range.startOffset) &&
       (node !== range.endContainer || m.end <= range.endOffset),
   );
-
-/** The new words of the article. */
-export const newWordsOf = (article: Article): NewWords | null => newWords((node) => inArticle(article, node));
 
 /** The marked word at a point of the window, with the box around it. */
 function markAt(x: number, y: number): { mark: Mark; rect: DOMRect } | null {
@@ -167,13 +189,14 @@ export function startHighlights(options: {
   detect: (text: string) => Promise<string | null>;
   onWord: (word: HoveredWord) => void;
   onLeave: () => void;
-  /** Runs when the marks have been drawn, at the start and after every change. */
-  onMarked: () => void;
+  /** Runs when the marks have been drawn, at the start and after every change, with the
+   *  page's language when the user is learning it. */
+  onMarked: (language: LangCode | null) => void;
   isOurs: (ev: Event) => boolean;
 }) {
   if (typeof CSS === "undefined" || !("highlights" in CSS) || !document.body) return;
   for (const name of NAMES) CSS.highlights.set(name, new Highlight());
-  const again = () => void refresh(options.detect).then(options.onMarked, () => {});
+  const again = () => void refresh(options.detect).then(() => options.onMarked(learning), () => {});
   again();
 
   ext.storage.onChanged.addListener((changes, area) => {

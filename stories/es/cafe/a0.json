@@ -1,0 +1,46 @@
+{
+  "storyId": "cafe",
+  "level": "A0",
+  "title": "Cosas del café",
+  "grammarFocus": {
+    "id": "articulos",
+    "name": "El, la, un, una",
+    "purpose": "The words for “the” and “a”",
+    "example": "La tostada es grande."
+  },
+  "alsoAppears": ["presente"],
+  "scene": {
+    "image": {
+      "file": "scene-1.svg",
+      "alt": "Una mesa de café con un café, una tostada, una cuchara, la cuenta, leche, una flor y un vaso; al lado hay una silla y arriba una lámpara",
+      "own": true
+    },
+    "words": [
+      { "objectId": "lamp", "article": "la", "word": "lámpara", "box": [226, 4, 168, 150] },
+      { "objectId": "chair", "article": "la", "word": "silla", "box": [626, 292, 150, 456] },
+      { "objectId": "table", "article": "la", "word": "mesa", "box": [12, 360, 596, 400] },
+      { "objectId": "milk", "article": "la", "word": "leche", "box": [74, 232, 112, 170] },
+      { "objectId": "flower", "article": "la", "word": "flor", "box": [222, 170, 114, 234] },
+      { "objectId": "glass", "article": "el", "word": "vaso", "box": [344, 270, 112, 132] },
+      { "objectId": "coffee", "article": "el", "word": "café", "box": [34, 388, 134, 160] },
+      { "objectId": "toast", "article": "la", "word": "tostada", "box": [170, 404, 170, 134] },
+      { "objectId": "spoon", "article": "la", "word": "cuchara", "box": [344, 416, 112, 124] },
+      { "objectId": "bill", "article": "la", "word": "cuenta", "box": [458, 412, 114, 128] }
+    ]
+  },
+  "targetWords": ["lámpara", "silla", "mesa", "leche", "flor", "vaso", "café", "tostada", "cuchara", "cuenta"],
+  "paragraphs": ["Es un café. El café está en la mesa.", "Es una tostada. La tostada es grande.", "Es una flor. La flor es roja.", "Hay un vaso al lado de la flor."],
+  "focusSpans": [
+    { "paragraph": 0, "start": 3, "end": 5, "text": "un" },
+    { "paragraph": 0, "start": 12, "end": 14, "text": "El" },
+    { "paragraph": 0, "start": 28, "end": 30, "text": "la" },
+    { "paragraph": 1, "start": 3, "end": 6, "text": "una" },
+    { "paragraph": 1, "start": 16, "end": 18, "text": "La" },
+    { "paragraph": 2, "start": 3, "end": 6, "text": "una" },
+    { "paragraph": 2, "start": 13, "end": 15, "text": "La" },
+    { "paragraph": 3, "start": 4, "end": 6, "text": "un" },
+    { "paragraph": 3, "start": 23, "end": 25, "text": "la" }
+  ],
+  "sources": [],
+  "status": "approved"
+}

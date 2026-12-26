@@ -1,0 +1,19 @@
+{
+  "id": "sevilla",
+  "language": "es",
+  "variety": "es-ES",
+  "category": "cities",
+  "factual": true,
+  "title": "Sevilla",
+  "levels": ["A1", "A2", "B1"],
+  "images": [
+    {
+      "file": "image-1.jpg",
+      "alt": "La Giralda, una torre alta, detrás de unos naranjos con naranjas",
+      "sourceUrl": "https://commons.wikimedia.org/wiki/File:Catedral_de_Sevilla_-_La_Giralda.JPG",
+      "author": "Tatiana.albani",
+      "licence": "CC BY-SA 3.0 ES",
+      "licenceUrl": "https://creativecommons.org/licenses/by-sa/3.0/es/deed.en"
+    }
+  ]
+}

@@ -1,0 +1,43 @@
+{
+  "storyId": "big-trip",
+  "level": "A0",
+  "title": "Les affaires du voyage",
+  "grammarFocus": {
+    "id": "etre-avoir",
+    "name": "Être et avoir au présent",
+    "purpose": "The two most important verbs: to be and to have",
+    "example": "Lucie a une carte."
+  },
+  "alsoAppears": ["articles"],
+  "scene": {
+    "image": {
+      "file": "scene-1.svg",
+      "alt": "Hugo, avec un sac à dos, une guitare et un sandwich, et Lucie, avec une carte, devant un arbre et une tente ; par terre, il y a une chaussure, un livre, une casquette et une bouteille",
+      "own": true
+    },
+    "words": [
+      { "objectId": "tree", "article": "l’", "word": "arbre", "box": [620, 20, 172, 325] },
+      { "objectId": "tent", "article": "la", "word": "tente", "box": [302, 104, 290, 288] },
+      { "objectId": "map", "article": "la", "word": "carte", "box": [506, 388, 276, 152] },
+      { "objectId": "backpack", "article": "le", "word": "sac à dos", "box": [34, 162, 112, 190] },
+      { "objectId": "guitar", "article": "la", "word": "guitare", "box": [256, 142, 124, 306] },
+      { "objectId": "sandwich", "article": "le", "word": "sandwich", "box": [8, 362, 178, 112] },
+      { "objectId": "shoe", "article": "la", "word": "chaussure", "box": [36, 648, 156, 112] },
+      { "objectId": "book", "article": "le", "word": "livre", "box": [222, 644, 136, 114] },
+      { "objectId": "cap", "article": "la", "word": "casquette", "box": [396, 644, 162, 114] },
+      { "objectId": "bottle", "article": "la", "word": "bouteille", "box": [644, 612, 116, 156] }
+    ]
+  },
+  "targetWords": ["arbre", "tente", "carte", "sac à dos", "guitare", "sandwich", "chaussure", "livre", "casquette", "bouteille"],
+  "paragraphs": ["Hugo a un sac à dos rouge.", "Lucie a une carte. La carte est grande.", "Hugo a une guitare et un sandwich.", "La tente est verte. L’arbre est vert aussi."],
+  "focusSpans": [
+    { "paragraph": 0, "start": 5, "end": 6, "text": "a" },
+    { "paragraph": 1, "start": 6, "end": 7, "text": "a" },
+    { "paragraph": 1, "start": 28, "end": 31, "text": "est" },
+    { "paragraph": 2, "start": 5, "end": 6, "text": "a" },
+    { "paragraph": 3, "start": 9, "end": 12, "text": "est" },
+    { "paragraph": 3, "start": 28, "end": 31, "text": "est" }
+  ],
+  "sources": [],
+  "status": "approved"
+}

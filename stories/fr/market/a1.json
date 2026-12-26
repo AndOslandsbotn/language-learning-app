@@ -1,0 +1,49 @@
+{
+  "storyId": "market",
+  "level": "A1",
+  "title": "Une pomme pour Paul",
+  "grammarFocus": {
+    "id": "questions",
+    "name": "Les questions",
+    "purpose": "Asking questions",
+    "example": "Combien coûtent les pommes ?"
+  },
+  "alsoAppears": ["articles", "present"],
+  "targetWords": ["marché", "marchand", "fruit", "pomme", "sucré", "pièce", "cadeau"],
+  "paragraphs": [
+    "Paul est nouveau dans le quartier. Aujourd’hui, il va au marché. Il veut acheter des fruits.",
+    "— Bonjour, dit la marchande. Qu’est-ce que vous désirez ?",
+    "— Bonjour ! Combien coûtent les pommes ?",
+    "— Deux euros le kilo.",
+    "— Comment sont-elles ? Est-ce qu’elles sont sucrées ?",
+    "— Oui, très sucrées. Combien de pommes voulez-vous ?",
+    "— Un kilo, s’il vous plaît.",
+    "— D’où venez-vous ?",
+    "— Je viens d’Irlande.",
+    "— Et où est-ce que vous habitez maintenant ?",
+    "— Ici, près du marché.",
+    "La marchande pèse six pommes : c’est un kilo. Elle les met dans un sac.",
+    "— Et avec ça ? Des poires ?",
+    "— Non, merci. Combien ça fait ?",
+    "— Deux euros.",
+    "Paul donne une pièce de deux euros. Puis il regarde dans le sac.",
+    "— Pardon, dit-il. Il y a sept pommes. Pourquoi ?",
+    "— La septième est un cadeau, dit la marchande. Quand est-ce que vous revenez ?",
+    "Paul goûte une pomme. Elle est très bonne.",
+    "— Je reviens demain !"
+  ],
+  "focusSpans": [
+    { "paragraph": 1, "start": 29, "end": 42, "text": "Qu’est-ce que" },
+    { "paragraph": 2, "start": 12, "end": 19, "text": "Combien" },
+    { "paragraph": 4, "start": 2, "end": 9, "text": "Comment" },
+    { "paragraph": 4, "start": 23, "end": 33, "text": "Est-ce qu’" },
+    { "paragraph": 5, "start": 21, "end": 28, "text": "Combien" },
+    { "paragraph": 7, "start": 2, "end": 6, "text": "D’où" },
+    { "paragraph": 9, "start": 5, "end": 7, "text": "où" },
+    { "paragraph": 13, "start": 14, "end": 21, "text": "Combien" },
+    { "paragraph": 16, "start": 38, "end": 46, "text": "Pourquoi" },
+    { "paragraph": 17, "start": 47, "end": 52, "text": "Quand" }
+  ],
+  "sources": [],
+  "status": "approved"
+}

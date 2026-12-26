@@ -14,6 +14,9 @@ import android.net.Uri;
 import android.os.Build;
 import android.os.Bundle;
 import android.os.Message;
+import android.speech.tts.TextToSpeech;
+import android.speech.tts.UtteranceProgressListener;
+import android.speech.tts.Voice;
 import android.text.TextUtils;
 import android.util.AtomicFile;
 import android.view.Gravity;
@@ -32,6 +35,7 @@ import android.webkit.WebSettings;
 import android.webkit.WebView;
 import android.webkit.WebViewClient;
 import android.widget.FrameLayout;
+import android.widget.ImageView;
 import android.widget.LinearLayout;
 import android.widget.ProgressBar;
 import android.widget.TextView;
@@ -43,11 +47,16 @@ import java.io.FileOutputStream;
 import java.io.IOException;
 import java.io.InputStream;
 import java.math.BigInteger;
+import java.net.HttpURLConnection;
 import java.net.URISyntaxException;
+import java.net.URL;
+import java.nio.charset.Charset;
 import java.nio.charset.StandardCharsets;
 import java.security.SecureRandom;
 import java.util.ArrayList;
 import java.util.List;
+import java.util.Locale;
+import java.util.Set;
 import org.json.JSONArray;
 import org.json.JSONException;
 import org.json.JSONObject;
@@ -61,6 +70,8 @@ import org.json.JSONObject;
 public class MainActivity extends Activity {
   /** An address Google keeps free for apps' own files: nothing is fetched from it. */
   private static final String OWN_HOST = "appassets.androidplatform.net";
+  /** As in src/shared/story-id.ts. */
+  private static final String STORY_HOST = "stories.wordraven.invalid";
   private static final String GOOGLE_LOGIN = "accounts.google.com";
   /** The most of the screen the hint panel may cover. */
   private static final double PANEL_MAX = 0.6;
@@ -74,7 +85,12 @@ public class MainActivity extends Activity {
   /** Which site is in front: also shows where one is about to log in. */
   private TextView site;
   private TextView home;
+  /** Searches for a word while reading; only there when the user has turned it on. */
+  private ImageView search;
   private ProgressBar progress;
+
+  /** How the browser presents itself to sites. */
+  private String browser = "";
 
   private final String token = new BigInteger(128, new SecureRandom()).toString(16);
   private String reader = "";
@@ -83,6 +99,13 @@ public class MainActivity extends Activity {
   private final List<String> waiting = new ArrayList<>();
   /** As asked by WordRaven's page: 0 hidden, -1 the whole screen, else CSS pixels. */
   private int ownHeight = 0;
+  /** The phone's voices: started when first used, null before that and after a failure. */
+  private TextToSpeech voices;
+  /** Names the silences between texts. */
+  private static final String SILENCE = "silence";
+  private boolean voicesReady = false;
+  /** What to speak once the voices are ready. */
+  private Runnable toSpeak;
 
   @Override
   protected void onCreate(Bundle state) {
@@ -105,6 +128,16 @@ public class MainActivity extends Activity {
     home.setBackground(new RippleDrawable(ColorStateList.valueOf(0x3315171C), pill, null));
     home.setOnClickListener(v -> call("home"));
 
+    search = new ImageView(this);
+    search.setImageResource(R.drawable.ic_search);
+    search.setScaleType(ImageView.ScaleType.CENTER);
+    GradientDrawable round = new GradientDrawable();
+    round.setColor(0xFFE4EEFB);
+    round.setCornerRadius(dp(22));
+    search.setBackground(new RippleDrawable(ColorStateList.valueOf(0x331D5FA8), round, null));
+    search.setVisibility(View.GONE);
+    search.setOnClickListener(v -> call("search"));
+
     site = new TextView(this);
     site.setTextSize(14);
     site.setTextColor(0xFF666666);
@@ -121,6 +154,9 @@ public class MainActivity extends Activity {
     bar.setPadding(dp(8), dp(5), dp(8), dp(5));
     bar.addView(home, new LinearLayout.LayoutParams(fits, fits));
     bar.addView(site, new LinearLayout.LayoutParams(0, fits, 1));
+    LinearLayout.LayoutParams corner = new LinearLayout.LayoutParams(dp(44), dp(44));
+    corner.setMarginStart(dp(8));
+    bar.addView(search, corner);
 
     progress = new ProgressBar(this, null, android.R.attr.progressBarStyleHorizontal);
     progress.setVisibility(View.INVISIBLE);
@@ -128,6 +164,7 @@ public class MainActivity extends Activity {
     pages = new FrameLayout(this);
     pages.addView(web);
     setUp(web);
+    browser = web.getSettings().getUserAgentString();
 
     LinearLayout column = new LinearLayout(this);
     column.setOrientation(LinearLayout.VERTICAL);
@@ -267,10 +304,28 @@ public class MainActivity extends Activity {
         try {
           JSONObject t = new JSONObject(json);
           home.setText(t.getString("home"));
+          String label = t.optString("search");
+          search.setContentDescription(label);
+          search.setVisibility(label.isEmpty() ? View.GONE : View.VISIBLE);
         } catch (JSONException e) {
           throw new IllegalStateException(e);
         }
       });
+    }
+
+    /** Fetches a page of the site being read, for a headline: see fetchPage. */
+    @JavascriptInterface
+    public void fetch(String id, String url, String site) {
+      new Thread(() -> {
+        String page;
+        try {
+          page = fetchPage(url, site);
+        } catch (IOException | RuntimeException e) {
+          page = "";
+        }
+        String html = page;
+        runOnUiThread(() -> call("fetched", id, html));
+      }).start();
     }
 
     /** Opens a page to read, under WordRaven's page. */
@@ -291,6 +346,33 @@ public class MainActivity extends Activity {
           if (view == null || view.getUrl() == null || !host.equals(Uri.parse(view.getUrl()).getHost())) continue;
           view.evaluateJavascript("window.ainosMarks&&ainosMarks(" + JSONObject.quote(json) + ")", null);
         }
+      });
+    }
+
+    /** Speaks these texts one after the other, with a silence between them in milliseconds;
+     *  `id` names them in what is told back. */
+    @JavascriptInterface
+    public void speak(String id, String json, String language, double rate, int pause) {
+      runOnUiThread(() -> {
+        toSpeak = () -> say(id, json, language, (float) rate, pause);
+        if (voicesReady) startSpeaking();
+        else if (voices == null) startVoices(id);
+      });
+    }
+
+    @JavascriptInterface
+    public void hush() {
+      runOnUiThread(MainActivity.this::hush);
+    }
+
+    @JavascriptInterface
+    public void keyboard() {
+      runOnUiThread(() -> {
+        own.requestFocus();
+        // The web view needs a moment to connect its field to the keyboard.
+        own.postDelayed(() -> {
+          if (ownHeight > 0) ((InputMethodManager) getSystemService(INPUT_METHOD_SERVICE)).showSoftInput(own, InputMethodManager.SHOW_IMPLICIT);
+        }, 100);
       });
     }
 
@@ -329,18 +411,162 @@ public class MainActivity extends Activity {
     }
   }
 
+  // ---- The article behind a headline ----
+
+  private static final int PAGE_MAX_BYTES = 5_000_000;
+
+  /** The page at this address, with the user's cookies for the site as when it is opened.
+   *  Empty when the site refuses. Never leaves the site, so no cookie reaches another. */
+  private String fetchPage(String address, String site) throws IOException {
+    String url = secure(address);
+    for (int hop = 0; hop < 5; hop++) {
+      URL to = new URL(url);
+      String host = to.getHost().toLowerCase(Locale.ROOT);
+      if (!to.getProtocol().equals("https") || !(host.equals(site) || host.endsWith("." + site))) return "";
+      HttpURLConnection http = (HttpURLConnection) to.openConnection();
+      try {
+        http.setInstanceFollowRedirects(false);
+        http.setConnectTimeout(10_000);
+        http.setReadTimeout(15_000);
+        http.setRequestProperty("User-Agent", browser);
+        http.setRequestProperty("Accept", "text/html,application/xhtml+xml;q=0.9,*/*;q=0.8");
+        http.setRequestProperty("Accept-Language", Locale.getDefault().toLanguageTag());
+        String cookies = CookieManager.getInstance().getCookie(url);
+        if (cookies != null) http.setRequestProperty("Cookie", cookies);
+        int status = http.getResponseCode();
+        String next = http.getHeaderField("Location");
+        if (status >= 300 && status < 400 && next != null) {
+          url = secure(new URL(to, next).toString());
+          continue;
+        }
+        String type = http.getContentType();
+        if (status != 200 || type == null || !type.contains("html")) return "";
+        ByteArrayOutputStream page = new ByteArrayOutputStream();
+        try (InputStream in = http.getInputStream()) {
+          byte[] part = new byte[16_384];
+          for (int n; (n = in.read(part)) > 0; ) {
+            page.write(part, 0, n);
+            if (page.size() > PAGE_MAX_BYTES) return "";
+          }
+        }
+        int at = type.toLowerCase(Locale.ROOT).indexOf("charset=");
+        String name = at < 0 ? "utf-8" : type.substring(at + 8).split(";")[0].replace("\"", "").trim();
+        return new String(page.toByteArray(), Charset.forName(name));
+      } finally {
+        http.disconnect();
+      }
+    }
+    return "";
+  }
+
+  // ---- Reading aloud ----
+
+  private void startVoices(String id) {
+    voices = new TextToSpeech(this, status -> runOnUiThread(() -> {
+      if (voices == null) return; // the app was closed meanwhile
+      if (status == TextToSpeech.SUCCESS) {
+        voicesReady = true;
+        startSpeaking();
+        return;
+      }
+      voices.shutdown();
+      voices = null; // tried again the next time
+      toSpeak = null;
+      call("spoke", id, "noVoice");
+    }));
+  }
+
+  private void startSpeaking() {
+    Runnable next = toSpeak;
+    toSpeak = null;
+    if (next != null) next.run();
+  }
+
+  private void hush() {
+    toSpeak = null;
+    if (voicesReady) voices.stop();
+  }
+
+  private void say(String id, String json, String language, float rate, int pause) {
+    voices.stop();
+    if (!chooseVoice(Locale.forLanguageTag(language))) {
+      call("spoke", id, "noVoice");
+      return;
+    }
+    voices.setSpeechRate(rate);
+    try {
+      JSONArray parts = new JSONArray(json);
+      String last = String.valueOf(parts.length() - 1);
+      voices.setOnUtteranceProgressListener(new UtteranceProgressListener() {
+        @Override
+        public void onStart(String part) {
+          if (!part.equals(SILENCE)) runOnUiThread(() -> call("speaking", id, part));
+        }
+
+        @Override
+        public void onDone(String part) {
+          if (part.equals(last)) runOnUiThread(() -> call("spoke", id, "done"));
+        }
+
+        @Override
+        public void onError(String part) {
+          runOnUiThread(() -> call("spoke", id, "failed"));
+        }
+      });
+      for (int i = 0; i < parts.length(); i++) {
+        if (i > 0 && pause > 0) voices.playSilentUtterance(pause, TextToSpeech.QUEUE_ADD, SILENCE);
+        int how = i == 0 ? TextToSpeech.QUEUE_FLUSH : TextToSpeech.QUEUE_ADD;
+        if (voices.speak(parts.getString(i), how, null, String.valueOf(i)) == TextToSpeech.ERROR) {
+          call("spoke", id, "failed");
+          return;
+        }
+      }
+    } catch (JSONException e) {
+      throw new IllegalStateException(e);
+    }
+  }
+
+  /** The accent asked for, else any of the language. A voice on the phone itself if there is
+   *  one, so the text stays there. */
+  private boolean chooseVoice(Locale wanted) {
+    if (voices.setLanguage(wanted) < TextToSpeech.LANG_AVAILABLE
+        && voices.setLanguage(new Locale(wanted.getLanguage())) < TextToSpeech.LANG_AVAILABLE) return false;
+    Voice now = voices.getVoice();
+    if (now == null || !now.isNetworkConnectionRequired()) return true;
+    Set<Voice> all = voices.getVoices();
+    if (all == null) return true;
+    for (Voice v : all) {
+      boolean same = v.getLocale().getLanguage().equals(now.getLocale().getLanguage());
+      if (same && !v.isNetworkConnectionRequired() && !v.getFeatures().contains(TextToSpeech.Engine.KEY_FEATURE_NOT_INSTALLED)) {
+        voices.setVoice(v);
+        break;
+      }
+    }
+    return true;
+  }
+
+  /** One of the app's own files, by its path from "/". */
+  private WebResourceResponse file(String path) {
+    String type = path == null || path.contains("..") ? "" : path.endsWith(".html") ? "text/html" : path.endsWith(".css") ? "text/css"
+        : path.endsWith(".js") ? "text/javascript" : path.endsWith(".json") ? "application/json" : path.endsWith(".jpg") ? "image/jpeg"
+        : path.endsWith(".svg") ? "image/svg+xml" : "";
+    if (!type.isEmpty()) {
+      try {
+        return new WebResourceResponse(type, type.startsWith("image/") ? null : "utf-8", new ByteArrayInputStream(asset(path.substring(1))));
+      } catch (IllegalStateException e) {
+        // There is no such file.
+      }
+    }
+    return new WebResourceResponse("text/plain", "utf-8", 404, "Not found", null, new ByteArrayInputStream(new byte[0]));
+  }
+
   /** Serves the app's own files to WordRaven's page, and keeps it from going anywhere else. */
   private class OwnFiles extends WebViewClient {
     @Override
     public WebResourceResponse shouldInterceptRequest(WebView view, WebResourceRequest request) {
       Uri url = request.getUrl();
       if (!OWN_HOST.equals(url.getHost())) return null; // Anthropic; the page's own rules stop the rest
-      String name = url.getLastPathSegment();
-      String type = name == null ? "" : name.endsWith(".html") ? "text/html" : name.endsWith(".css") ? "text/css" : name.endsWith(".js") ? "text/javascript" : "";
-      if (type.isEmpty()) {
-        return new WebResourceResponse("text/plain", "utf-8", 404, "Not found", null, new ByteArrayInputStream(new byte[0]));
-      }
-      return new WebResourceResponse(type, "utf-8", new ByteArrayInputStream(asset(name)));
+      return file(url.getPath());
     }
 
     @Override
@@ -383,7 +609,8 @@ public class MainActivity extends Activity {
   }
 
   /** The words tapped, from src/app/reader.ts. All a page can do with this is show a word
-   *  in the panel; hints are fetched only when the user presses the button there. */
+   *  in the panel, where hints are fetched only when the user presses the button, and ask for
+   *  summaries of paragraphs, up to a limit (src/app/marks.ts). */
   private class Reader {
     private final WebView view;
 
@@ -417,6 +644,15 @@ public class MainActivity extends Activity {
       });
     }
 
+    /** The article's paragraphs, or the check mark pressed on one. */
+    @JavascriptInterface
+    public void check(String from, String json) {
+      if (!token.equals(from) || json == null || json.length() > 400_000) return;
+      runOnUiThread(() -> {
+        if (view.getUrl() != null) call("check", json, view.getUrl());
+      });
+    }
+
     @JavascriptInterface
     public void miss(String from) {
       if (token.equals(from)) runOnUiThread(() -> call("miss"));
@@ -424,6 +660,13 @@ public class MainActivity extends Activity {
   }
 
   private class Pages extends WebViewClient {
+    /** The stories are in the app, at an address that nothing on the internet can have. */
+    @Override
+    public WebResourceResponse shouldInterceptRequest(WebView view, WebResourceRequest request) {
+      Uri url = request.getUrl();
+      return STORY_HOST.equals(url.getHost()) ? file("/stories" + url.getPath()) : null;
+    }
+
     @Override
     public boolean shouldOverrideUrlLoading(WebView view, WebResourceRequest request) {
       if (!request.isForMainFrame()) return false;
@@ -528,7 +771,7 @@ public class MainActivity extends Activity {
 
   private void showSite(String url) {
     String host = url == null ? null : Uri.parse(url).getHost();
-    site.setText(host == null ? "" : host.replaceFirst("^www\\.", ""));
+    site.setText(host == null ? "" : host.equals(STORY_HOST) ? "WordRaven" : host.replaceFirst("^www\\.", ""));
   }
 
   private void closePopup() {
@@ -600,11 +843,15 @@ public class MainActivity extends Activity {
   protected void onPause() {
     super.onPause();
     if (ownReady) call("pause");
+    hush();
     CookieManager.getInstance().flush(); // stay logged in after the app is closed
   }
 
   @Override
   protected void onDestroy() {
+    if (voices != null) voices.shutdown();
+    voices = null;
+    voicesReady = false;
     closePopup();
     web.destroy();
     own.destroy();

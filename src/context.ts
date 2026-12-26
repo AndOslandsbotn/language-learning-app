@@ -41,6 +41,7 @@ export function contextOf(range: Range, word: string): { req: LookupRequest; rec
       word,
       sentence: sentenceAround(text, offset, document.documentElement.lang || "es"),
       paragraph: oneLine(text, 2000),
+      at: offset,
       pageTitle,
       heading: heading === pageTitle ? "" : heading,
       language: "", // detected when the ? button is clicked

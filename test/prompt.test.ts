@@ -1,6 +1,6 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
-import { pistaPrompt } from "../src/hints/pistas.ts";
+import { cardPrompt, glossPrompt } from "../src/hints/card-texts.ts";
 import { LEVELS } from "../src/shared/languages.ts";
 import { buildSystemPrompt, buildUserMessage, hintSchema, toHintResult } from "../src/hints/prompt.ts";
 import { LANGUAGES } from "../src/shared/languages.ts";
@@ -93,19 +93,37 @@ test("each language gets its own prompt and verb form codes", () => {
   assert.match(buildSystemPrompt(fr, "B1"), /hint1: a short explanation in French/);
   assert.match(buildSystemPrompt(fr, "B1"), /cond_present: Conditionnel présent/);
   assert.match(buildSystemPrompt(es, "B1"), /ind_preterite: Indicativo pretérito perfecto simple/);
-  const schema = hintSchema(es);
-  assert.deepEqual([...schema.required].sort(), ["gender", "hint1", "hint2", "hint3", "lemma", "partOfSpeech", "verb"]);
+  const schema = hintSchema(es, "A2");
+  assert.deepEqual([...schema.required].sort(), ["gender", "hint1", "hint3", "lemma", "partOfSpeech", "verb"]);
   assert.ok(schema.properties.verb.anyOf[0].properties.form.enum.includes("subj_pluperfect"));
 });
 
 test("the prompts carry the rules of the reader's own level only", () => {
-  for (const prompt of [buildSystemPrompt, pistaPrompt]) {
-    const [a1, b2] = [prompt(es, "A1"), prompt(es, "B2")];
-    assert.match(a1, /at most 10 words/);
-    assert.doesNotMatch(a1, /upper-intermediate/);
+  // Without the easy line, which is for a beginner at every level: see the next test.
+  const hints: typeof cardPrompt = (lang, level) => buildSystemPrompt(lang, level).replace(/\neasy: .*\n/, "");
+  for (const prompt of [hints, cardPrompt]) {
+    // Hints at A1 are in the main language: A2 is the first level with rules for Spanish.
+    const [easy, b2] = [prompt(es, prompt === hints ? "A2" : "A1"), prompt(es, "B2")];
+    assert.match(easy, prompt === hints ? /at most 15 words in all/ : /at most 6 words each/);
+    assert.doesNotMatch(easy, /upper-intermediate/);
     assert.match(b2, /upper-intermediate/);
     assert.doesNotMatch(b2, /beginner|simple words/);
     assert.equal(prompt(es, ""), prompt(es, "B1"));
     assert.equal(new Set(LEVELS.map((l) => prompt(es, l))).size, LEVELS.length);
+  }
+});
+
+test("every explanation is asked for as a dictionary definition, at every level", () => {
+  const isDefinition = /It is a definition, as in a dictionary/;
+  for (const lang of [es, fr, LANGUAGES.en]) {
+    for (const level of LEVELS) {
+      const p = buildSystemPrompt(lang, level, "nb");
+      assert.match(p, isDefinition, `${lang.code} ${level}`);
+      assert.doesNotMatch(p, /Do not define|where you see it|tiny everyday situation/);
+      assert.match(cardPrompt(lang, level), isDefinition);
+    }
+    assert.match(glossPrompt(lang, "nb"), isDefinition);
+    // The examples keep to the limits of A1.
+    for (const [, text] of lang.examples.easy) for (const s of text.split(". ")) assert.ok(s.split(" ").length <= 6, s);
   }
 });

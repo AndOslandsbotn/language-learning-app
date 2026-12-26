@@ -1,0 +1,43 @@
+{
+  "storyId": "big-trip",
+  "level": "A0",
+  "title": "Las cosas del viaje",
+  "grammarFocus": {
+    "id": "ser-y-tener",
+    "name": "Ser y tener",
+    "purpose": "Who somebody is, and what they have",
+    "example": "La mochila es roja."
+  },
+  "alsoAppears": ["articulos"],
+  "scene": {
+    "image": {
+      "file": "scene-1.svg",
+      "alt": "Hugo, con una mochila, una guitarra y un bocadillo, y Lucía, con un mapa, delante de un árbol y una tienda; en el suelo hay una zapatilla, un libro, una gorra y una botella",
+      "own": true
+    },
+    "words": [
+      { "objectId": "tree", "article": "el", "word": "árbol", "box": [620, 20, 172, 208] },
+      { "objectId": "tent", "article": "la", "word": "tienda", "box": [302, 104, 290, 288] },
+      { "objectId": "map", "article": "el", "word": "mapa", "box": [506, 388, 276, 152] },
+      { "objectId": "backpack", "article": "la", "word": "mochila", "box": [34, 162, 112, 190] },
+      { "objectId": "guitar", "article": "la", "word": "guitarra", "box": [256, 142, 124, 306] },
+      { "objectId": "sandwich", "article": "el", "word": "bocadillo", "box": [8, 362, 178, 112] },
+      { "objectId": "shoe", "article": "la", "word": "zapatilla", "box": [36, 648, 156, 112] },
+      { "objectId": "book", "article": "el", "word": "libro", "box": [222, 644, 136, 114] },
+      { "objectId": "cap", "article": "la", "word": "gorra", "box": [396, 644, 162, 114] },
+      { "objectId": "bottle", "article": "la", "word": "botella", "box": [644, 612, 116, 156] }
+    ]
+  },
+  "targetWords": ["árbol", "tienda", "mapa", "mochila", "guitarra", "bocadillo", "zapatilla", "libro", "gorra", "botella"],
+  "paragraphs": ["Hugo tiene una mochila. La mochila es roja.", "Lucía tiene un mapa. El mapa es grande.", "Hugo tiene una guitarra y un bocadillo.", "La tienda es verde."],
+  "focusSpans": [
+    { "paragraph": 0, "start": 5, "end": 10, "text": "tiene" },
+    { "paragraph": 0, "start": 35, "end": 37, "text": "es" },
+    { "paragraph": 1, "start": 6, "end": 11, "text": "tiene" },
+    { "paragraph": 1, "start": 29, "end": 31, "text": "es" },
+    { "paragraph": 2, "start": 5, "end": 10, "text": "tiene" },
+    { "paragraph": 3, "start": 10, "end": 12, "text": "es" }
+  ],
+  "sources": [],
+  "status": "approved"
+}

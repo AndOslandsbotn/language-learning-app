@@ -1,0 +1,59 @@
+{
+  "storyId": "marie-curie",
+  "level": "A2",
+  "title": "Une lumière dans la nuit",
+  "grammarFocus": {
+    "id": "imparfait-passe-compose",
+    "name": "L’imparfait et le passé composé",
+    "purpose": "What happened, and how things were around it",
+    "example": "Marie mélangeait un liquide très chaud avec une barre de fer."
+  },
+  "alsoAppears": ["y-et-en"],
+  "targetWords": ["découvrir", "radium", "laboratoire", "mélanger", "fer", "sel", "briller", "tube"],
+  "paragraphs": [
+    "En 1898, Marie et Pierre Curie travaillaient ensemble à Paris. Cette année-là, ils ont découvert deux éléments nouveaux. Ils ont appelé le premier « polonium », parce que Marie venait de Pologne, et le second « radium ».",
+    "Mais où était ce radium ? Il était dans une pierre noire et lourde, et il y en avait très, très peu. Ils ont donc demandé des tonnes de cette pierre !",
+    "Leur laboratoire n’était pas beau. C’était un vieux bâtiment vide, de l’autre côté d’une cour. Il y faisait froid en hiver, et quand il pleuvait, l’eau entrait par le toit.",
+    "Marie mélangeait un liquide très chaud avec une barre de fer. La barre était presque aussi grande qu’elle. Certains jours, elle n’avait pas le temps de sortir, et elle préparait le déjeuner à côté des pierres. Le soir, elle était très fatiguée.",
+    "En 1902, elle a enfin réussi. Elle a obtenu un dixième de gramme : moins qu’une pincée de sel !",
+    "Parfois, Pierre et Marie retournaient au laboratoire la nuit. Dans le noir, les petits tubes brillaient sur les tables. Plus tard, Marie a écrit que c’était très beau, comme des lumières de fées.",
+    "En 1903, ils ont reçu le prix Nobel. Ils étaient célèbres, et ils avaient enfin un peu plus d’argent. Pourtant, pour Marie, leurs plus belles années étaient celles du vieux bâtiment. Même avec la pluie, le froid et la barre de fer !"
+  ],
+  "focusSpans": [
+    { "paragraph": 0, "start": 31, "end": 44, "text": "travaillaient" },
+    { "paragraph": 0, "start": 83, "end": 96, "text": "ont découvert" },
+    { "paragraph": 0, "start": 125, "end": 135, "text": "ont appelé" },
+    { "paragraph": 0, "start": 177, "end": 183, "text": "venait" },
+    { "paragraph": 1, "start": 8, "end": 13, "text": "était" },
+    { "paragraph": 1, "start": 29, "end": 34, "text": "était" },
+    { "paragraph": 1, "start": 79, "end": 84, "text": "avait" },
+    { "paragraph": 1, "start": 105, "end": 121, "text": "ont donc demandé" },
+    { "paragraph": 2, "start": 19, "end": 24, "text": "était" },
+    { "paragraph": 2, "start": 37, "end": 42, "text": "était" },
+    { "paragraph": 2, "start": 100, "end": 107, "text": "faisait" },
+    { "paragraph": 2, "start": 136, "end": 144, "text": "pleuvait" },
+    { "paragraph": 2, "start": 152, "end": 159, "text": "entrait" },
+    { "paragraph": 3, "start": 6, "end": 16, "text": "mélangeait" },
+    { "paragraph": 3, "start": 71, "end": 76, "text": "était" },
+    { "paragraph": 3, "start": 130, "end": 135, "text": "avait" },
+    { "paragraph": 3, "start": 168, "end": 177, "text": "préparait" },
+    { "paragraph": 3, "start": 224, "end": 229, "text": "était" },
+    { "paragraph": 4, "start": 14, "end": 28, "text": "a enfin réussi" },
+    { "paragraph": 4, "start": 35, "end": 43, "text": "a obtenu" },
+    { "paragraph": 5, "start": 25, "end": 37, "text": "retournaient" },
+    { "paragraph": 5, "start": 93, "end": 103, "text": "brillaient" },
+    { "paragraph": 5, "start": 137, "end": 144, "text": "a écrit" },
+    { "paragraph": 5, "start": 151, "end": 156, "text": "était" },
+    { "paragraph": 6, "start": 13, "end": 21, "text": "ont reçu" },
+    { "paragraph": 6, "start": 41, "end": 48, "text": "étaient" },
+    { "paragraph": 6, "start": 66, "end": 73, "text": "avaient" },
+    { "paragraph": 6, "start": 149, "end": 156, "text": "étaient" }
+  ],
+  "sources": [
+    "https://www.gutenberg.org/ebooks/69617",
+    "https://history.aip.org/exhibits/curie/resbr2.htm",
+    "https://history.aip.org/exhibits/curie/resbr3.htm",
+    "https://fr.wikipedia.org/wiki/Marie_Curie"
+  ],
+  "status": "approved"
+}

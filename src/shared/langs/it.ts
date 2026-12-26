@@ -1,0 +1,198 @@
+// Italian: the names of its forms, the texts of its pages and the notes for the prompt.
+import type { Language, UiText } from "../languages.ts";
+
+const ui: UiText = {
+  hint: "Indizio",
+  synonyms: "Sinonimi",
+  translation: { en: "Inglese", es: "Spagnolo", fr: "Francese", nb: "Norvegese" },
+  gloss: { en: "Spiegazione in inglese", es: "Spiegazione in spagnolo", fr: "Spiegazione in francese", nb: "Spiegazione in norvegese" },
+  more: "Più",
+  less: "Meno",
+  conjugation: "Coniugazione",
+  allTenses: "Tutti i tempi",
+  loading: "Carico la coniugazione…",
+  flag: {
+    button: "Segnala un problema con questi indizi",
+    reasons: { gives_away: "Rivela la risposta", wrong_meaning: "Significato sbagliato", wrong_grammar: "Grammatica sbagliata", other: "Altro" },
+    note: "Nota (facoltativa)",
+    save: "Salva",
+    cancel: "Annulla",
+    saved: "Salvato. Grazie!",
+  },
+  marked: { know: "La conosco", hints: "Mostra gli indizi", oops: "Ops, non la sapevo" },
+  many: {
+    these: (n) => (n === 1 ? "Conosco questa parola" : `Conosco queste ${n} parole`),
+    saved: (n) => (n === 1 ? "1 parola segnata come conosciuta" : `${n} parole segnate come conosciute`),
+    undo: "Annulla",
+    close: "Chiudi",
+  },
+  drill: {
+    quiz: "Esercitati con la coniugazione",
+    title: "Coniugazione",
+    whichVerb: "Quale verbo vuoi esercitare?",
+    whichTense: (w) => `«${w}»: che tempo è?`,
+    whichPerson: (w) => `«${w}»: che persona è?`,
+    place: "Metti le forme al loro posto",
+    whichOne: "Qual è quella giusta?",
+    writeForms: "Scrivi le forme",
+    write: "Preferisco scrivere",
+    choose: "Preferisco scegliere",
+    check: "Controlla",
+    next: "Avanti",
+    again: "Ancora una volta",
+    done: "Fatto",
+    practise: "Esercitati",
+    right: "Giusto.",
+    also: (x) => `Può essere anche: ${x}.`,
+    itIs: (x) => `È: ${x}.`,
+    all: "Tutto giusto!",
+    some: (n, of) => `${n} su ${of} giuste.`,
+    almost: "Quasi: attenzione agli accenti.",
+    tenseKnown: (x) => `Conosci questo tempo: ${x}.`,
+    tomorrow: "I punti di oggi sono già contati. Esercitati un altro giorno, o scrivi le forme, per arrivare a 10.",
+    known: (n, of) => `${n} tempi conosciuti su ${of}`,
+    pick: "Scegli un tempo per esercitarti.",
+    note: "Premi Q accanto a un verbo mentre leggi, o scegline uno qui per esercitarti.",
+    half: "a metà",
+    full: "conosciuto",
+    verb: "Verbo",
+    showAll: (n) => `Mostra tutti i ${n} verbi`,
+    showFewer: "Mostra meno",
+    allMoods: "Tutto",
+  },
+  listen: { word: "Ascolta", paragraph: "Ascolta il paragrafo", selection: "Ascolta la selezione", stop: "Ferma" },
+  article: { known: (n, of, p) => `Parole conosciute: ${n} su ${of} (${p}%)`, percent: (p) => `${p}%`, check: "Controlla il livello", level: (l) => `Livello ${l} (Claude)` },
+  summary: { show: "Riassunto del paragrafo", many: "Riassunto degli ultimi % paragrafi", hide: "Chiudi il riassunto" },
+  check: {
+    one: "Paragrafo letto e capito",
+    rest: (n) => (n === 1 ? "Segna il paragrafo che resta" : `Segna i ${n} paragrafi che restano`),
+    saved: (n) => (n === 1 ? "1 paragrafo segnato" : `${n} paragrafi segnati`),
+    goal: { title: "Obiettivo di lettura di oggi raggiunto!", line: (n, days) => `${n} parole lette${days > 1 ? ` · ${days} giorni di fila` : ""}` },
+  },
+  parts: { read: "Leggere", practice: "Esercitarsi", progress: "Progressi" },
+  level: {
+    label: "Il tuo livello",
+    names: { A1: "principiante", A2: "elementare", B1: "intermedio", B2: "intermedio superiore", C1: "avanzato", C2: "quasi madrelingua" },
+    note: "I nuovi indizi sono scritti per questo livello.",
+  },
+  cards: {
+    title: "Schede",
+    make: (n) => (n ? `Crea le schede (${n})` : "Crea le schede"),
+    none: "Queste parole non hanno ancora indizi salvati. Cercale di nuovo in una pagina.",
+    question: { synonyms: "Quale parola ha lo stesso significato?", gap: "Quale parola manca?", word: "Che parola è?", explanation: "Che cosa significa?" },
+    dontKnow: "Non lo so",
+    loading: "Preparo le schede…",
+    right: "Giusto",
+    wrong: "Non è questa",
+    old: "Ti ricordi ancora questa parola?",
+    oldAgain: "Questa parola torna tra quelle che stai imparando.",
+    bad: "Indizio sbagliato",
+    badDone: "Grazie, non tornerà più.",
+    next: "Avanti",
+    done: (n, k) => `Hai ripassato ${n} ${n === 1 ? "scheda" : "schede"}, ${k} ${k === 1 ? "giusta" : "giuste"}.`,
+  },
+  thisWeek: "Questa settimana",
+  weekSummary: (n, k) => `${n} ${n === 1 ? "ricerca" : "ricerche"}; per ${k} ${k === 1 ? "è bastato" : "sono bastate"} il primo indizio.`,
+  learnedThisWeek: (n) => `${n} ${n === 1 ? "parola imparata" : "parole imparate"}.`,
+  vocabulary: {
+    title: "Vocabolario",
+    words: (n) => (n === 1 ? "parola" : "parole"),
+    toGo: (n, m) => `Ancora ${n} per arrivare a ${m}`,
+    read: "Parole lette",
+    known: "Parole conosciute",
+    learned: "Imparate con WordRaven",
+    total: "Totale",
+    lastWeek: "7 giorni",
+    growth: "Andamento",
+    about: "Informazioni sul vocabolario",
+    note: [
+      "Parole lette: tutte le parole diverse nei paragrafi che hai segnato, e quelle che hai segnato come conosciute o cercato.",
+      "Parole conosciute: quelle con 10 punti. È il tuo vocabolario. Una parola ci arriva se la segni come conosciuta, o dopo due articoli senza chiedere un indizio. Se ti serve di nuovo un indizio, esce finché non ha ancora 10 punti.",
+      "Imparate con WordRaven: parole conosciute per cui prima ti è servito un indizio.",
+      "Contano solo le parole che WordRaven ha visto. Probabilmente ne conosci di più.",
+    ],
+  },
+  learningWords: "Parole che stai imparando",
+  knownWords: "Parole imparate",
+  groups: { verb: "Verbi", noun: "Nomi", adjective: "Aggettivi", adverb: "Avverbi", phrase: "Espressioni", other: "Altre parole" },
+  noLookups: "Ancora nessuna ricerca.",
+  noneLearning: "In questo momento non stai imparando nessuna parola.",
+  filter: {
+    points: "Punti",
+    all: "Tutte",
+    shown: (n, step) =>
+      step === null
+        ? n === 1 ? "Si vede 1 parola." : `Si vedono tutte le ${n} parole.`
+        : `${n} ${n === 1 ? "parola" : "parole"} con ${step.replace("<", "meno di")} punti.`,
+  },
+  getConjugation: {
+    note: "La coniugazione di questo verbo non è inclusa. Chiederla a Claude costa meno di 0,01 $, una sola volta.",
+    button: "Chiedi la coniugazione",
+  },
+  columns: { word: "Parola", lookups: "Ricerche", status: "Stato" },
+  status: { new: "nuova", learning: "in corso", known: "conosciuta" },
+};
+
+export const it: Language = {
+  code: "it",
+  name: "Italiano",
+  colour: "#2e9e5b",
+  englishName: "Italian",
+  examples: {
+    easy: [["nave", "Una cosa molto grande. Va sul mare."], ["frutta", "Cibo dolce. Viene dagli alberi."], ["correre", "Andare molto veloce con le gambe."]],
+    gap: { word: "spiaggia", good: "Nuotiamo nel mare e prendiamo il sole sulla ___.", bad: "Andiamo in ___." },
+  },
+  verbForms: [
+    { code: "ind_present", name: "Indicativo presente", finite: true },
+    { code: "ind_imperfect", name: "Indicativo imperfetto", finite: true },
+    { code: "ind_preterite", name: "Indicativo passato remoto", finite: true },
+    { code: "ind_future", name: "Indicativo futuro semplice", finite: true },
+    { code: "ind_present_perfect", name: "Indicativo passato prossimo", finite: true, compoundOf: "ind_present" },
+    { code: "ind_pluperfect", name: "Indicativo trapassato prossimo", finite: true, compoundOf: "ind_imperfect" },
+    { code: "ind_past_anterior", name: "Indicativo trapassato remoto", finite: true, compoundOf: "ind_preterite" },
+    { code: "ind_future_perfect", name: "Indicativo futuro anteriore", finite: true, compoundOf: "ind_future" },
+    { code: "subj_present", name: "Congiuntivo presente", finite: true },
+    { code: "subj_imperfect", name: "Congiuntivo imperfetto", finite: true },
+    { code: "subj_past", name: "Congiuntivo passato", finite: true, compoundOf: "subj_present" },
+    { code: "subj_pluperfect", name: "Congiuntivo trapassato", finite: true, compoundOf: "subj_imperfect" },
+    { code: "cond_present", name: "Condizionale presente", finite: true },
+    { code: "cond_past", name: "Condizionale passato", finite: true, compoundOf: "cond_present" },
+    { code: "imperative", name: "Imperativo", finite: true },
+    { code: "infinitive", name: "Infinito", finite: false },
+    { code: "gerund", name: "Gerundio", finite: false },
+    { code: "past_participle", name: "Participio passato", finite: false },
+  ],
+  moods: [
+    {
+      name: "Indicativo",
+      // Simple tense, then its compound tense: shown side by side.
+      forms: ["ind_present", "ind_present_perfect", "ind_imperfect", "ind_pluperfect", "ind_preterite", "ind_past_anterior", "ind_future", "ind_future_perfect"],
+    },
+    { name: "Congiuntivo", forms: ["subj_present", "subj_past", "subj_imperfect", "subj_pluperfect"] },
+    { name: "Condizionale", forms: ["cond_present", "cond_past"] },
+    { name: "Imperativo", forms: ["imperative"] },
+  ],
+  nonFinite: { name: "Modi indefiniti", forms: ["infinitive", "gerund", "past_participle"] },
+  pronouns: ["io", "tu", "lui/lei", "noi", "voi", "loro"],
+  imperativePronouns: ["", "(tu)", "(Lei)", "(noi)", "(voi)", "(Loro)"],
+  genders: ["masculine", "feminine", "both"],
+  partOfSpeech: {
+    noun: "nome", verb: "verbo", adjective: "aggettivo", adverb: "avverbio", pronoun: "pronome", preposition: "preposizione",
+    conjunction: "congiunzione", determiner: "determinante", interjection: "interiezione", phrase: "locuzione", other: "altro",
+  },
+  noun: { masculine: "nome maschile", feminine: "nome femminile", both: "nome maschile e femminile", neuter: "nome neutro", common: "nome di genere comune" },
+  person: (p, n) => {
+    const who = { singular: { 1: "io", 2: "tu", 3: "lui, lei, Lei" }, plural: { 1: "noi", 2: "voi", 3: "loro" } }[n][p];
+    return `${p}ª persona ${n === "singular" ? "singolare" : "plurale"} (${who})`;
+  },
+  ui,
+  promptNotes: `Italian rules:
+- Verbs: the lemma is the infinitive without attached pronouns (dimmelo -> dire, vederlo -> vedere). Keep "-si" only when the sentence uses the verb pronominally with its own meaning (si è accorto -> accorgersi).
+- Nouns and adjectives: elided articles and prepositions (l', dell', un', c') are never part of the lemma.
+- Compound tenses are built with avere or essere (ha mangiato, si sono alzati, avrebbe potuto). A past participle that belongs to a compound tense or a passive in this sentence is a verb. In a passive (è stato venduto, viene venduto), give the tense of the auxiliary.
+- The passato prossimo is ind_present_perfect, the passato remoto ind_preterite. "stare" + gerund: "sta mangiando" -> mangiando is gerund, sta is ind_present.
+- The condizionale is its own mood: use cond_present and cond_past.
+- The polite form Lei is third person singular.
+- One selected word stays one word, also inside an idiom: "conto" in "rendersi conto" -> lemma conto, noun (masculine). Several selected words that form an expression: "si è reso conto" -> lemma rendersi conto, phrase.
+- Examples of fixed expressions: rendersi conto, avere bisogno di, per quanto riguarda, a meno che, prendere in giro.`,
+};

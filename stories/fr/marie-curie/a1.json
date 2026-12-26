@@ -1,0 +1,54 @@
+{
+  "storyId": "marie-curie",
+  "level": "A1",
+  "title": "Une chambre à Paris",
+  "grammarFocus": {
+    "id": "present",
+    "name": "Le présent",
+    "purpose": "What happens now, or always",
+    "example": "La nuit, l’eau gèle dans la chambre."
+  },
+  "alsoAppears": ["articles"],
+  "targetWords": ["université", "chambre", "geler", "vêtement", "apprendre", "examen", "école"],
+  "paragraphs": [
+    "Nous sommes à Paris, en 1892. Marie a vingt-quatre ans. Elle vient de Pologne. Dans son pays, l’université est fermée aux femmes. Alors elle étudie à Paris, à la Sorbonne.",
+    "Marie habite seule, dans une petite chambre sous les toits. En hiver, il fait très froid. La nuit, l’eau gèle dans la chambre. Alors Marie met tous ses vêtements sur son lit. Et elle dort dessous !",
+    "Elle n’a pas beaucoup d’argent, et elle mange peu. Mais elle est heureuse. Elle apprend, et elle est libre.",
+    "Dans sa classe, il y a beaucoup d’hommes et peu de femmes. Marie travaille jour et nuit. En juillet 1893, elle passe un grand examen. Qui a la meilleure note ? C’est Marie.",
+    "Plus tard, elle découvre le radium et elle a deux prix Nobel. Aujourd’hui, tout le monde connaît Marie Curie. En France, beaucoup d’écoles portent son nom. Et dans ces écoles, il ne fait pas froid."
+  ],
+  "focusSpans": [
+    { "paragraph": 0, "start": 5, "end": 11, "text": "sommes" },
+    { "paragraph": 0, "start": 36, "end": 37, "text": "a" },
+    { "paragraph": 0, "start": 61, "end": 66, "text": "vient" },
+    { "paragraph": 0, "start": 107, "end": 110, "text": "est" },
+    { "paragraph": 0, "start": 141, "end": 147, "text": "étudie" },
+    { "paragraph": 1, "start": 6, "end": 12, "text": "habite" },
+    { "paragraph": 1, "start": 73, "end": 77, "text": "fait" },
+    { "paragraph": 1, "start": 105, "end": 109, "text": "gèle" },
+    { "paragraph": 1, "start": 139, "end": 142, "text": "met" },
+    { "paragraph": 1, "start": 183, "end": 187, "text": "dort" },
+    { "paragraph": 2, "start": 7, "end": 8, "text": "a" },
+    { "paragraph": 2, "start": 40, "end": 45, "text": "mange" },
+    { "paragraph": 2, "start": 61, "end": 64, "text": "est" },
+    { "paragraph": 2, "start": 80, "end": 87, "text": "apprend" },
+    { "paragraph": 2, "start": 97, "end": 100, "text": "est" },
+    { "paragraph": 3, "start": 21, "end": 22, "text": "a" },
+    { "paragraph": 3, "start": 65, "end": 74, "text": "travaille" },
+    { "paragraph": 3, "start": 111, "end": 116, "text": "passe" },
+    { "paragraph": 3, "start": 138, "end": 139, "text": "a" },
+    { "paragraph": 3, "start": 162, "end": 165, "text": "est" },
+    { "paragraph": 4, "start": 16, "end": 24, "text": "découvre" },
+    { "paragraph": 4, "start": 43, "end": 44, "text": "a" },
+    { "paragraph": 4, "start": 89, "end": 96, "text": "connaît" },
+    { "paragraph": 4, "start": 139, "end": 146, "text": "portent" },
+    { "paragraph": 4, "start": 182, "end": 186, "text": "fait" }
+  ],
+  "sources": [
+    "https://www.gutenberg.org/ebooks/69617",
+    "https://history.aip.org/exhibits/curie/stud1.htm",
+    "https://history.aip.org/exhibits/curie/polgirl2.htm",
+    "https://fr.wikipedia.org/wiki/Marie_Curie"
+  ],
+  "status": "approved"
+}

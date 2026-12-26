@@ -1,0 +1,61 @@
+{
+  "storyId": "sagrada-familia",
+  "level": "B1",
+  "title": "La promesa del banco",
+  "grammarFocus": {
+    "id": "futuro",
+    "name": "Futuro",
+    "purpose": "What will happen",
+    "example": "Traeré también una silla más cómoda."
+  },
+  "alsoAppears": ["indefinido-imperfecto", "pluscuamperfecto"],
+  "targetWords": ["cruz", "torre", "obra", "fachada", "montaña", "arquitecto", "piedra", "albañil", "promesa", "banco"],
+  "paragraphs": [
+    "Aquel viernes de febrero de 2026, Marta y su abuelo miraban hacia arriba, como mucha otra gente en la calle. Por la mañana, los trabajadores habían colocado la última pieza de una cruz enorme en la torre central de la Sagrada Familia.",
+    "—¡Por fin han terminado la iglesia! —dijo Marta.",
+    "—Han terminado la torre más alta por fuera, pero la iglesia todavía no —contestó el abuelo.",
+    "La torre medía ciento setenta y dos metros y medio, y ninguna otra iglesia del mundo era tan alta. Sin embargo, era un poco más baja que la montaña de Montjuïc. Gaudí lo había decidido así, porque pensaba que una obra humana no debía ser más alta que una obra de Dios.",
+    "—¿Y cuándo lo acabarán todo? —preguntó Marta.",
+    "—Falta la fachada más grande, la de la Gloria. Los arquitectos esperan terminarla en unos diez años, pero nadie lo sabe seguro.",
+    "Marta tenía catorce años e hizo la cuenta enseguida.",
+    "—Dentro de diez años tendré veinticuatro.",
+    "—Y yo seré muy viejo, pero subiremos juntos a la torre —dijo él—. En ascensor, claro.",
+    "Se sentaron en un banco, delante de la iglesia. El abuelo sacó de la cartera un papel muy antiguo, escrito con una letra grande y difícil de leer. Era de su padre, que había sido albañil y que lo había escrito muchos años antes.",
+    "Marta leyó despacio: «Cuando acaben la iglesia, llevaré a toda la familia a comer».",
+    "—Entonces no pudo llevaros —dijo.",
+    "—No, pero nosotros dos iremos en su lugar.",
+    "Marta pensó un momento, sacó un bolígrafo y escribió una promesa nueva debajo de las palabras de su bisabuelo.",
+    "«El día que terminen las obras, los dos estaremos a las doce en este mismo banco. El abuelo traerá este papel, yo haré una foto y quien llegue tarde pagará la comida».",
+    "—¿Y si las obras duran veinte años más? —preguntó después.",
+    "—No importa. Traeré también una silla más cómoda.",
+    "—¿Y qué harán los arquitectos cuando todo esté terminado?",
+    "—Seguirán reparando lo más viejo, porque las primeras piedras ya tienen más de cien años —dijo el abuelo—. Una iglesia como esta no se acaba nunca.",
+    "Marta firmó el papel y él también, pero antes de irse ella quiso ver otra vez la tortuga que había encontrado a los nueve años. Todavía estaba allí, debajo de su columna, con la misma cara de paciencia.",
+    "—Ella también nos esperará —dijo Marta.",
+    "—Claro, y seguro que no llegará tarde —contestó el abuelo."
+  ],
+  "focusSpans": [
+    { "paragraph": 4, "start": 14, "end": 22, "text": "acabarán" },
+    { "paragraph": 7, "start": 21, "end": 27, "text": "tendré" },
+    { "paragraph": 8, "start": 6, "end": 10, "text": "seré" },
+    { "paragraph": 8, "start": 27, "end": 36, "text": "subiremos" },
+    { "paragraph": 10, "start": 48, "end": 55, "text": "llevaré" },
+    { "paragraph": 12, "start": 23, "end": 29, "text": "iremos" },
+    { "paragraph": 14, "start": 40, "end": 49, "text": "estaremos" },
+    { "paragraph": 14, "start": 92, "end": 98, "text": "traerá" },
+    { "paragraph": 14, "start": 114, "end": 118, "text": "haré" },
+    { "paragraph": 14, "start": 149, "end": 155, "text": "pagará" },
+    { "paragraph": 16, "start": 13, "end": 19, "text": "Traeré" },
+    { "paragraph": 17, "start": 8, "end": 13, "text": "harán" },
+    { "paragraph": 18, "start": 1, "end": 9, "text": "Seguirán" },
+    { "paragraph": 20, "start": 18, "end": 26, "text": "esperará" },
+    { "paragraph": 21, "start": 24, "end": 31, "text": "llegará" }
+  ],
+  "sources": [
+    "https://es.ara.cat/sociedad/barcelona/sagrada-familia-toca-techo-colocacion-cruz_1_5654294.amp.html",
+    "https://es.ara.cat/cultura/arquitectura/seran-grandes-hitos-sagrada-familia-2035_1_5760532.html",
+    "https://en.wikipedia.org/wiki/Sagrada_Fam%C3%ADlia",
+    "https://es.wikipedia.org/wiki/Templo_Expiatorio_de_la_Sagrada_Familia"
+  ],
+  "status": "approved"
+}

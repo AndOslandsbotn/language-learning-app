@@ -6,17 +6,24 @@
 //   ids, so devices never overwrite each other: every record from every device is kept;
 // - a lookup's hint depth only goes up: the deepest hint shown anywhere wins;
 // - words marked as known in bulk are one record per click, so devices add up;
+// - the words of a day's reading are written by one device only, so days add up; the
+//   paragraphs checked in an article: the last change wins, but a check is never lost
+//   to a change made here meanwhile;
+// - the level Claude gave an article, by the article's fingerprint: the last one wins;
 // - a deleted flag, or bulk marking undone, is sent as deleted, so other devices drop it too;
 // - settings: the last device to change them wins. The API key never syncs.
+import { LEVELS_MAX, readLevel, type ArticleLevel } from "./article.ts";
 import type { PackedTable } from "./conjugate.ts";
 import type { Settings, SpendRecord } from "./storage.ts";
 import { isNativeCode } from "./languages.ts";
 import { withoutSentence } from "./cards.ts";
 import { keptRequest } from "./flags.ts";
+import { isPrint, isWordKey, MARKED_PER_ARTICLE, type ReadArticle, type ReadDay } from "./reading.ts";
+import { mergeDrills, readDrills, type VerbDrills } from "./drill.ts";
 import type { FlagRecord, HintDepth, KnownBatch, LookupRecord } from "./types.ts";
 
-export type SyncKind = "lookup" | "flag" | "verb" | "spend" | "settings" | "known";
-export const SYNC_KINDS: readonly SyncKind[] = ["lookup", "flag", "verb", "spend", "settings", "known"];
+export type SyncKind = "lookup" | "flag" | "verb" | "spend" | "settings" | "known" | "read" | "article" | "drill" | "level";
+export const SYNC_KINDS: readonly SyncKind[] = ["lookup", "flag", "verb", "spend", "settings", "known", "read", "article", "drill", "level"];
 
 /** A row of the server's records table (supabase/schema.sql). */
 export interface SyncRow {
@@ -32,13 +39,17 @@ export interface LocalData {
   lookups: LookupRecord[];
   flags: FlagRecord[];
   known: KnownBatch[];
+  reads: Record<string, ReadDay>;
+  articles: Record<string, ReadArticle>;
   verbTables: Record<string, PackedTable>;
+  drills: Readonly<Record<string, VerbDrills>>;
+  levels: Readonly<Record<string, ArticleLevel>>;
   spend: Record<string, SpendRecord>;
   settings: Settings;
 }
 
 /** The settings that sync: all but the API key. */
-type SyncedSettings = Pick<Settings, "model" | "languages" | "native" | "limitUsd" | "profile">;
+type SyncedSettings = Pick<Settings, "model" | "languages" | "native" | "limitUsd" | "profile" | "goal">;
 
 export function splitKey(key: string): { kind: SyncKind; id: string } | null {
   const i = key.indexOf(":");
@@ -52,7 +63,11 @@ export function allKeys(local: LocalData): string[] {
     ...local.lookups.map((l) => `lookup:${l.id}`),
     ...local.flags.map((f) => `flag:${f.id}`),
     ...local.known.map((b) => `known:${b.id}`),
+    ...Object.keys(local.reads).map((id) => `read:${id}`),
+    ...Object.keys(local.articles).map((id) => `article:${id}`),
     ...Object.keys(local.verbTables).map((id) => `verb:${id}`),
+    ...Object.keys(local.drills).map((id) => `drill:${id}`),
+    ...Object.keys(local.levels).map((id) => `level:${id}`),
     ...Object.keys(local.spend).map((id) => `spend:${id}`),
     "settings:settings",
   ];
@@ -77,17 +92,33 @@ export function rowFor(local: LocalData, key: string): SyncRow | null {
       const b = local.known.find((x) => x.id === k.id);
       return b ? { ...k, data: b, deleted: false } : gone;
     }
+    case "read": {
+      const r = local.reads[k.id];
+      return r ? { ...k, data: r, deleted: false } : null;
+    }
+    case "article": {
+      const a = local.articles[k.id];
+      return a ? { ...k, data: a, deleted: false } : null;
+    }
     case "verb": {
       const v = local.verbTables[k.id];
       return v ? { ...k, data: v, deleted: false } : null;
+    }
+    case "drill": {
+      const v = local.drills[k.id];
+      return v ? { ...k, data: v, deleted: false } : null;
+    }
+    case "level": {
+      const l = local.levels[k.id];
+      return l ? { ...k, data: l, deleted: false } : null;
     }
     case "spend": {
       const s = local.spend[k.id];
       return s ? { ...k, data: s, deleted: false } : null;
     }
     case "settings": {
-      const { model, languages, native, limitUsd, profile } = local.settings;
-      const data: SyncedSettings = { model, languages, native, limitUsd, profile };
+      const { model, languages, native, limitUsd, profile, goal } = local.settings;
+      const data: SyncedSettings = { model, languages, native, limitUsd, profile, goal };
       return { ...k, data, deleted: false };
     }
   }
@@ -96,6 +127,7 @@ export function rowFor(local: LocalData, key: string): SyncRow | null {
 /** Longest name shown on the home page. */
 export const NAME_MAX = 40;
 
+const isCount = (n: unknown): n is number => typeof n === "number" && Number.isSafeInteger(n) && n >= 0;
 const isObj = (v: unknown): v is Record<string, unknown> => typeof v === "object" && v !== null;
 const depthOf = (v: unknown): HintDepth => (v === 0 || v === 2 || v === 3 ? v : 1);
 
@@ -106,7 +138,11 @@ export function applyRows(local: LocalData, rows: SyncRow[], pending: ReadonlySe
   const lookups = new Map(local.lookups.map((l) => [l.id, l]));
   const flags = new Map(local.flags.map((f) => [f.id, f]));
   const known = new Map(local.known.map((b) => [b.id, b]));
+  const reads = { ...local.reads };
+  const articles = { ...local.articles };
   const verbTables = { ...local.verbTables };
+  const drills = { ...local.drills };
+  const levels = { ...local.levels };
   const spend = { ...local.spend };
   let settings = local.settings;
 
@@ -130,6 +166,14 @@ export function applyRows(local: LocalData, rows: SyncRow[], pending: ReadonlySe
         if (have?.pistaLevels || isObj(remote.pistaLevels)) {
           next.pistaLevels = { ...have?.pistaLevels, ...(isObj(remote.pistaLevels) ? remote.pistaLevels : {}) };
         }
+        if (have?.cardTexts || isObj(remote.cardTexts)) {
+          const theirs = isObj(remote.cardTexts) ? remote.cardTexts : {};
+          next.cardTexts = mine ? { ...theirs, ...have?.cardTexts } : { ...have?.cardTexts, ...theirs };
+        }
+        if (have?.entries || isObj(remote.entries)) {
+          const theirs = isObj(remote.entries) ? remote.entries : {};
+          next.entries = mine ? { ...theirs, ...have?.entries } : { ...have?.entries, ...theirs };
+        }
         lookups.set(row.id, next);
         break;
       }
@@ -150,9 +194,50 @@ export function applyRows(local: LocalData, rows: SyncRow[], pending: ReadonlySe
           known.set(row.id, { id: row.id, at: d.at, language: d.language, forms });
         }
         break;
+      case "read":
+        if (!mine && !row.deleted && isObj(d) && typeof d.language === "string" && typeof d.words === "string" && /^\d{4}-\d\d-\d\d$/.test(String(d.day))) {
+          reads[row.id] = {
+            id: row.id,
+            language: d.language,
+            day: String(d.day),
+            words: d.words,
+            ...(isCount(d.count) ? { count: d.count } : {}),
+            ...(d.articles === true ? { articles: true as const } : {}),
+            ...(isCount(d.goal) ? { goal: d.goal } : {}),
+          };
+        }
+        break;
+      case "article":
+        if (!row.deleted && isObj(d) && typeof d.at === "string" && typeof d.language === "string" && Array.isArray(d.paragraphs)) {
+          const have = articles[row.id];
+          const paragraphs = d.paragraphs.filter(isPrint);
+          const theirs = Array.isArray(d.marked) ? d.marked.filter(isWordKey) : [];
+          const marked = [...new Set([...((mine && have?.marked) || []), ...theirs])].slice(0, MARKED_PER_ARTICLE);
+          const finished = (mine && have?.finished) || (typeof d.finished === "string" && !(mine && have) ? d.finished : "");
+          articles[row.id] = {
+            id: row.id,
+            at: have && have.at < d.at ? have.at : d.at,
+            language: d.language,
+            paragraphs: mine && have ? [...new Set([...have.paragraphs, ...paragraphs])] : paragraphs,
+            ...(marked.length ? { marked } : {}),
+            ...(finished ? { finished } : {}),
+          };
+        }
+        break;
       case "verb":
         if (!row.deleted && isObj(d) && !mine) verbTables[row.id] = d as PackedTable;
         break;
+      case "drill": {
+        // Nothing practised is ever taken back: both devices' days count.
+        const theirs = row.deleted ? null : readDrills(d);
+        if (theirs) drills[row.id] = mergeDrills(drills[row.id], theirs);
+        break;
+      }
+      case "level": {
+        const theirs = row.deleted || mine ? null : readLevel(d);
+        if (theirs) levels[row.id] = theirs;
+        break;
+      }
       case "spend":
         if (!row.deleted && isObj(d) && typeof d.usd === "number" && typeof d.at === "string") {
           spend[row.id] = { usd: d.usd, at: d.at };
@@ -167,6 +252,7 @@ export function applyRows(local: LocalData, rows: SyncRow[], pending: ReadonlySe
             ...(isObj(s.languages) ? { languages: s.languages } : {}),
             ...(isNativeCode(s.native) ? { native: s.native } : {}),
             ...(typeof s.limitUsd === "number" && s.limitUsd >= 0 ? { limitUsd: s.limitUsd } : {}),
+            ...(isCount(s.goal) && s.goal > 0 ? { goal: s.goal } : {}),
             // Older versions of WordRaven send no profile: keep this device's.
             ...(isObj(s.profile) && typeof s.profile.name === "string"
               ? { profile: { name: s.profile.name.slice(0, NAME_MAX) } }
@@ -176,12 +262,17 @@ export function applyRows(local: LocalData, rows: SyncRow[], pending: ReadonlySe
         break;
     }
   }
+  for (const id of Object.keys(levels).slice(0, -LEVELS_MAX)) delete levels[id];
   const byTime = <T extends { at: string }>(a: T, b: T) => a.at.localeCompare(b.at);
   return {
     lookups: [...lookups.values()].sort(byTime),
     flags: [...flags.values()].sort(byTime),
     known: [...known.values()].sort(byTime),
+    reads,
+    articles,
     verbTables,
+    drills,
+    levels,
     spend,
     settings,
   };

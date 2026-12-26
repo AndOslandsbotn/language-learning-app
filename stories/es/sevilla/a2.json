@@ -1,0 +1,59 @@
+{
+  "storyId": "sevilla",
+  "level": "A2",
+  "title": "¿Sevilla o Madrid?",
+  "grammarFocus": {
+    "id": "comparaciones",
+    "name": "Comparaciones",
+    "purpose": "Saying that something is more, less or equally so",
+    "example": "Subir por una rampa es más fácil que subir por una escalera."
+  },
+  "alsoAppears": ["presente", "preterito-indefinido", "imperfecto"],
+  "targetWords": ["metro", "ancho", "barrio", "torre", "escalera", "rampa", "secreto"],
+  "paragraphs": [
+    "Diego vive en Madrid y piensa que su ciudad es la mejor del mundo. En junio fue a Sevilla para visitar a su amiga Carmen.",
+    "—Madrid es más grande que Sevilla —dijo Diego en la estación—. Y nuestro metro es mucho mejor.",
+    "—Es verdad —dijo Carmen—. El metro de Sevilla es más pequeño que el de Madrid. Pero aquí puedes ir andando a muchos sitios.",
+    "Eran las doce y hacía más calor que en Madrid. Carmen caminaba más despacio que Diego.",
+    "—¿Por qué andas tan despacio? —preguntó él.",
+    "—Porque soy más lista que tú —contestó ella—. A esta hora hace tanto calor como en un horno.",
+    "Comieron unas tapas en Triana, un barrio al otro lado del río. El Guadalquivir es más ancho que el Manzanares, el río de Madrid. Diego vio la diferencia, pero no dijo nada.",
+    "Por la tarde fueron a la Giralda, la torre de la catedral. Diego estaba cansado y miró hacia arriba con miedo.",
+    "—¿Cuántas escaleras hay? —preguntó.",
+    "—Menos que en tu casa —dijo Carmen.",
+    "Diego no la creyó, pero era verdad. Dentro de la torre casi no hay escaleras: hay treinta y cinco rampas. Subir por una rampa es más fácil que subir por una escalera.",
+    "Desde arriba vieron toda la ciudad, con sus casas blancas y sus naranjos.",
+    "—¿Qué ciudad es más bonita? —preguntó Carmen.",
+    "Diego pensó un momento.",
+    "—Madrid es más grande —dijo—. Pero hoy Sevilla es tan bonita como Madrid.",
+    "—¿Igual de bonita? ¿Nada más?",
+    "—Bueno, es un poco más bonita —dijo Diego en voz baja—. Pero es un secreto."
+  ],
+  "focusSpans": [
+    { "paragraph": 0, "start": 47, "end": 55, "text": "la mejor" },
+    { "paragraph": 1, "start": 11, "end": 25, "text": "más grande que" },
+    { "paragraph": 1, "start": 82, "end": 93, "text": "mucho mejor" },
+    { "paragraph": 2, "start": 49, "end": 64, "text": "más pequeño que" },
+    { "paragraph": 3, "start": 22, "end": 35, "text": "más calor que" },
+    { "paragraph": 3, "start": 63, "end": 79, "text": "más despacio que" },
+    { "paragraph": 4, "start": 16, "end": 28, "text": "tan despacio" },
+    { "paragraph": 5, "start": 12, "end": 25, "text": "más lista que" },
+    { "paragraph": 5, "start": 63, "end": 79, "text": "tanto calor como" },
+    { "paragraph": 6, "start": 82, "end": 95, "text": "más ancho que" },
+    { "paragraph": 9, "start": 1, "end": 10, "text": "Menos que" },
+    { "paragraph": 10, "start": 129, "end": 142, "text": "más fácil que" },
+    { "paragraph": 12, "start": 16, "end": 26, "text": "más bonita" },
+    { "paragraph": 14, "start": 11, "end": 21, "text": "más grande" },
+    { "paragraph": 14, "start": 50, "end": 65, "text": "tan bonita como" },
+    { "paragraph": 15, "start": 2, "end": 17, "text": "Igual de bonita" },
+    { "paragraph": 16, "start": 19, "end": 29, "text": "más bonita" }
+  ],
+  "sources": [
+    "https://en.wikipedia.org/wiki/Seville",
+    "https://en.wikipedia.org/wiki/Giralda",
+    "https://en.wikipedia.org/wiki/Madrid",
+    "https://en.wikipedia.org/wiki/Seville_Metro",
+    "https://en.wikipedia.org/wiki/Manzanares_(river)"
+  ],
+  "status": "approved"
+}

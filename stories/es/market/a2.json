@@ -1,0 +1,49 @@
+{
+  "storyId": "market",
+  "level": "A2",
+  "title": "La tarta de Paul",
+  "grammarFocus": {
+    "id": "pronombres-objeto",
+    "name": "Lo, la, los, las",
+    "purpose": "Saying “it” and “them”",
+    "example": "¡Pero el azúcar lo pone usted!"
+  },
+  "alsoAppears": ["preterito-indefinido", "preterito-perfecto"],
+  "targetWords": ["receta", "tarta", "azúcar", "harina", "horno", "trozo", "vecino", "probar"],
+  "paragraphs": [
+    "Al día siguiente, Paul volvió al mercado. La vendedora lo reconoció enseguida, porque llevaba la misma bolsa.",
+    "—¡Buenos días! ¿Qué tal las manzanas? —preguntó ella—. ¿Ya se las ha comido?",
+    "—Sí, pero con ayuda. Hice una tarta para mis vecinos.",
+    "—¡Una tarta! ¿Y cómo la hizo?",
+    "—Con una receta de mi abuela. Primero lavé las manzanas y las corté en trozos pequeños. Después mezclé la harina con los huevos y la leche. Lo puse todo en el horno y esperé una hora.",
+    "—¿Y qué dijeron sus vecinos?",
+    "—Una vecina la probó y dijo que era una tarta muy especial. Su marido bebió tres vasos de agua.",
+    "La vendedora se rio, pero Paul abrió su bolsa y sacó una caja pequeña.",
+    "—Es el último trozo —dijo—. Lo he guardado para usted.",
+    "La vendedora lo miró con interés, lo probó y comió despacio, pero no dijo nada.",
+    "—¿No le gusta? —preguntó Paul.",
+    "—Es diferente —dijo ella por fin—. ¿Cuánto azúcar puso?",
+    "—¿Azúcar?",
+    "Paul buscó la receta en el bolsillo y la leyó otra vez.",
+    "—¡Ay, el azúcar! Lo compré, pero todavía está en la cocina.",
+    "Los dos se rieron mucho. Después la vendedora cogió siete manzanas y las puso en la bolsa de Paul.",
+    "—Las manzanas son un regalo —dijo—. ¡Pero el azúcar lo pone usted!"
+  ],
+  "focusSpans": [
+    { "paragraph": 0, "start": 55, "end": 57, "text": "lo" },
+    { "paragraph": 1, "start": 62, "end": 65, "text": "las" },
+    { "paragraph": 3, "start": 21, "end": 23, "text": "la" },
+    { "paragraph": 4, "start": 58, "end": 61, "text": "las" },
+    { "paragraph": 4, "start": 140, "end": 142, "text": "Lo" },
+    { "paragraph": 6, "start": 12, "end": 14, "text": "la" },
+    { "paragraph": 8, "start": 28, "end": 30, "text": "Lo" },
+    { "paragraph": 9, "start": 13, "end": 15, "text": "lo" },
+    { "paragraph": 9, "start": 34, "end": 36, "text": "lo" },
+    { "paragraph": 13, "start": 38, "end": 40, "text": "la" },
+    { "paragraph": 14, "start": 17, "end": 19, "text": "Lo" },
+    { "paragraph": 15, "start": 69, "end": 72, "text": "las" },
+    { "paragraph": 16, "start": 52, "end": 54, "text": "lo" }
+  ],
+  "sources": [],
+  "status": "approved"
+}

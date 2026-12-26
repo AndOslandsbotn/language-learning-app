@@ -1,0 +1,16 @@
+{
+  "id": "big-trip",
+  "language": "fr",
+  "variety": "fr-FR",
+  "category": "plans",
+  "factual": false,
+  "title": "Le grand voyage",
+  "levels": ["A0", "A1", "A2", "B1"],
+  "images": [
+    {
+      "file": "image-1.svg",
+      "alt": "Une carte avec un train rouge, la mer et trois villes",
+      "own": true
+    }
+  ]
+}

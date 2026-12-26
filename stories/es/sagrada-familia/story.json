@@ -1,0 +1,19 @@
+{
+  "id": "sagrada-familia",
+  "language": "es",
+  "variety": "es-ES",
+  "category": "history",
+  "factual": true,
+  "title": "La Sagrada Familia",
+  "levels": ["A1", "A2", "B1", "B2"],
+  "images": [
+    {
+      "file": "image-1.jpg",
+      "alt": "La fachada más antigua de la Sagrada Familia, con cuatro torres altas de piedra",
+      "sourceUrl": "https://commons.wikimedia.org/wiki/File:La_Sagrada_Familia_(7852725592).jpg",
+      "author": "Craig Sunter",
+      "licence": "CC BY 2.0",
+      "licenceUrl": "https://creativecommons.org/licenses/by/2.0/"
+    }
+  ]
+}

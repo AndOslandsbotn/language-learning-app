@@ -1,0 +1,61 @@
+{
+  "storyId": "sagrada-familia",
+  "level": "B2",
+  "title": "¿De quién es la Sagrada Familia?",
+  "grammarFocus": {
+    "id": "condicional-pasado",
+    "name": "Si hubiera…, habría…",
+    "purpose": "What would have happened, but did not",
+    "example": "Si Gaudí hubiera dejado planos completos, quizá la gente habría discutido menos."
+  },
+  "alsoAppears": ["pluscuamperfecto", "preterito-indefinido"],
+  "targetWords": ["maqueta", "yeso", "pedazo", "firmar", "argumento", "encargo", "obra maestra", "estropear", "albañil", "moneda", "debate", "convencer"],
+  "paragraphs": [
+    "A Marta le tocó defender lo contrario de lo que pensaba. La profesora de Historia de la Arquitectura había dividido la clase en dos grupos y había escrito una sola pregunta en la pizarra: «¿Es de Gaudí la Sagrada Familia?». El grupo de Marta tenía que responder que no.",
+    "—Pero si es mi edificio favorito —protestó ella—. De pequeña buscaba tortugas de piedra en la fachada.",
+    "—Por eso mismo —contestó la profesora—. Nadie debería defender una idea sin haber intentado destruirla antes.",
+    "Aquella noche Marta se puso a leer, y los argumentos aparecieron enseguida. Gaudí dibujaba pocos planos detallados, porque prefería trabajar con maquetas y cambiar de idea durante la construcción. Sabía que no vería el templo terminado, así que preparó grandes maquetas de yeso para los arquitectos que vinieran después. Sin embargo, en julio de 1936, al principio de la Guerra Civil, la cripta fue incendiada y el taller quedó destruido en gran parte. Se perdieron muchos dibujos, y las maquetas acabaron rotas en mil pedazos.",
+    "Varios arquitectos que habían conocido a Gaudí guardaron los trozos y, con la ayuda de fotografías antiguas, reconstruyeron las maquetas como si fueran un puzle. Décadas más tarde, los ordenadores permitieron calcular unas formas que Gaudí había imaginado sin ellos.",
+    "Marta llenó una página entera de su cuaderno con frases que empezaban por «si». Si Gaudí hubiera dejado planos completos, quizá la gente habría discutido menos. Si no hubiera estallado la guerra, las maquetas habrían llegado intactas hasta nosotros. Y si las obras se hubieran interrumpido para siempre en 1936, la ciudad habría conservado poco más que una cripta, una fachada y un sueño.",
+    "Entonces encontró su mejor argumento: en enero de 1965, un grupo de arquitectos y artistas publicó una carta en un periódico para protestar contra la continuación de las obras. Entre los que la firmaron estaban Le Corbusier y Joan Miró. Según ellos, sin planos auténticos solo se podía improvisar. Marta llamó a su abuelo, que lo sabía casi todo sobre Barcelona.",
+    "—¿Te acuerdas de aquella carta?",
+    "—¡Cómo no me voy a acordar! —dijo él—. Yo tenía quince años, y en casa no se hablaba de otra cosa. Mi padre, que era albañil, se enfadó tanto que el domingo siguiente me dio unas monedas y me mandó a llevarlas a la Sagrada Familia, como hizo mucha gente.",
+    "—¿Y si las obras se hubieran detenido?",
+    "—Pues habríamos tenido la ruina más bonita del mundo —respondió el abuelo—. Pero tú no me habrías dicho nunca que las columnas parecían árboles.",
+    "El día del debate, Marta habló con mucha seguridad. Dijo que, si Gaudí hubiera visto las figuras duras y angulosas de la fachada de la Pasión, quizá no habría reconocido su propia iglesia. Recordó que el autor de aquellas figuras, Josep Maria Subirachs, había firmado la carta de 1965 y que, más de veinte años después, había aceptado el encargo con la condición de trabajar en su propio estilo. Un edificio en el que habían trabajado tantas manos, concluyó, ya no podía llevar un solo nombre.",
+    "Su grupo ganó por dos votos.",
+    "—Enhorabuena —le dijo la profesora al salir—. Y ahora dime la verdad: ¿tú habrías firmado la carta?",
+    "Marta pensó en Óscar Tusquets, un arquitecto que de joven había luchado para detener las obras y que, muchos años más tarde, reconoció en público que se había equivocado. Pensó también en las monedas de su bisabuelo.",
+    "—Creo que sí —contestó por fin—. Si hubiera sido arquitecta en aquella época, habría tenido miedo de que alguien estropeara una obra maestra. Y me habría equivocado, porque una iglesia así no es solo de quien la dibuja, sino también de quienes la levantan y de quienes llevan unas monedas un domingo.",
+    "Su abuelo la esperaba en un bar, con dos cafés ya en la mesa.",
+    "—Hemos ganado —le dijo Marta—, pero no he conseguido convencerme a mí misma.",
+    "—Menos mal —respondió él—. Si te hubieras convencido, no te habría invitado a un café."
+  ],
+  "focusSpans": [
+    { "paragraph": 5, "start": 89, "end": 103, "text": "hubiera dejado" },
+    { "paragraph": 5, "start": 137, "end": 153, "text": "habría discutido" },
+    { "paragraph": 5, "start": 167, "end": 184, "text": "hubiera estallado" },
+    { "paragraph": 5, "start": 209, "end": 224, "text": "habrían llegado" },
+    { "paragraph": 5, "start": 268, "end": 289, "text": "hubieran interrumpido" },
+    { "paragraph": 5, "start": 322, "end": 339, "text": "habría conservado" },
+    { "paragraph": 9, "start": 20, "end": 37, "text": "hubieran detenido" },
+    { "paragraph": 10, "start": 6, "end": 22, "text": "habríamos tenido" },
+    { "paragraph": 10, "start": 90, "end": 103, "text": "habrías dicho" },
+    { "paragraph": 11, "start": 71, "end": 84, "text": "hubiera visto" },
+    { "paragraph": 11, "start": 152, "end": 169, "text": "habría reconocido" },
+    { "paragraph": 13, "start": 74, "end": 89, "text": "habrías firmado" },
+    { "paragraph": 15, "start": 36, "end": 48, "text": "hubiera sido" },
+    { "paragraph": 15, "start": 78, "end": 91, "text": "habría tenido" },
+    { "paragraph": 15, "start": 147, "end": 164, "text": "habría equivocado" },
+    { "paragraph": 18, "start": 33, "end": 52, "text": "hubieras convencido" },
+    { "paragraph": 18, "start": 60, "end": 75, "text": "habría invitado" }
+  ],
+  "sources": [
+    "https://en.wikipedia.org/wiki/Sagrada_Fam%C3%ADlia",
+    "https://es.wikipedia.org/wiki/Templo_Expiatorio_de_la_Sagrada_Familia",
+    "https://en.wikipedia.org/wiki/Antoni_Gaud%C3%AD",
+    "https://www.urbanophile.com/2015/07/30/a-manifesto-against-completing-sagrada-familia-church/",
+    "https://www.arquitectes.cat/ca/system/files/users/31842/2018-01-15_expansion.pdf"
+  ],
+  "status": "approved"
+}

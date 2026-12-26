@@ -15,6 +15,15 @@ export function siteOf(url: string): string | null {
   return u.hostname.replace(/^www\./, "");
 }
 
+/** What a site's parts have in common: "sport.elmundo.es" -> "elmundo.es". */
+export function siteBase(host: string): string {
+  const parts = host.toLowerCase().split(".");
+  if (/^[\d.]+$/.test(host)) return host;
+  const long = parts.length > 2 && parts.at(-1)!.length === 2 && /^(com?|org|net|gob|gov|edu|ac)$/.test(parts.at(-2)!);
+  return parts.slice(long ? -3 : -2).join(".");
+}
+export const sameSite = (a: string, b: string): boolean => siteBase(a) === siteBase(b);
+
 /** Match pattern for a site and all its subdomains, over http and https.
  *  "*.elpais.com" also matches elpais.com itself. */
 export function patternFor(site: string): string {

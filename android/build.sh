@@ -45,3 +45,10 @@ fi
 java -jar "$T/ecj.jar" -17 -nowarn -proc:none -cp "$T/apksig.jar" -d "$OUT/sign" Sign.java
 java -cp "$T/apksig.jar:$OUT/sign" Sign "$OUT/app.apk" ainos.apk "$K/key.p12" "$K/password" ainos
 ls -l ainos.apk
+# On Windows (WSL), also put it in the Downloads folder, named by its version.
+if command -v wslpath >/dev/null && command -v cmd.exe >/dev/null; then
+  D=$(wslpath -u "$(cd /mnt/c && cmd.exe /c 'echo %USERPROFILE%' 2>/dev/null | tr -d '\r')" 2>/dev/null)/Downloads || D=
+  V=$(sed -n 's/.*android:versionName="\([^"]*\)".*/\1/p' AndroidManifest.xml)
+  if [ -d "$D" ] && cp ainos.apk "$D/wordraven-$V.apk"; then echo "Copied to Downloads: wordraven-$V.apk"
+  else echo "Could not copy to Downloads; the app is in android/ainos.apk" >&2; fi
+fi

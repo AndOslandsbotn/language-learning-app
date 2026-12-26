@@ -1,0 +1,16 @@
+{
+  "id": "lost-phone",
+  "language": "fr",
+  "variety": "fr-FR",
+  "category": "mini-story",
+  "factual": false,
+  "title": "Le téléphone perdu",
+  "levels": ["A1", "A2", "B1"],
+  "images": [
+    {
+      "file": "image-1.svg",
+      "alt": "Un téléphone sur un siège du train, à côté de la fenêtre",
+      "own": true
+    }
+  ]
+}

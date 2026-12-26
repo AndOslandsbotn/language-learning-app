@@ -1,0 +1,45 @@
+{
+  "storyId": "market",
+  "level": "A0",
+  "title": "Les choses du marché",
+  "grammarFocus": {
+    "id": "articles",
+    "name": "Le, la, un, une",
+    "purpose": "The words for “the” and “a”",
+    "example": "La pomme est rouge."
+  },
+  "alsoAppears": ["present"],
+  "scene": {
+    "image": {
+      "file": "scene-1.svg",
+      "alt": "Un étal de marché avec des fruits, une caisse, une balance, un sac, une étiquette avec le prix et une pièce",
+      "own": true
+    },
+    "words": [
+      { "objectId": "apple", "article": "la", "word": "pomme", "box": [78, 456, 156, 156] },
+      { "objectId": "pear", "article": "la", "word": "poire", "box": [326, 394, 124, 112] },
+      { "objectId": "banana", "article": "la", "word": "banane", "box": [446, 206, 156, 150] },
+      { "objectId": "orange", "article": "l’", "word": "orange", "box": [520, 486, 112, 124] },
+      { "objectId": "tomato", "article": "la", "word": "tomate", "box": [632, 486, 116, 126] },
+      { "objectId": "box", "article": "la", "word": "caisse", "box": [262, 500, 252, 112] },
+      { "objectId": "bag", "article": "le", "word": "sac", "box": [296, 180, 130, 172] },
+      { "objectId": "scales", "article": "la", "word": "balance", "box": [98, 198, 160, 154] },
+      { "objectId": "coin", "article": "la", "word": "pièce", "box": [340, 646, 120, 112] },
+      { "objectId": "price", "article": "le", "word": "prix", "box": [622, 200, 120, 152] }
+    ]
+  },
+  "targetWords": ["pomme", "poire", "banane", "orange", "tomate", "caisse", "sac", "balance", "pièce", "prix"],
+  "paragraphs": ["C’est une pomme. La pomme est rouge.", "C’est une banane. La banane est jaune.", "Il y a trois poires dans la caisse.", "C’est un sac. Le sac est à côté de la balance."],
+  "focusSpans": [
+    { "paragraph": 0, "start": 6, "end": 9, "text": "une" },
+    { "paragraph": 0, "start": 17, "end": 19, "text": "La" },
+    { "paragraph": 1, "start": 6, "end": 9, "text": "une" },
+    { "paragraph": 1, "start": 18, "end": 20, "text": "La" },
+    { "paragraph": 2, "start": 25, "end": 27, "text": "la" },
+    { "paragraph": 3, "start": 6, "end": 8, "text": "un" },
+    { "paragraph": 3, "start": 14, "end": 16, "text": "Le" },
+    { "paragraph": 3, "start": 35, "end": 37, "text": "la" }
+  ],
+  "sources": [],
+  "status": "approved"
+}

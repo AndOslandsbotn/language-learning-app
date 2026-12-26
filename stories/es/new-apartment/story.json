@@ -1,0 +1,16 @@
+{
+  "id": "new-apartment",
+  "language": "es",
+  "variety": "es-ES",
+  "category": "mini-story",
+  "factual": false,
+  "title": "Un piso nuevo",
+  "levels": ["A0", "A1", "A2", "B1"],
+  "images": [
+    {
+      "file": "image-1.svg",
+      "alt": "El plano de un piso con la cocina, el salón, el baño y el dormitorio, y la nevera en el pasillo",
+      "own": true
+    }
+  ]
+}

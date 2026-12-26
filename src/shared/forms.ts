@@ -4,7 +4,8 @@
 // does (libro -> libra, mer -> mère). Nouns therefore only get the other gender
 // when they are known to name people or animals.
 import type { LangCode } from "./languages.ts";
-import type { PartOfSpeech } from "./types.ts";
+import { INFLECT } from "./inflect/all.ts";
+import type { Gender, PartOfSpeech } from "./types.ts";
 
 const words = (s: string) => new Set(s.split(" "));
 /** "a:b c:d" as a two-way lookup is not needed; first form -> other forms. */
@@ -199,10 +200,13 @@ function enCompare(w: string): string[] {
 
 /** Every form of a noun or adjective worth looking for, the dictionary form
  *  included. Other words, and anything of several words, are returned as they are. */
-export function nounForms(lang: LangCode, lemma: string, pos: PartOfSpeech): string[] {
+export function nounForms(lang: LangCode, lemma: string, pos: PartOfSpeech, gender: Gender | null = null): string[] {
   const w = lemma.normalize("NFC").toLowerCase().trim();
   if ((pos !== "noun" && pos !== "adjective") || !/^\p{L}+$/u.test(w)) return [w];
   const noun = pos === "noun";
+  const inflect = INFLECT[lang];
+  // As written: the rules for German know its nouns by their capital.
+  if (inflect) return [...new Set([w, ...inflect(lang === "de" ? lemma.normalize("NFC").trim() : w, noun, gender, null).map((f) => f.form.toLowerCase())])];
   if (lang === "en") return [...new Set([w, ...(noun ? enPlural(w) : enCompare(w))])];
   const es = lang === "es";
   const other = [

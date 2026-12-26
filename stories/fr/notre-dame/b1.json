@@ -1,0 +1,61 @@
+{
+  "storyId": "notre-dame",
+  "level": "B1",
+  "title": "Le pari d’Élise",
+  "grammarFocus": {
+    "id": "conditionnel",
+    "name": "Le conditionnel",
+    "purpose": "What you would do, polite requests and what was going to happen",
+    "example": "J’aimerais vous montrer quelque chose."
+  },
+  "alsoAppears": ["passe-compose", "imparfait-passe-compose"],
+  "targetWords": ["incendie", "flèche", "charpentier", "chêne", "verre", "acier", "pari", "hache", "casque", "coq", "toit"],
+  "paragraphs": [
+    "Une semaine après l’incendie de Notre-Dame, en avril 2019, la famille d’Élise parlait encore de la même chose au dîner. Élise avait vingt ans et elle apprenait le métier de charpentière.",
+    "— Le président veut tout finir en cinq ans, a dit son père, qui était architecte. À mon avis, il en faudrait dix.",
+    "— Et la flèche, on la reconstruirait comment ? a demandé la grand-mère.",
+    "C’était la grande question, et plusieurs architectes proposaient déjà leurs idées. Un bureau de Londres imaginait un toit de verre : la lumière entrerait dans la cathédrale, et la nouvelle flèche serait en cristal et en acier.",
+    "— J’aimerais bien voir ça, a dit le père. Chaque époque a son style, et la nôtre laisserait enfin quelque chose de beau.",
+    "— Moi, je la referais en bois, comme avant, a dit Élise.",
+    "— En chêne, avec des outils du Moyen Âge ? Aujourd’hui, personne ne pourrait faire ça.",
+    "— Moi, je pourrais, a-t-elle répondu.",
+    "Son père a ri, et ils ont fait un pari. Pour Élise, la flèche serait en chêne, et on la finirait en moins de cinq ans. Si son père perdait, il porterait un casque de chantier pendant tout un repas, et si Élise perdait, elle laverait la voiture pendant un an.",
+    "La discussion a duré plus d’un an, pas seulement chez eux, mais dans tout le pays. En juillet 2020, la réponse est enfin arrivée : la flèche serait exactement comme celle de 1859.",
+    "Un autre travail attendait les charpentiers. Le vieux toit de la cathédrale cachait tellement de poutres qu’on l’appelait « la forêt », et il fallait tout refaire. Plus de soixante personnes ont taillé les chênes à la hache, comme au Moyen Âge. Un soir, Élise a téléphoné à ses parents.",
+    "— Est-ce que vous pourriez venir dimanche ? J’aimerais vous montrer quelque chose.",
+    "Le dimanche, ils l’ont trouvée une hache à la main et des morceaux de bois dans les cheveux. Elle a montré à son père une poutre de plusieurs mètres.",
+    "— Elle pourrait rester là-haut pendant huit cents ans, a-t-elle dit.",
+    "Il a touché le bois et il n’a pas su quoi répondre.",
+    "En décembre 2023, un coq doré a trouvé sa place au sommet de la flèche. À l’intérieur, on a mis une liste avec les noms des deux mille personnes qui avaient travaillé à la reconstruction.",
+    "— Et ton nom y est ? a demandé la grand-mère.",
+    "— Oui, a répondu Élise, mais il faudrait monter à 96 mètres pour le lire.",
+    "Ce soir-là, son père est arrivé à table avec un casque jaune sur la tête, et il l’a gardé jusqu’au dessert, sans un mot. Puis il a regardé sa fille avec beaucoup de sérieux.",
+    "— Dis-moi, Élise… Est-ce que tu pourrais aussi réparer le toit du garage ?"
+  ],
+  "focusSpans": [
+    { "paragraph": 1, "start": 100, "end": 108, "text": "faudrait" },
+    { "paragraph": 2, "start": 22, "end": 36, "text": "reconstruirait" },
+    { "paragraph": 3, "start": 144, "end": 153, "text": "entrerait" },
+    { "paragraph": 3, "start": 196, "end": 202, "text": "serait" },
+    { "paragraph": 4, "start": 81, "end": 91, "text": "laisserait" },
+    { "paragraph": 5, "start": 13, "end": 21, "text": "referais" },
+    { "paragraph": 6, "start": 68, "end": 76, "text": "pourrait" },
+    { "paragraph": 7, "start": 10, "end": 18, "text": "pourrais" },
+    { "paragraph": 8, "start": 62, "end": 68, "text": "serait" },
+    { "paragraph": 8, "start": 88, "end": 96, "text": "finirait" },
+    { "paragraph": 8, "start": 143, "end": 152, "text": "porterait" },
+    { "paragraph": 8, "start": 224, "end": 232, "text": "laverait" },
+    { "paragraph": 9, "start": 141, "end": 147, "text": "serait" },
+    { "paragraph": 11, "start": 18, "end": 26, "text": "pourriez" },
+    { "paragraph": 13, "start": 7, "end": 15, "text": "pourrait" },
+    { "paragraph": 17, "start": 32, "end": 40, "text": "faudrait" },
+    { "paragraph": 19, "start": 32, "end": 40, "text": "pourrais" }
+  ],
+  "sources": [
+    "https://fr.wikipedia.org/wiki/Fl%C3%A8che_de_Notre-Dame_de_Paris",
+    "https://fr.wikipedia.org/wiki/Incendie_de_Notre-Dame_de_Paris",
+    "https://www.theartnewspaper.com/2024/12/02/green-wood-axes-and-oaks-how-ancient-skills-helped-to-raise-notre-dames-new-roof",
+    "https://fr.wikipedia.org/wiki/Cath%C3%A9drale_Notre-Dame_de_Paris"
+  ],
+  "status": "approved"
+}

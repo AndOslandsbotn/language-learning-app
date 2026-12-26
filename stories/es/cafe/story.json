@@ -1,0 +1,16 @@
+{
+  "id": "cafe",
+  "language": "es",
+  "variety": "es-ES",
+  "category": "dialogue",
+  "factual": false,
+  "title": "En el café",
+  "levels": ["A0", "A1", "A2", "B1"],
+  "images": [
+    {
+      "file": "image-1.svg",
+      "alt": "Una mesa con un café con leche, una tostada con tomate y un té",
+      "own": true
+    }
+  ]
+}

@@ -1,0 +1,48 @@
+{
+  "storyId": "cafe",
+  "level": "B1",
+  "title": "Le petit déjeuner surprise",
+  "grammarFocus": {
+    "id": "conditionnel",
+    "name": "Le conditionnel",
+    "purpose": "What you would do, polite requests and what was going to happen",
+    "example": "Et puis, je chercherais quelqu’un d’autre pour apporter les assiettes."
+  },
+  "alsoAppears": ["plus-que-parfait", "imparfait-passe-compose"],
+  "targetWords": ["patron", "prendre sa retraite", "chaîne", "conseil", "chiffre", "plateau", "erreur", "surprise", "affiche", "queue"],
+  "paragraphs": [
+    "Quand Camille est entrée dans le café ce vendredi-là, Thomas était assis à une table avec un cahier et une calculatrice. En un an, elle ne l’avait jamais vu assis.",
+    "— Est-ce que tu pourrais m’aider une minute ? a-t-il demandé. Tu travailles avec des chiffres, toi.",
+    "La patronne du café prenait sa retraite en été, et elle avait d’abord parlé à Thomas. S’il ne voulait pas reprendre le café, elle le vendrait à une chaîne de restaurants.",
+    "— J’aimerais beaucoup être le patron, mais je suis le pire serveur de la ville, a-t-il dit. Hier, j’ai apporté une omelette à une dame qui cherchait seulement les toilettes.",
+    "Camille a ri, mais Thomas était sérieux et il voulait un conseil.",
+    "— Qu’est-ce que tu ferais à ma place ? a-t-il insisté.",
+    "Elle a étudié les chiffres un bon moment. Le café ne gagnait pas beaucoup d’argent, mais il n’en perdait pas non plus.",
+    "— Moi, je changerais deux choses, a-t-elle dit enfin. D’abord, j’ouvrirais une demi-heure plus tôt, parce qu’à cette heure-là, les gens vont au travail et ils ont faim. Et puis, je chercherais quelqu’un d’autre pour apporter les assiettes.",
+    "— Donc, je serais le patron, mais je n’aurais pas le droit de toucher un plateau, a dit Thomas, un peu triste.",
+    "Monsieur Roche, qui écoutait à la table d’à côté, a posé son journal. Il prenait son petit déjeuner là depuis plus de dix ans et il ne donnait jamais de conseils à personne.",
+    "— Ce serait une erreur, a-t-il dit très sérieusement. Dans un autre café, on me donnerait le thé que je demande, et voilà. Ici, je ne sais jamais ce que je vais goûter. Et puis, j’ai rencontré Camille grâce à une tartine au fromage.",
+    "Thomas est devenu tout rouge, comme d’habitude. Camille a repris le cahier et elle a écrit une nouvelle ligne : « Petit déjeuner surprise : le client ne choisit pas, et Thomas non plus. »",
+    "— Et qui paierait pour ça ? a-t-il demandé.",
+    "— Nous ! ont répondu les deux autres en même temps.",
+    "En septembre, Thomas est devenu le patron. Le café ouvrait maintenant une demi-heure plus tôt, et il y avait une nouvelle affiche sur la porte. Le petit déjeuner surprise coûtait six euros, et à sept heures et demie, il y avait déjà la queue dans la rue. Une cliente a demandé l’addition, elle a reçu une assiette de soupe, et elle est revenue le lendemain avec trois amies.",
+    "Un lundi, Thomas est arrivé très content à la table de Camille, avec un café crème et une tartine à la confiture. Elle a regardé le plateau en silence. C’était exactement ce qu’elle avait demandé le premier jour, quand elle ne connaissait encore personne dans ce café.",
+    "— Thomas, a-t-elle dit très sérieusement, tu pourrais m’apporter autre chose ? Ce n’est pas du tout une surprise."
+  ],
+  "focusSpans": [
+    { "paragraph": 1, "start": 16, "end": 24, "text": "pourrais" },
+    { "paragraph": 2, "start": 133, "end": 141, "text": "vendrait" },
+    { "paragraph": 5, "start": 19, "end": 25, "text": "ferais" },
+    { "paragraph": 7, "start": 10, "end": 20, "text": "changerais" },
+    { "paragraph": 7, "start": 65, "end": 74, "text": "ouvrirais" },
+    { "paragraph": 7, "start": 181, "end": 192, "text": "chercherais" },
+    { "paragraph": 8, "start": 11, "end": 17, "text": "serais" },
+    { "paragraph": 8, "start": 39, "end": 45, "text": "aurais" },
+    { "paragraph": 10, "start": 5, "end": 11, "text": "serait" },
+    { "paragraph": 10, "start": 80, "end": 89, "text": "donnerait" },
+    { "paragraph": 12, "start": 9, "end": 17, "text": "paierait" },
+    { "paragraph": 16, "start": 45, "end": 53, "text": "pourrais" }
+  ],
+  "sources": [],
+  "status": "approved"
+}

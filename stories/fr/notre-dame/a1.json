@@ -1,0 +1,56 @@
+{
+  "storyId": "notre-dame",
+  "level": "A1",
+  "title": "Le coq de Notre-Dame",
+  "grammarFocus": {
+    "id": "etre-avoir",
+    "name": "Être et avoir au présent",
+    "purpose": "The two most important verbs: to be and to have",
+    "example": "Les pierres sont vieilles, mais le toit est neuf."
+  },
+  "alsoAppears": ["questions", "articles"],
+  "targetWords": ["église", "pierre", "toit", "à cause de", "coq", "briller", "nom", "cloche"],
+  "paragraphs": [
+    "Malo a huit ans. Il est à Paris avec sa grand-mère. Ils regardent Notre-Dame. C’est une très grande église.",
+    "— Elle a quel âge ? demande Malo.",
+    "— Elle a plus de huit cents ans.",
+    "— Mais elle est très propre !",
+    "— Oui. Les pierres sont vieilles, mais le toit est neuf.",
+    "— Pourquoi ?",
+    "— À cause du grand feu de 2019.",
+    "Malo regarde le toit. En haut, un coq brille au soleil.",
+    "— Et le coq ? Il est vieux aussi ?",
+    "— Non, il est là depuis 2023.",
+    "— Alors il est plus jeune que moi !",
+    "— Oui. Et dedans, il y a une liste de deux mille noms.",
+    "— Des noms de rois ?",
+    "— Non. Ce sont les noms des hommes et des femmes du grand chantier.",
+    "Malo pense aux deux mille noms. Le coq est petit, là-haut.",
+    "— Est-ce qu’il chante le matin ?",
+    "— Non, dit sa grand-mère. Le matin, ce sont les cloches qui sonnent.",
+    "— Oh non ! dit Malo. Moi, j’aime dormir."
+  ],
+  "focusSpans": [
+    { "paragraph": 0, "start": 5, "end": 6, "text": "a" },
+    { "paragraph": 0, "start": 20, "end": 23, "text": "est" },
+    { "paragraph": 0, "start": 80, "end": 83, "text": "est" },
+    { "paragraph": 1, "start": 7, "end": 8, "text": "a" },
+    { "paragraph": 2, "start": 7, "end": 8, "text": "a" },
+    { "paragraph": 3, "start": 12, "end": 15, "text": "est" },
+    { "paragraph": 4, "start": 19, "end": 23, "text": "sont" },
+    { "paragraph": 4, "start": 47, "end": 50, "text": "est" },
+    { "paragraph": 8, "start": 17, "end": 20, "text": "est" },
+    { "paragraph": 9, "start": 10, "end": 13, "text": "est" },
+    { "paragraph": 10, "start": 11, "end": 14, "text": "est" },
+    { "paragraph": 11, "start": 23, "end": 24, "text": "a" },
+    { "paragraph": 13, "start": 10, "end": 14, "text": "sont" },
+    { "paragraph": 14, "start": 39, "end": 42, "text": "est" },
+    { "paragraph": 16, "start": 39, "end": 43, "text": "sont" }
+  ],
+  "sources": [
+    "https://fr.wikipedia.org/wiki/Cath%C3%A9drale_Notre-Dame_de_Paris",
+    "https://fr.wikipedia.org/wiki/Fl%C3%A8che_de_Notre-Dame_de_Paris",
+    "https://dioceseparis.fr/benediction-du-coq-de-la-fleche-de.html"
+  ],
+  "status": "approved"
+}

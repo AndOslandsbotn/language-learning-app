@@ -1,0 +1,19 @@
+{
+  "id": "lyon",
+  "language": "fr",
+  "variety": "fr-FR",
+  "category": "cities",
+  "factual": true,
+  "title": "Lyon",
+  "levels": ["A1", "A2", "B1"],
+  "images": [
+    {
+      "file": "image-1.jpg",
+      "alt": "La cour d’une traboule à Lyon, avec un vieil escalier et des murs roses et orange",
+      "sourceUrl": "https://commons.wikimedia.org/wiki/File:Cour_de_la_traboule_entre_rue_St-Jean_-_rue_des_Trois_Maries_(Lyon)-01.jpg",
+      "author": "Eagertourist",
+      "licence": "CC0 1.0",
+      "licenceUrl": "https://creativecommons.org/publicdomain/zero/1.0/"
+    }
+  ]
+}

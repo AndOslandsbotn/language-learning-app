@@ -1,0 +1,45 @@
+{
+  "storyId": "cafe",
+  "level": "A2",
+  "title": "Le café d’en face",
+  "grammarFocus": {
+    "id": "comparaisons",
+    "name": "Les comparaisons",
+    "purpose": "Saying that something is more, less or equally so",
+    "example": "Il est plus grand que le café de Thomas, et elle décide d’entrer."
+  },
+  "alsoAppears": ["present", "passe-compose"],
+  "targetWords": ["serveur", "se tromper", "assiette", "plateau", "surprise", "ennuyeux", "tasse"],
+  "paragraphs": [
+    "Camille prend son petit déjeuner tous les jours dans le même café. Le serveur s’appelle Thomas. Il est très gentil, mais il se trompe toujours.",
+    "Un lundi, Camille voit un nouveau café en face. Il est plus grand que le café de Thomas, et elle décide d’entrer.",
+    "Là, tout est parfait. Le café crème arrive en deux minutes, et la tartine est aussi grande que l’assiette. Le serveur ne se trompe pas, mais il ne dit rien.",
+    "Le lendemain, Camille retourne chez Thomas. À la table d’à côté, il y a monsieur Roche, le monsieur du thé.",
+    "— Je ne vous ai pas vue hier, dit-il.",
+    "— J’étais en face, répond Camille à voix basse. C’est moins cher qu’ici.",
+    "— Et les tartines, elles sont comment ?",
+    "— Elles sont meilleures que les tartines d’ici. Et là-bas, le serveur est plus rapide que Thomas.",
+    "Thomas a tout entendu. Il devient tout rouge et part dans la cuisine.",
+    "— Alors, pourquoi est-ce que vous êtes revenue ? demande monsieur Roche.",
+    "À ce moment-là, Thomas arrive avec un plateau. Il apporte un jus d’orange, une soupe et un morceau de tarte.",
+    "— Thomas, j’ai demandé un café crème, dit Camille.",
+    "— Oh, pardon ! Aujourd’hui, je suis plus nerveux que d’habitude.",
+    "Camille goûte la tarte. C’est la meilleure tarte de la ville.",
+    "— Voilà pourquoi je suis revenue, dit-elle à monsieur Roche. En face, le petit déjeuner est aussi ennuyeux qu’un lundi. Ici, il y a plus de surprises qu’à un anniversaire.",
+    "Monsieur Roche rit et regarde sa tasse.",
+    "— C’est vrai, dit-il. Je demande un thé tous les jours depuis dix ans, et je l’ai eu trois fois !"
+  ],
+  "focusSpans": [
+    { "paragraph": 1, "start": 55, "end": 69, "text": "plus grand que" },
+    { "paragraph": 2, "start": 78, "end": 94, "text": "aussi grande que" },
+    { "paragraph": 5, "start": 54, "end": 68, "text": "moins cher qu’" },
+    { "paragraph": 7, "start": 13, "end": 27, "text": "meilleures que" },
+    { "paragraph": 7, "start": 74, "end": 89, "text": "plus rapide que" },
+    { "paragraph": 12, "start": 36, "end": 52, "text": "plus nerveux que" },
+    { "paragraph": 13, "start": 30, "end": 42, "text": "la meilleure" },
+    { "paragraph": 14, "start": 92, "end": 110, "text": "aussi ennuyeux qu’" },
+    { "paragraph": 14, "start": 132, "end": 153, "text": "plus de surprises qu’" }
+  ],
+  "sources": [],
+  "status": "approved"
+}

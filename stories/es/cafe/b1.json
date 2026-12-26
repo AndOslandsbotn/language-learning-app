@@ -1,0 +1,49 @@
+{
+  "storyId": "cafe",
+  "level": "B1",
+  "title": "Desayuno sorpresa",
+  "grammarFocus": {
+    "id": "condicional",
+    "name": "Condicional",
+    "purpose": "What you would do",
+    "example": "Primero, abriría media hora antes, porque a esa hora la gente va al trabajo y tiene hambre."
+  },
+  "alsoAppears": ["indefinido-imperfecto", "pluscuamperfecto"],
+  "targetWords": ["dueño", "calculadora", "cadena", "consejo", "bandeja", "cuaderno", "error", "sorpresa", "cartel", "cola"],
+  "paragraphs": [
+    "Cuando Ana entró en el café aquel viernes, Tomás estaba sentado a una mesa con un cuaderno y una calculadora. En todo un año no lo había visto sentado ni una sola vez.",
+    "—¿Te importaría ayudarme un momento? —le preguntó él—. Tú trabajas con números.",
+    "La dueña del café se jubilaba en verano y había hablado primero con Tomás. Si él no quería quedarse con el café, ella se lo vendería a una cadena de hamburgueserías.",
+    "—Me encantaría ser el dueño, pero soy el peor camarero de la ciudad —dijo él—. Ayer le llevé una tortilla a una señora que solo había preguntado dónde estaba el baño.",
+    "Ana se rio, pero Tomás hablaba en serio y quería un consejo.",
+    "—¿Qué harías tú en mi lugar? —insistió.",
+    "Ella estudió los números durante un buen rato y vio que el café no ganaba mucho dinero, pero tampoco lo perdía.",
+    "—Yo cambiaría dos cosas —dijo por fin—. Primero, abriría media hora antes, porque a esa hora la gente va al trabajo y tiene hambre. Y segundo, buscaría a otra persona para llevar los platos a las mesas.",
+    "—O sea, que yo sería el dueño, pero no podría tocar una bandeja —dijo Tomás un poco triste.",
+    "Don Julio, que escuchaba desde la mesa de al lado, dejó el periódico. Llevaba más de diez años desayunando allí y nunca daba consejos a nadie.",
+    "—Eso sería un error —dijo muy serio—. En cualquier otro café me darían el té que pido, y ya está. Aquí nunca sé qué voy a probar, y además conocí a Ana gracias a una tostada equivocada.",
+    "Tomás se puso rojo, como siempre. Ana volvió a mirar el cuaderno y escribió una línea nueva: «Desayuno sorpresa: el cliente no elige, y Tomás tampoco».",
+    "—¿Y quién pagaría por una cosa así? —preguntó él.",
+    "—Nosotros —contestaron los dos a la vez.",
+    "En septiembre, ya con Tomás como dueño, el café empezó a abrir media hora antes, con un cartel nuevo en la puerta. El desayuno sorpresa costaba cuatro euros, y a las ocho de la mañana ya había cola en la calle. Una clienta pidió la cuenta, recibió un plato de sopa y volvió al día siguiente con tres amigas.",
+    "Un lunes, Tomás llegó muy contento a la mesa de Ana con un café con leche y una tostada con tomate. Ella miró la bandeja en silencio, porque era exactamente lo que había pedido el primer día, cuando todavía no conocía a nadie en aquel café.",
+    "—Tomás —dijo muy seria—, ¿me podrías traer otra cosa? Esto no es ninguna sorpresa."
+  ],
+  "focusSpans": [
+    { "paragraph": 1, "start": 5, "end": 15, "text": "importaría" },
+    { "paragraph": 2, "start": 124, "end": 132, "text": "vendería" },
+    { "paragraph": 3, "start": 4, "end": 14, "text": "encantaría" },
+    { "paragraph": 5, "start": 6, "end": 12, "text": "harías" },
+    { "paragraph": 7, "start": 4, "end": 13, "text": "cambiaría" },
+    { "paragraph": 7, "start": 49, "end": 56, "text": "abriría" },
+    { "paragraph": 7, "start": 143, "end": 151, "text": "buscaría" },
+    { "paragraph": 8, "start": 15, "end": 20, "text": "sería" },
+    { "paragraph": 8, "start": 39, "end": 45, "text": "podría" },
+    { "paragraph": 10, "start": 5, "end": 10, "text": "sería" },
+    { "paragraph": 10, "start": 64, "end": 70, "text": "darían" },
+    { "paragraph": 12, "start": 10, "end": 17, "text": "pagaría" },
+    { "paragraph": 16, "start": 29, "end": 36, "text": "podrías" }
+  ],
+  "sources": [],
+  "status": "approved"
+}

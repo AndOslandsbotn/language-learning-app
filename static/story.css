@@ -1,0 +1,14 @@
+/* The page of a graded story. What is around the text has its own styles (src/story-page.ts). */
+body { margin: 0; background: #fafafa; color: #1a1a1a; font: 19px/1.7 Georgia, "Noto Serif", serif; }
+main { box-sizing: border-box; max-width: 640px; margin: 0 auto; padding: 12px 18px 72px; }
+h1 { margin: 14px 0 4px; font-size: 30px; line-height: 1.25; }
+p { margin: 0 0 .8em; }
+figure { margin: 0 0 22px; }
+img { display: block; max-width: 100%; max-height: 75vh; border-radius: 8px; }
+.scene { position: relative; max-width: 75vh; }
+.scene img { width: 100%; max-height: none; }
+#story-scene { position: absolute; inset: 0; }
+figcaption { margin-top: 5px; color: #595959; font: 13px/1.4 system-ui, sans-serif; }
+figcaption a { color: inherit; }
+#story-photo { display: inline; }
+::highlight(wordraven-focus) { background-color: #cfe8cf; color: #123f12; }

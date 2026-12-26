@@ -1,0 +1,52 @@
+{
+  "storyId": "ramon-y-cajal",
+  "level": "A2",
+  "title": "El artista del cerebro",
+  "grammarFocus": {
+    "id": "preterito-indefinido",
+    "name": "Pretérito indefinido",
+    "purpose": "Finished events in the past",
+    "example": "En 1906 recibió el Premio Nobel de Medicina con el italiano Camillo Golgi."
+  },
+  "alsoAppears": ["presente", "imperfecto"],
+  "targetWords": ["dibujar", "cárcel", "zapatero", "hueso", "cementerio", "microscopio", "cerebro", "célula"],
+  "paragraphs": [
+    "Santiago Ramón y Cajal nació en 1852 en un pueblo pequeño del norte de España. De niño le gustaba mucho dibujar. Pero su padre era médico y quería otro médico en la familia.",
+    "Santiago no era un chico fácil. A los once años hizo un cañón y rompió la puerta de un vecino. Por eso terminó en la cárcel.",
+    "Su padre estaba preocupado y lo mandó a trabajar con un barbero y con un zapatero. Pero Santiago nunca dejó de dibujar.",
+    "Un verano, el padre tuvo una idea mejor. Llevó a su hijo a un cementerio para buscar huesos. Santiago los dibujó, y el cuerpo humano le pareció muy interesante. Poco después empezó a estudiar Medicina.",
+    "Con los años se hizo médico y profesor. Compró un microscopio y estudió el cerebro. Entonces muchos científicos pensaban que el cerebro era una sola red. Santiago vio otra cosa: las células del cerebro están separadas.",
+    "¿Y cómo lo explicó? ¡Con dibujos! Hizo cientos de dibujos del cerebro, y algunos parecen árboles en invierno. Todavía hoy los usan muchos estudiantes.",
+    "En 1906 recibió el Premio Nobel de Medicina con el italiano Camillo Golgi. Fue un momento curioso, porque los dos tenían ideas muy diferentes sobre el cerebro.",
+    "El padre quería un médico y el hijo quería ser artista. Al final, los dos ganaron."
+  ],
+  "focusSpans": [
+    { "paragraph": 0, "start": 23, "end": 28, "text": "nació" },
+    { "paragraph": 1, "start": 48, "end": 52, "text": "hizo" },
+    { "paragraph": 1, "start": 64, "end": 70, "text": "rompió" },
+    { "paragraph": 1, "start": 103, "end": 110, "text": "terminó" },
+    { "paragraph": 2, "start": 32, "end": 37, "text": "mandó" },
+    { "paragraph": 2, "start": 103, "end": 107, "text": "dejó" },
+    { "paragraph": 3, "start": 20, "end": 24, "text": "tuvo" },
+    { "paragraph": 3, "start": 41, "end": 46, "text": "Llevó" },
+    { "paragraph": 3, "start": 106, "end": 112, "text": "dibujó" },
+    { "paragraph": 3, "start": 136, "end": 143, "text": "pareció" },
+    { "paragraph": 3, "start": 174, "end": 180, "text": "empezó" },
+    { "paragraph": 4, "start": 16, "end": 20, "text": "hizo" },
+    { "paragraph": 4, "start": 40, "end": 46, "text": "Compró" },
+    { "paragraph": 4, "start": 64, "end": 71, "text": "estudió" },
+    { "paragraph": 4, "start": 163, "end": 166, "text": "vio" },
+    { "paragraph": 5, "start": 11, "end": 18, "text": "explicó" },
+    { "paragraph": 5, "start": 34, "end": 38, "text": "Hizo" },
+    { "paragraph": 6, "start": 8, "end": 15, "text": "recibió" },
+    { "paragraph": 6, "start": 75, "end": 78, "text": "Fue" },
+    { "paragraph": 7, "start": 74, "end": 81, "text": "ganaron" }
+  ],
+  "sources": [
+    "https://en.wikipedia.org/wiki/Santiago_Ram%C3%B3n_y_Cajal",
+    "https://es.wikipedia.org/wiki/Santiago_Ram%C3%B3n_y_Cajal",
+    "https://www.nobelprize.org/prizes/medicine/1906/cajal/biographical/",
+    "https://www.nobelprize.org/prizes/medicine/1906/cajal/article/"
+  ],
+  "status": "approved"
+}

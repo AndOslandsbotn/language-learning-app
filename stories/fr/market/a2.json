@@ -1,0 +1,50 @@
+{
+  "storyId": "market",
+  "level": "A2",
+  "title": "La tarte de Paul",
+  "grammarFocus": {
+    "id": "pronoms-objet",
+    "name": "Le, la, les, lui, leur",
+    "purpose": "Not repeating the person or the thing",
+    "example": "Il lui donne la boîte."
+  },
+  "alsoAppears": ["passe-compose"],
+  "targetWords": ["reconnaître", "tarte", "recette", "morceau", "garder", "goûter", "sucre"],
+  "paragraphs": [
+    "Le lendemain, Paul retourne au marché. La marchande le reconnaît tout de suite, parce qu’il a le même sac.",
+    "— Bonjour ! Et mes pommes ? demande-t-elle. Vous les avez mangées ?",
+    "— Oui, mais pas tout seul. J’ai fait une tarte pour mes voisins.",
+    "— Une tarte ! Et comment est-ce que vous l’avez faite ?",
+    "— Avec une recette de ma grand-mère. J’ai lavé les pommes et je les ai coupées en petits morceaux. Après, j’ai mélangé la farine, les œufs et le beurre. J’ai tout mis au four et j’ai attendu une heure.",
+    "— Et vos voisins, qu’est-ce qu’ils ont dit ?",
+    "— Je leur ai donné un gros morceau. Ma voisine a dit : « C’est une tarte très spéciale. » Son mari a bu trois verres d’eau.",
+    "La marchande rit, mais Paul ouvre son sac et sort une petite boîte.",
+    "— C’est le dernier morceau, dit-il. Je l’ai gardé pour vous.",
+    "Il lui donne la boîte. La marchande la prend, goûte la tarte et mange lentement, mais elle ne dit rien.",
+    "— Vous n’aimez pas ? lui demande Paul.",
+    "— C’est… original, lui répond-elle enfin. Combien de sucre est-ce que vous avez mis ?",
+    "— Du sucre ?",
+    "Paul cherche la recette dans sa poche et la relit.",
+    "— Oh, le sucre ! Je l’ai acheté, mais il est encore dans ma cuisine.",
+    "Ils rient tous les deux. Puis la marchande prend sept pommes et les met dans le sac de Paul.",
+    "— Les pommes sont pour vous, dit-elle. Mais le sucre, c’est vous qui l’apportez !"
+  ],
+  "focusSpans": [
+    { "paragraph": 0, "start": 52, "end": 54, "text": "le" },
+    { "paragraph": 1, "start": 49, "end": 52, "text": "les" },
+    { "paragraph": 3, "start": 41, "end": 43, "text": "l’" },
+    { "paragraph": 4, "start": 64, "end": 67, "text": "les" },
+    { "paragraph": 6, "start": 5, "end": 9, "text": "leur" },
+    { "paragraph": 8, "start": 39, "end": 41, "text": "l’" },
+    { "paragraph": 9, "start": 3, "end": 6, "text": "lui" },
+    { "paragraph": 9, "start": 36, "end": 38, "text": "la" },
+    { "paragraph": 10, "start": 21, "end": 24, "text": "lui" },
+    { "paragraph": 11, "start": 19, "end": 22, "text": "lui" },
+    { "paragraph": 13, "start": 41, "end": 43, "text": "la" },
+    { "paragraph": 14, "start": 20, "end": 22, "text": "l’" },
+    { "paragraph": 15, "start": 64, "end": 67, "text": "les" },
+    { "paragraph": 16, "start": 69, "end": 71, "text": "l’" }
+  ],
+  "sources": [],
+  "status": "approved"
+}

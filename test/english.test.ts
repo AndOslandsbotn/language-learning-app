@@ -1,6 +1,6 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
-import { fullTable, hasSeenForm, rows, unpack } from "../src/shared/conjugate.ts";
+import { fullTable, hasSeenForm, moodOf, rows, simpleForms, unpack } from "../src/shared/conjugate.ts";
 import { nounForms } from "../src/shared/forms.ts";
 import { grammarLine, LANGUAGES } from "../src/shared/languages.ts";
 import { buildIndex, findWords, noNames } from "../src/shared/match.ts";
@@ -55,6 +55,35 @@ test("a modal verb has only the tenses it has", () => {
   const full = fullTable(en, table("can"));
   assert.deepEqual(rows(en, "ind_past", full, "can")[0], { person: 0, text: "I could" });
   assert.deepEqual(rows(en, "future", full, "can"), []);
+});
+
+test("the subjunctive has one form for every person", () => {
+  const lines = (verb: string, code: string) => rows(en, code, fullTable(en, table(verb)), verb).map((r) => r.text);
+  assert.deepEqual(lines("be", "subj_past"), [
+    "if I were", "if you were", "if he/she/it were", "if we were", "if you were", "if they were",
+  ]);
+  assert.equal(lines("be", "subj_present")[0], "that I be");
+  assert.equal(lines("go", "subj_present")[2], "that he/she/it go");
+  assert.equal(lines("go", "subj_past")[2], "if he/she/it went");
+  assert.equal(lines("work", "subj_present")[2], "that he/she/it work");
+  assert.deepEqual(lines("be", "ind_past").slice(0, 2), ["I was", "you were"]);
+});
+
+test("a modal verb has no subjunctive, and Claude is never asked for one", () => {
+  const full = fullTable(en, table("can"));
+  for (const code of ["subj_present", "subj_past"]) {
+    assert.deepEqual(rows(en, code, full, "can"), []);
+    assert.equal(simpleForms(en).some((f) => f.code === code), false);
+  }
+});
+
+test("a subjunctive in the reply is kept, named and found in its own tab", () => {
+  const verb = { form: "subj_past", person: 1, number: "singular" };
+  const r = toHintResult({ hint1: "x", hint2: ["y"], hint3: "z", lemma: "be", partOfSpeech: "verb", gender: null, verb }, en);
+  assert.equal(grammarLine(en, r), "verb · be — Past subjunctive, 1st person singular (I)");
+  assert.equal(moodOf(en, r.verb!.form).name, "Subjunctive");
+  assert.equal(hasSeenForm(en, table("be"), r.verb, "were"), true);
+  assert.equal(hasSeenForm(en, table("be"), r.verb, "was"), false);
 });
 
 test("the form seen is recognised, contractions included", () => {

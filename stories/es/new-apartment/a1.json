@@ -1,0 +1,51 @@
+{
+  "storyId": "new-apartment",
+  "level": "A1",
+  "title": "El piso del anuncio",
+  "grammarFocus": {
+    "id": "preguntas",
+    "name": "Preguntas",
+    "purpose": "Asking questions",
+    "example": "¿Dónde está?"
+  },
+  "alsoAppears": ["presente", "ir-a-infinitivo"],
+  "targetWords": ["piso", "anuncio", "cocina", "baño", "planta", "ascensor", "escalera"],
+  "paragraphs": [
+    "Laura y Nico son amigos y buscan piso. Tienen poco dinero. Hoy Laura ve un anuncio muy bueno y llama por teléfono.",
+    "—¿Cuánto cuesta el piso?",
+    "—Quinientos euros al mes —dice el dueño.",
+    "—¡Qué barato! ¿Dónde está?",
+    "—Está en el centro de la ciudad.",
+    "—¿Cuántas habitaciones tiene el piso?",
+    "—Dos, con un salón, una cocina y un baño.",
+    "—¿Cómo es la cocina?",
+    "—Es moderna. ¡Y muy original!",
+    "—¿Y qué hay cerca del piso?",
+    "—Un parque y una escuela de música.",
+    "—¿Por qué es tan barato?",
+    "El hombre no contesta enseguida.",
+    "—Está un poco alto —dice.",
+    "—¿En qué planta está?",
+    "—En la quinta.",
+    "—¿Hay ascensor en el edificio?",
+    "—Hay una escalera muy bonita.",
+    "—¿Cuándo podemos ver el piso?",
+    "—Esta tarde, a las seis.",
+    "Nico mira a su amiga.",
+    "—¿Qué dice el hombre? —pregunta.",
+    "—Dice que vamos a hacer mucho deporte."
+  ],
+  "focusSpans": [
+    { "paragraph": 1, "start": 2, "end": 8, "text": "Cuánto" },
+    { "paragraph": 3, "start": 15, "end": 20, "text": "Dónde" },
+    { "paragraph": 5, "start": 2, "end": 9, "text": "Cuántas" },
+    { "paragraph": 7, "start": 2, "end": 6, "text": "Cómo" },
+    { "paragraph": 9, "start": 4, "end": 7, "text": "qué" },
+    { "paragraph": 11, "start": 2, "end": 9, "text": "Por qué" },
+    { "paragraph": 14, "start": 5, "end": 8, "text": "qué" },
+    { "paragraph": 18, "start": 2, "end": 8, "text": "Cuándo" },
+    { "paragraph": 21, "start": 2, "end": 5, "text": "Qué" }
+  ],
+  "sources": [],
+  "status": "approved"
+}
